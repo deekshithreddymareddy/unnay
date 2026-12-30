@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Learn Vedic astrology: planets, houses, lords, nakshatras | {{ site_name }}{% endblock %}
+{% block description %}Free short pages on Vedic astrology: planets in houses and signs, house lords, the 27 nakshatras and the 12 rashis, each with its rule and source.{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='learn.css') }}">{% endblock %}
+{% block main %}
+<article class="sheet text learn">
+  {% include "_learn_crumbs.html" %}
+  <h1>Learn Vedic astrology</h1>
+  <p class="lead">Short pages on what a placement in a birth chart tends to mean, in calm, plain English. Each one names the rule and the old book behind it, or says plainly that we know none, so you or your astrologer can check it.</p>
+
+  <ul class="learn-groups">
+    {% for group in groups %}
+    <li>
+      <h2><a href="{{ url_for('learn_page', slug=group.slug) }}">{{ group.name }}</a></h2>
+      <p>{{ group.description }}</p>
+      <p class="hint">{{ counts[group.slug] }} pages</p>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <h2>How to read these pages</h2>
+  <p>A chart is read as a whole. One page explains one piece, such as a planet in a house, and a real chart has many pieces that strengthen or soften each other. The texts are the same ones our paid reports use, which pick the pieces that fit your chart and its question.</p>
+  <p class="hint">The sentences are standard wording, not a certain prediction. Astrology is a tradition, not a science.</p>
+  {% include "_learn_kundli.html" %}
+</article>
+{% endblock %}

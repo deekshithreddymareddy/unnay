@@ -1,0 +1,20 @@
+{# The twelve rashis for one year. Expects: year, years, signs, report. #}
+{% extends "base.html" %}
+{% block title %}Rashifal {{ year }} for all 12 rashis, with exact dates | {{ site_name }}{% endblock %}
+{% block description %}Rashifal {{ year }} by Moon sign: the best supported months, Sade Sati and Dhaiya, and what Guru, Shani, Rahu and Ketu tend to bring. Free, with exact dates.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="all-title">
+  <h1 id="all-title">Rashifal {{ year }}</h1>
+  <p>Choose your rashi, the sign of your Moon at birth. <a href="{{ url_for('home', _anchor='birth') }}">Not sure? Make a free kundli</a>, or see the <a href="{{ url_for('name_rashi') }}">rashi of your name</a>.</p>
+  <ul class="rashi-list">
+    {% for item in signs %}
+    <li><a href="{{ url_for('rashifal', year=year, rashi=item.id) }}"><strong>{{ item.rashi }}</strong> <span>{{ item.sign }}</span></a><small>{{ item.answer }}{% if item.saturn %} With {{ item.saturn }}.{% endif %}</small></li>
+    {% endfor %}
+  </ul>
+  <p class="more"><a href="{{ url_for('rashifal_today') }}">Aaj ka rashifal for all 12 rashis</a></p>
+  <p class="hint">A rashifal is the same for everybody with that Moon sign. The free <a href="{{ url_for('varshphal') }}">varshphal</a> shows which planet rules your own year. The <a href="{{ url_for('sample_report', report_id=report.id) }}">{{ report.title }}</a> reads one person's own chart.</p>
+</article>
+{% endblock %}

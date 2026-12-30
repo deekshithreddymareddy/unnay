@@ -1,0 +1,33 @@
+{# Aaj ka rashifal for all twelve rashis. Expects what rashifal_today() in
+   daily_rashifal.py gives. #}
+{% extends "base.html" %}
+{% block title %}Aaj ka rashifal, {{ day }}: all 12 rashis | {{ site_name }}{% endblock %}
+{% block description %}Today's rashifal for all 12 rashis, from the place of the Moon: what the day is good for, what to leave aside, and when the Moon changes its sign.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="today-title">
+  <h1 id="today-title">Aaj ka rashifal</h1>
+  <section class="window" aria-label="The Moon today">
+    <p class="dates">{{ day }}</p>
+    <p><strong>{{ moon }}.</strong></p>
+  </section>
+  <p>{{ star }}</p>
+  <p>Choose your rashi, the sign of your Moon at birth. <a href="{{ url_for('birth_signs') }}">Not sure which one is yours?</a></p>
+  <ul class="rashi-list">
+    {% for item in signs %}
+    <li><a href="{{ url_for('rashifal_today_sign', rashi=item.id) }}"><strong>{{ item.rashi }}</strong> <span>{{ item.sign }}</span></a><small>{{ item.line }}.</small></li>
+    {% endfor %}
+  </ul>
+  <p class="actions"><a class="button" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></p>
+</article>
+
+<section class="sheet narrow free" aria-labelledby="method-title">
+  <h2 id="method-title">How this is worked out</h2>
+  <p>The Moon stays in one sign for a little more than two days. The old books read a day from the place of the Moon, counted from your birth Moon: 1, 3, 6, 7, 10 and 11 are helpful, 4, 8 and 12 are quiet (Phaladeepika, chapter 26, and Muhurta Chintamani, chapter 4). The words are ours, in a calm modern reading.</p>
+  <p>We name no lucky number and no lucky colour. The books we use have none for each day.</p>
+  <p class="hint">A day runs from midnight to midnight in India. One person in twelve shares a rashi, so take it as a small hint and not as a rule.</p>
+  <p class="more"><a href="{{ url_for('rashifal_start') }}">Rashifal for the whole year</a><a href="{{ url_for('panchang_start') }}">Today's panchang</a><a href="{{ url_for('my_year') }}">My own year by date of birth</a></p>
+</section>
+{% endblock %}

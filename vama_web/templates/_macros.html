@@ -1,0 +1,267 @@
+{% macro planet(name) %}
+<svg class="planet" viewBox="0 0 64 64" aria-hidden="true"><use href="#p-{{ name }}"/></svg>
+{% endmacro %}
+
+{% macro error(errors, name) %}
+{# Always there, so that the form does not jump when a message appears. #}
+<p class="error" id="{{ name }}-error">{{ errors[name] }}</p>
+{% endmacro %}
+
+{# The planets inside one house of a chart drawing. #}
+{% macro drawn(planets, marked=[]) %}
+{# All rings first, so that none covers the name of another planet. #}
+{% for p in planets if p.name in marked %}
+<circle class="mark" cx="{{ p.x }}" cy="{{ p.y }}" r="{{ p.size / 2 - 1 }}"/>
+{% endfor %}
+{% for p in planets %}
+<g class="graha"><title>{{ p.title }}</title>
+<rect class="tap" x="{{ p.left }}" y="{{ p.top }}" width="{{ p.width }}" height="{{ p.height }}"/>
+<use href="#p-{{ p.name }}" x="{{ p.x - p.size / 2 }}" y="{{ p.y - p.size / 2 }}" width="{{ p.size }}" height="{{ p.size }}"/>
+<text class="planet-label" x="{{ p.x }}" y="{{ p.text_y }}" font-size="{{ p.font }}">{{ p.short }}{% if p.retrograde %}<tspan class="retro" dx="2" dy="-{{ (p.font * 0.3)|round(1) }}">R</tspan>{% endif %}</text>
+</g>
+{% endfor %}
+{% endmacro %}
+
+{# The signs around the North Indian chart, each beside its own house. In the
+   South Indian chart the signs have fixed squares, so it has no border. #}
+{% macro zodiac_border(signs) %}
+<svg class="zodiac-border" viewBox="-42 -42 484 484" aria-hidden="true">
+  <rect class="border-band" x="-21" y="-21" width="442" height="442"/>
+  <rect class="border-edge" x="-40" y="-40" width="480" height="480"/>
+  <circle class="border-lagna" cx="{{ signs[0].x }}" cy="{{ signs[0].y }}" r="17"/>
+  {% for point in signs %}
+  <use class="sign{% if loop.first %} first{% endif %}" href="#z-{{ point.sign }}" x="{{ point.x - 12 }}" y="{{ point.y - 12 }}" width="24" height="24"/>
+  {% endfor %}
+</svg>
+{% endmacro %}
+
+{# One chart in both styles. extra is "" for D1, otherwise "d9" or "d10". middle
+   is the list of texts in the middle of the South Indian chart. listed says where the
+   same positions are in words, or is "". marked is a list
+   of planets that get a ring, used in the paid reports. #}
+{% macro chart_drawing(drawing, extra, name, listed, middle, marked=[]) %}
+<div class="chart-frame">
+  {{ zodiac_border(drawing.border) }}
+  <svg class="north{{ ' ' ~ extra if extra }}" viewBox="-2 -2 404 404" role="img" aria-label="{{ name }}, North Indian style.{% if listed %} The same positions are listed {{ listed }}.{% endif %}">
+    {% for house in drawing.north %}
+    <polygon pathLength="1" points="{{ house.points }}" class="house{% if house.is_lagna %} lagna{% endif %}"/>
+    {% endfor %}
+    {% for house in drawing.north %}
+    <text class="sign-number" x="{{ house.label[0] }}" y="{{ house.label[1] + 5.5 }}">{{ house.sign_number }}</text>
+    {{ drawn(house.planets, marked) }}
+    {% endfor %}
+  </svg>
+  <svg class="south{{ ' ' ~ extra if extra }}" viewBox="-2 -2 404 404" role="img" aria-label="{{ name }}, South Indian style.{% if listed %} The same positions are listed {{ listed }}.{% endif %}">
+    {% for square in drawing.south %}
+    <rect x="{{ square.x }}" y="{{ square.y }}" pathLength="1" width="100" height="100" class="house{% if square.is_lagna %} lagna{% endif %}"/>
+    {% if square.is_lagna %}
+    <path class="lagna-corner" d="M{{ square.x + 82 }} {{ square.y }}h18v18z"/>
+    {% endif %}
+    <text class="sign-name" x="{{ square.label[0] }}" y="{{ square.label[1] }}">{{ square.sign }}</text>
+    {{ drawn(square.planets, marked) }}
+    {% endfor %}
+    {% for text in middle %}
+    <text class="middle{% if loop.first %} big{% endif %}" x="200" y="{{ 218 - 12 * middle|length + 24 * loop.index0 }}">{{ text }}</text>
+    {% endfor %}
+  </svg>
+</div>
+{% endmacro %}
+
+{# The ashtakavarga points of the twelve signs, in both chart styles. #}
+{% macro points_drawing(view) %}
+<div class="chart-frame points">
+  <svg class="north" viewBox="-2 -2 404 404" role="img" aria-label="Ashtakavarga points in a North Indian chart. The same points are in the list below.">
+    {% for house in view.north %}
+    <polygon points="{{ house.points }}" class="house points-{{ house.square.look }}" pathLength="1"/>
+    {% endfor %}
+    {% for house in view.north %}
+    <text class="sign-number{{ ' on-gold' if house.square.look == 'strong' }}" x="{{ house.label[0] }}" y="{{ house.label[1] + 5.5 }}">{{ house.square.sign_index + 1 }}</text>
+    <text class="points-number{{ ' on-gold' if house.square.look == 'strong' }}" x="{{ house.x }}" y="{{ house.y + 9 }}">{{ house.square.points }}</text>
+    {% endfor %}
+  </svg>
+  <svg class="south" viewBox="-2 -2 404 404" role="img" aria-label="Ashtakavarga points in a South Indian chart. The same points are in the list below.">
+    {% for square in view.south %}
+    <rect x="{{ square.x }}" y="{{ square.y }}" width="100" height="100" class="house points-{{ square.square.look }}" pathLength="1"/>
+    {% if square.square.is_lagna %}
+    <path class="lagna-corner{{ ' on-gold' if square.square.look == 'strong' }}" d="M{{ square.x + 82 }} {{ square.y }}h18v18z"/>
+    {% endif %}
+    <text class="sign-name{{ ' on-gold' if square.square.look == 'strong' }}" x="{{ square.label[0] }}" y="{{ square.label[1] }}">{{ square.square.sign }}</text>
+    <text class="points-number{{ ' on-gold' if square.square.look == 'strong' }}" x="{{ square.x + 50 }}" y="{{ square.y + 68 }}">{{ square.square.points }}</text>
+    {% endfor %}
+    <text class="middle big" x="200" y="206">{{ view.total }} points</text>
+  </svg>
+</div>
+{% endmacro %}
+
+{# A line drawing in a round tint. #}
+{% macro icon(name) %}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-{{ name }}"/></svg>
+{% endmacro %}
+
+{# The links to the PDF of one paid report, one for each chart style; the page
+   shows the one that fits the style chosen in the report. kind is "for-phone" or
+   "for-wide", the screens that see it. size is "phone" for the PDF for phones.
+   With show the browser opens the file instead of saving it. #}
+{% macro pdf_links(order, report_id, kind, words, class, size, show=none, drawn=true) %}
+{% for style, side in ((none, "north"), ("south", "south")) %}
+<a class="{{ (class ~ " " ~ kind)|trim }} for-{{ side }}" href="{{ url_for('report_pdf', token=order.token, report=report_id, style=style, size=size, show=show) }}"{% if show %} target="_blank" rel="noopener"{% endif %} data-pdf>{% if drawn %}{{ icon("download") }}{% endif %}{{ words }}</a>
+{% endfor %}
+{% endmacro %}
+
+{# One free tool, as a row in the list on the first page. #}
+{% macro tool_row(tool) %}
+<li>{{ icon(tool.icon) }}<div><h3>{{ tool.title }}</h3><p>{{ tool.promise }}</p></div></li>
+{% endmacro %}
+
+{# The button of a paid card. Give token and csrf on the kundli page, where it
+   opens the order page. Without them it leads to the birth form, because a
+   kundli must be made first. #}
+{% macro get_button(product_id, title, label, on_sale, token, csrf) %}
+{% if token %}
+<form method="post" action="{{ url_for('new_order') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <input type="hidden" name="kundli" value="{{ token }}">
+  <input type="hidden" name="report" value="{{ product_id }}">
+  <button class="button get" aria-label="{{ label }}: {{ title }}">{{ label }}</button>
+</form>
+{% elif on_sale %}
+<a class="button get" href="{{ url_for('home', report=product_id, _anchor='birth') }}" aria-label="{{ label }}: {{ title }}. Make your free kundli first">{{ label }}</a>
+{% endif %}
+{% endmacro %}
+
+{# The drawn cover of a report (_covers.svg, which the page has to include). #}
+{% macro cover(report_id) %}<svg class="cover" viewBox="0 0 96 128" aria-hidden="true"><use href="#cover-{{ report_id }}"/></svg>{% endmacro %}
+
+{# The name of a report without its last word: "Marriage Timing". #}
+{% macro short_name(report) %}{{ report.title|replace(" Report", "") }}{% endmacro %}
+
+{# One paid report: its cover, its name, the question it answers and an answer.
+   On a kundli page that is one line about this chart, if there is one (found, see
+   vama_web/found.py), and else the answer of the sample. item comes from
+   report_cards in vama_web/catalogue.py. The whole card can be pressed. #}
+{% macro report_card(item, on_sale, token="", csrf="", look="") %}
+{% set report = item.report %}
+{% set rating = review_rating(report.id) %}
+{% set own = found.get(report.id) if found %}
+<li class="card paid book {{ look or item.topic }}"{% if token %} id="report-{{ report.id }}"{% endif %}>
+  {{ cover(report.id) }}
+  <h3 class="hook">{{ report.title }}</h3>
+  <div class="opens{% if own %} only-asks{% endif %}">
+    <p class="asks">{{ item.question }}</p>
+    {% if own %}
+    {% elif report.id == "year" %}
+    <p class="answer"><small>In the sample</small></p>
+    <ul class="answer-lines">
+      {% for point in sample_of(report).key_points[:3] %}
+      <li>{{ point }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="answer"><small>In the sample</small> <strong>{{ sample_of(report).highlight.big }}</strong></p>
+    {% endif %}
+  </div>
+  {% if own %}
+  <p class="found"><strong>Your chart</strong> {{ own }}</p>
+  {% endif %}
+  {% if rating.average or report.method_label or report.needs or report.id == "year" %}
+  <ul class="card-facts">
+    {% if report.id == "year" %}
+    <li>Sold on its own, not part of All {{ bundle.count }}</li>
+    {% endif %}
+    {% if rating.average %}
+    <li>{{ rating.average }} of {{ most_stars }} stars from {{ rating.count }} buyers</li>
+    {% endif %}
+    {% if report.needs %}
+    <li>{{ also_needs[report.needs] }}</li>
+    {% endif %}
+    {% if report.method_label %}
+    <li>{{ report.method_label }}</li>
+    {% endif %}
+  </ul>
+  {% endif %}
+  <p class="card-foot"><strong>{{ report.price|rupees }}</strong> <a href="{{ url_for('sample_report', report_id=report.id) }}" aria-label="See sample: {{ report.title }}">See sample</a></p>
+  {{ get_button(report.id, report.title, "Get this report", on_sale, token, csrf) }}
+</li>
+{% endmacro %}
+
+{# All reports in one order: the twelve books, then the price. #}
+{% macro bundle_card(bundle, on_sale, token="", csrf="") %}
+<div class="card paid bundle"{% if token %} id="report-{{ bundle.id }}"{% endif %}>
+  <div class="bundle-story">
+    <h3 class="hook" id="all-{{ bundle.count }}">{{ bundle.title }}</h3>
+    <p class="bundle-promise">{{ bundle.promise }}</p>
+  </div>
+  <ul class="bundle-books">
+    {% for item in report_cards %}
+    <li>{{ cover(item.report.id) }}<span>{{ short_name(item.report) }}</span></li>
+    {% endfor %}
+  </ul>
+  <div class="bundle-buy">
+    <p class="bundle-price"><strong>{{ bundle.price|rupees }}</strong><span>for all {{ bundle.count }}</span></p>
+    {# Only plain sums of today's prices, never a former price. #}
+    <p class="bundle-saving"><strong>{{ bundle.saving|rupees }} less</strong> than the {{ bundle.count }} bought one by one <span>The {{ bundle.count }} alone add up to {{ bundle.one_by_one|rupees }}. Together it is about {{ bundle.for_each|rupees }} for each.</span></p>
+    {{ get_button(bundle.id, bundle.title, "Get all " ~ bundle.count, on_sale, token, csrf) }}
+    <ul class="bundle-facts">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>A PDF for each report</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>{{ made_how_fast }}</li>
+    </ul>
+  </div>
+</div>
+{% endmacro %}
+
+{# The shop: a way to the bundle, buttons for one topic, the cards of all
+   reports with the most bought first, the bundle, and then Any 3. The buttons
+   work without JavaScript (shop.css). Arguments as above. #}
+{% macro all_reports(on_sale, token="", csrf="") %}
+{% include "_covers.svg" %}
+<div class="shop-top">
+  <div class="topics" role="group" aria-label="Show reports about">
+    <input type="radio" name="topic" id="topic-all" class="unseen" checked><label for="topic-all">All reports</label>
+    {% for topic in topic_buttons %}
+    <input type="radio" name="topic" id="topic-{{ topic.id }}" class="unseen"><label for="topic-{{ topic.id }}">{{ topic.word }}</label>
+    {% endfor %}
+  </div>
+  <a class="to-bundle" href="#all-{{ bundle.count }}"><span class="few-books">{% for item in report_cards[::4] %}{{ cover(item.report.id) }}{% endfor %}</span><span><strong>All {{ bundle.count }} for {{ bundle.price|rupees }}</strong> <small>{{ bundle.saving|rupees }} less than one by one</small></span></a>
+</div>
+<ul class="books">
+  {% for item in report_cards %}
+  {{ report_card(item, on_sale, token, csrf) }}
+  {% if loop.index == 4 %}
+  {# The year sells about as well as these four and has the row below them. #}
+  {% for alone in separate_cards %}
+  {{ report_card(alone, on_sale, token, csrf, look="about-year") }}
+  {% endfor %}
+  {% endif %}
+  {% endfor %}
+</ul>
+{{ bundle_card(bundle, on_sale, token, csrf) }}
+<div class="more-offers">
+  {{ any_three_card(on_sale, token) }}
+</div>
+{% endmacro %}
+
+{# Any 3 Reports. On the kundli page it leads to the page where three are ticked,
+   elsewhere to the birth form, because a kundli must be made first. #}
+{% macro any_three_card(on_sale, token="") %}
+<div class="card paid any-three"{% if token %} id="report-{{ any_three.id }}"{% endif %}>
+  <svg class="three-books" viewBox="0 0 132 88" aria-hidden="true"><path d="M3 12h34v52H3zM49 6h34v52H49zM95 12h34v52H95z"/><path d="M20 31v14M13 38h14M66 25v14M59 32h14M112 31v14M105 38h14"/></svg>
+  <h3 class="hook">{{ any_three.title }}</h3>
+  <p>{{ any_three.promise }} Each one is the complete report that is also sold alone.</p>
+  <p class="hint">If your three cost less than {{ any_three.price|rupees }} one by one, you pay only their sum.</p>
+  <p class="card-foot"><strong>{{ any_three.price|rupees }}</strong> <span>for any {{ any_three.count }}</span></p>
+  {% if token %}
+  <a class="button get" href="{{ url_for('pick_three', token=token) }}">Choose 3 reports</a>
+  {% elif on_sale %}
+  <a class="button get" href="{{ url_for('home', report=any_three.id, _anchor='birth') }}" aria-label="Choose 3 reports: {{ any_three.title }}. Make your free kundli first">Choose 3 reports</a>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{# Stops everything that moves. motion.js shows it, because nothing moves on these
+   pages without it. #}
+{% macro still_switch() %}
+<div class="still-switch no-print" data-motion hidden>
+  <input type="checkbox" id="still" class="unseen">
+  <label for="still" class="still"><span class="when-moving">Pause animation</span><span class="when-still">Resume animation</span></label>
+</div>
+{% endmacro %}

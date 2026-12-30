@@ -1,0 +1,41 @@
+{# What the site does and does not do to sell, point by point of the Guidelines
+   for Prevention and Regulation of Dark Patterns, 2023. The certificate shows
+   only while the owner's yearly self-audit is fresh (business.py). Check every
+   line here against the site before a new audit. Expects: certified, the day
+   as people read it, or "". #}
+{% extends "base.html" %}
+{% block title %}How we sell | {{ site_name }}{% endblock %}
+{% block description %}No countdowns, no hidden fees, no subscription: how {{ site_name }} sells its reports, checked against India's 13 dark patterns.{% endblock %}
+{% block main %}
+<article class="sheet text">
+  <h1>How we sell</h1>
+  <p>India's consumer authority lists 13 tricks, called dark patterns, that push people into buying. This is what we do about each one.</p>
+
+  {% if certified %}
+  <h2 id="certificate">Certificate of the yearly self-audit</h2>
+  <p>I checked this site against the Guidelines for Prevention and Regulation of Dark Patterns, 2023, on {{ certified }}. I found no dark patterns in it on that day.</p>
+  <p><strong>{{ business.name }}</strong><br>{{ site_name }}</p>
+  <p class="hint">This is our own check, not one by an outside auditor.</p>
+  {% endif %}
+
+  <h2>The 13 points</h2>
+  <ul>
+    <li><strong>False urgency:</strong> no countdowns, no "only a few left" and no offers that end tonight.</li>
+    <li><strong>Things added to your order:</strong> nothing is added for you. A second report is in the order only if you add it.</li>
+    <li><strong>Shaming:</strong> no button makes you feel bad for saying no.</li>
+    <li><strong>Forced steps:</strong> no sign-up, and no email or phone number for a free kundli. The payment company needs both when you pay.</li>
+    <li><strong>Subscription traps:</strong> there is no subscription. You pay once.</li>
+    <li><strong>Hidden choices:</strong> the order page says the full price, and that a report is not a certain prediction, before you pay.</li>
+    <li><strong>Bait and switch:</strong> you get the report whose sample you can read in full.</li>
+    <li><strong>Fees added later:</strong> the price on the card is the whole price. We add no fee when you pay.</li>
+    <li><strong>Hidden advertising:</strong> no other company's advertising is on this site. Our free tools name our own paid reports, and reviews come only from buyers.</li>
+    <li><strong>Nagging:</strong> no pop-ups, no notifications and no reminders.</li>
+    <li><strong>Trick questions:</strong> boxes that ask for your agreement are never ticked for you.</li>
+    <li><strong>Charges that go on after a trial:</strong> there are no free trials that turn into payments, and no autopay.</li>
+    <li><strong>Harmful software:</strong> nothing to install, and no false warnings.</li>
+  </ul>
+  {% if config.CONTACT %}
+  <p>Did we get one of these wrong? <a href="{{ url_for('contact', _anchor='complaints') }}">Tell us</a>.</p>
+  {% endif %}
+</article>
+{% endblock %}

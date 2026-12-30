@@ -1,0 +1,25 @@
+{# PAYMENT_MODE=payu: the form that goes to PayU, with the hash. The button
+   sends it, or payu.js at once when JavaScript runs. Expects: action (PayU's
+   _payment address), fields, rupees and trial_rupees (see payu_page.py). #}
+{% extends "base.html" %}
+{% block title %}Continue to PayU | {{ site_name }}{% endblock %}
+{% block description %}Going on to PayU's payment page.{% endblock %}
+{% block head %}
+  <script src="{{ url_for('static', filename='payu.js') }}" defer></script>
+{% endblock %}
+{% block tabs %}{% endblock %}
+{% block main %}
+<section class="sheet narrow stack">
+  <h1>Continue to PayU</h1>
+  <p>You pay ₹{{ rupees }} on PayU's page. If it does not open by itself, press the button.</p>
+  {% if trial_rupees %}
+  <p class="hint">Trial purchase: PayU takes only {{ trial_rupees }} {{ "rupee" if trial_rupees == 1 else "rupees" }}, because VAMA_TRIAL_RUPEES is set.</p>
+  {% endif %}
+  <form id="payu-form" method="post" action="{{ action }}">
+    {% for name, value in fields.items() %}
+    <input type="hidden" name="{{ name }}" value="{{ value }}">
+    {% endfor %}
+    <button class="button wide">Continue to PayU</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,110 @@
+{# The good dates of a year for one occasion in one city. Expects what muhurat()
+   in muhurat_pages.py gives. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import paid_note with context %}
+{% block title %}{{ occasion.title }} {{ year }} in {{ city_name }}: dates by month | {{ site_name }}{% endblock %}
+{% block description %}{{ occasion.title }} {{ year }} for {{ city_name }}: {{ first }} first-choice dates with hours, nakshatra and tithi, and {{ count - first }} more that keep every rule.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% macro dates(rows) %}
+<ul class="dates-list">
+  {% for row in rows %}
+  <li><time datetime="{{ row.iso }}"><strong>{{ row.short }}</strong></time><span>{{ row.hours }}</span><small>{{ row.weekday }}, {{ row.star }}, {{ row.tithi }}{% if row.note %}. <strong>{{ row.note }}</strong>{% endif %}</small></li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="dates-title">
+  <h1 id="dates-title">{{ occasion.title }} {{ year }} in {{ city_name }}</h1>
+  <p class="result">{{ first }} first-choice dates</p>
+  {% if next %}
+  <p><strong>Next one: {{ next.weekday }}, {{ next.date }}</strong>, {{ next.hours }}.</p>
+  {% endif %}
+  <p>Good dates for {{ occasion.plain }}. On {{ count }} days of {{ year }}, some hours by day keep every rule we check. On {{ first }} of them{% if kharmas %}, outside Kharmas{% endif %}, {% if occasion.for_job %}the nakshatra, tithi and weekday are all a first choice. The lists name no rising sign{% else %}the nakshatra, tithi, weekday and rising sign are all the books' first choice{% endif %}.</p>
+  {% if kharmas %}
+  <p class="note-line"><strong>Kharmas {{ year }}:</strong> {{ kharmas }}. Many families begin nothing new then, so dates in it are marked and folded away below. <a href="{{ url_for('kharmas') }}">What Kharmas is</a></p>
+  {% endif %}
+  <form class="date-city" action="{{ url_for('muhurat_start', name=name) }}" method="get">
+    <label><span>City</span><select name="city">{% for id, text in cities.items() %}<option value="{{ id }}"{% if id == city %} selected{% endif %}>{{ text }}</option>{% endfor %}</select></label>
+    <label><span>Year</span><select name="year">{% for item in years %}<option{% if item == year %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+    <button class="button quiet" type="submit">Show dates</button>
+  </form>
+  <p class="actions"><a class="button" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></p>
+</article>
+
+<section class="sheet narrow free" aria-labelledby="months-title">
+  <h2 id="months-title">Month by month</h2>
+  <p>The hours are the best ones of each day, by the clock of {{ city_name }}{% if hours %}, {{ hours }}{% endif %}.</p>
+  {% for month in months %}
+  <section class="month" aria-labelledby="month-{{ loop.index }}">
+    <h3 id="month-{{ loop.index }}">{{ month.name }}</h3>
+    {% if month.first %}
+    {{ dates(month.first) }}
+    {% elif month.others %}
+    <p class="hint">No first-choice date</p>
+    {% else %}
+    <p class="hint">No dates: {{ month.why|join(", and ") }}</p>
+    {% endif %}
+    {% if month.others %}
+    <details class="as-list">
+      <summary>{{ month.others|length }} {{ "more date" if month.first else "date" }}{{ "" if month.others|length == 1 else "s" }} that {{ "keeps" if month.others|length == 1 else "keep" }} every rule</summary>
+      {{ dates(month.others) }}
+    </details>
+    {% endif %}
+  </section>
+  {% endfor %}
+</section>
+
+{% if occasion.for_child %}
+<section class="sheet narrow free further" aria-labelledby="own-title">
+  <h2 id="own-title">Do you need a date at all?</h2>
+  <p>Many families hold the ceremony on the 11th or 12th day after the birth, and then no other date is needed. This list is for a ceremony at a later time.</p>
+  <p>The page is the same for everybody in {{ city_name }}. A priest also counts from the child's birth star, and that closes some of these dates. The <a href="{{ url_for('panchang_today', city=city) }}">panchang</a> shows for each day how it suits a birth star.</p>
+  <p><a class="button" href="{{ url_for('baby_letters') }}">Find the letters for the name</a></p>
+</section>
+{% elif occasion.for_job %}
+<section class="sheet narrow free further" aria-labelledby="own-title">
+  <h2 id="own-title">Does the date suit you?</h2>
+  <p>This page is the same for everybody in {{ city_name }}. A priest also counts from your birth star, and that closes some of these dates for you. The <a href="{{ url_for('panchang_today', city=city) }}">daily panchang</a> shows for free how a day suits a birth star.</p>
+  <p>A good date is a custom for the first day at work. It does not bring a job, and it promises nothing about the work.</p>
+  <p><a class="button" href="{{ url_for('job_timing') }}">When will I get a job? Free check</a></p>
+  <p class="more"><a href="{{ url_for('sample_report', report_id=career.id) }}">{{ career.title }}{% if sales_on %}, {{ career.price|rupees }}{% endif %}: see a complete sample</a></p>
+</section>
+{% else %}
+<section class="sheet narrow free further" aria-labelledby="own-title">
+  {{ paid_note("This is a separate report. The free part of this page works without it.") }}
+  <h2 id="own-title">Does the date suit you?</h2>
+  <p>This page is the same for everybody in {{ city_name }}. A priest also counts from your birth star and your Moon sign, and that closes some of these dates for you. The {{ report.title }} does this for the next 90 days and names ten dates, with every reason.</p>
+  {% if sales_on %}
+  <p><a class="button" href="{{ url_for('home', report=report.id, _anchor='birth') }}">Check my own dates, {{ report.price|rupees }}</a></p>
+  <p class="hint">You make a free kundli first.{% if test_mode %} This site is in test mode, so no real money is taken.{% endif %}</p>
+  {% endif %}
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">See a complete sample</a></p>
+</section>
+{% endif %}
+
+<section class="sheet narrow free" aria-labelledby="rules-title">
+  <h2 id="rules-title">How we choose a date</h2>
+  <p>{{ occasion.rule }}</p>
+  {% if occasion.for_job %}
+  <p>Sunday is in the list, although few offices open then.</p>
+  {% endif %}
+  <dl class="book-lists">
+    {% for item in lists %}
+    <div>
+      <dt>{{ item.name }}</dt>
+      {% if item.open %}
+      <dd>Every sign is allowed: {{ item.source }}</dd>
+      {% else %}
+      <dd>First choice: {{ item.first }}</dd>
+      <dd>Also allowed: {{ item.also or "no other" }} ({{ item.source }})</dd>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </dl>
+  <p>Rahu Kaal, Yamaganda, Gulika, Vishti karana, the empty tithis (4, 9 and 14), the new Moon and the day of an eclipse are left out. A window has at least 45 minutes.</p>
+  <p class="note-line">Almanacs and families keep different lists, and many count the nakshatra at sunrise. We count it at the hour itself. So another list for {{ year }} can name other days, and your family priest has the last word.</p>
+  <p class="more">{% for key, other in others.items() %}<a href="{{ url_for('muhurat', name=key, year=year, city=city) }}">{{ other.title }}</a>{% endfor %}<a href="{{ url_for('wedding_dates', year=year, city=city) }}">Wedding dates</a><a href="{{ url_for('panchang_today', city=city) }}">Today's panchang</a></p>
+</section>
+{% endblock %}

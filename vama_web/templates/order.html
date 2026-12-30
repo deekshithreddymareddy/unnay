@@ -1,0 +1,320 @@
+{# The private page of one order, from the first look to the finished report. The
+   details come from order_page.py. The states, in the order below: everything is
+   finished, paid but not finished, not paid. #}
+{% extends "base.html" %}
+{% from "_macros.html" import cover, icon, still_switch %}
+{% from "_reviews.html" import newest with context %}
+{% set title = order.report.title if order.report and not is_bundle else product.title %}
+{% set your_report = "your reports" if is_bundle else "your report" %}
+{% set how_long = "a few seconds" %}
+{% if ai_writes %}
+{% set how_long = "up to ten minutes" if is_bundle else "a few minutes" %}
+{% endif %}
+{% block title %}{{ title }} | {{ site_name }}{% endblock %}
+{% block description %}A private order page for a personal astrology report.{% endblock %}
+{% block still %}{{ still_switch() }}{% endblock %}
+{% block head %}
+  {% if is_bundle %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='shop.css') }}">
+  {% endif %}
+  <script src="{{ url_for('static', filename='order.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='way-back.js') }}" defer></script>
+  {% include "_report_files.html" %}
+  {% if order.is_done %}
+  <script src="{{ url_for('static', filename='deliver.js') }}" defer></script>
+  {% endif %}
+  {% if pack_form or order.from_pack %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='packs.css') }}">
+  {% endif %}
+  {% if order.writing and not order.is_done %}
+  {# With JavaScript, order.js looks for news without loading the page again. #}
+  <noscript><meta http-equiv="refresh" content="5"></noscript>
+  {% endif %}
+{% endblock %}
+
+{# Five planets that move into one line while a report is written. It only moves
+   with CSS (book.css). #}
+{% macro writing_sky() %}
+<svg class="aligning" viewBox="0 0 240 120" aria-hidden="true">
+  {% for name, away, size in [("Moon", 34, 15), ("Venus", 52, 17), ("Mars", 70, 16), ("Jupiter", 88, 23), ("Saturn", 108, 24)] %}
+  <circle class="path" cx="120" cy="120" r="{{ away }}"/>
+  <g class="to-line line-{{ loop.index }}"><use href="#p-{{ name }}" x="{{ 120 - size / 2 }}" y="{{ 120 - away - size / 2 }}" width="{{ size }}" height="{{ size }}"/></g>
+  {% endfor %}
+  <use href="#p-Sun" x="102" y="102" width="36" height="36"/>
+</svg>
+{% endmacro %}
+
+{# Which reports of a bundle are ready. order.js keeps it up to date. #}
+{% macro progress(order) %}
+{% set next = order.ready_to_write[0] if order.ready_to_write else none %}
+<div data-progress>
+  <p><strong>{{ order.reports|length }} of {{ order.kinds|length }} reports are ready</strong></p>
+  <ul class="progress">
+    {% for kind in order.kinds %}
+    {% if kind not in order.missing %}
+    <li class="ready"><span>{{ kind.title }}</span> <strong>Ready</strong></li>
+    {% elif order.writing and kind == next %}
+    <li class="now"><span>{{ kind.title }}</span> <strong>Being written</strong></li>
+    {% elif kind not in order.ready_to_write %}
+    <li class="needs"><span>{{ kind.title }}</span> <strong>Needs an answer</strong></li>
+    {% else %}
+    <li><span>{{ kind.title }}</span> <strong>Waiting</strong></li>
+    {% endif %}
+    {% endfor %}
+  </ul>
+</div>
+{% endmacro %}
+
+{% block tabs %}{% endblock %}
+{% block main %}
+{% set subtitle = order.report.subtitle if order.report else product.subtitle %}
+{% if is_bundle %}{% include "_covers.svg" %}{% endif %}
+{# A finished report has its title on the cover (_delivery.html). #}
+{% if is_bundle or not order.is_done %}
+<section class="intro short">
+  <h1 class="hook">{{ title }}</h1>
+  {% if is_bundle and not order.paid %}
+  <div class="cover-row">{% for kind in order.kinds %}{{ cover(kind.id) }}{% endfor %}</div>
+  {% endif %}
+  {% if subtitle and not is_bundle %}
+  <p class="hook-line">{{ subtitle }}</p>
+  {% endif %}
+  {% if order.paid and order.name %}
+  <p class="report-for">For {{ order.name }}</p>
+  {% endif %}
+  <p>{{ order.birth.born }}<br>{{ order.birth.place }}</p>
+</section>
+{% endif %}
+<div class="reading">
+{% if order.is_done and not is_bundle %}
+{% set report = order.report %}
+{% set paid_now = true %}
+{% include "_delivery.html" %}
+{% endif %}
+{% if order.from_gift %}
+{% include "_gift_note.html" %}
+{% endif %}
+{% if order.from_pack %}
+{% include "_pack_note.html" %}
+{% endif %}
+{% if order.refunded %}
+<section class="state no-print" id="refunded">
+  <p><strong>This order was refunded.</strong> The money goes back to the account or card it was paid with. Banks usually need 5 to 7 working days. Order number <span class="order-code">{{ order.code }}</span></p>
+</section>
+{% endif %}
+{% if order.is_done %}
+  {% if is_bundle %}
+  <div class="state state-good no-print">
+    <p><strong>Payment received. Your reports are ready.</strong> Order number <span class="order-code">{{ order.code }}</span></p>
+  </div>
+  {% include "_bundle.html" %}
+  {% else %}
+  {% set report = order.report %}
+  {% include "_report.html" %}
+  {% include "_words.html" %}
+  {% endif %}
+  {% include "_keep.html" %}
+  {% if not is_bundle %}
+  {% include "_review_form.html" %}
+  {% endif %}
+  {% if upgrade %}
+  {% include "_upgrade.html" %}
+  {% endif %}
+  {% if next_steps %}
+  {# Free checks that answer the next question (after_report.py). #}
+  <section class="notes no-print" id="next" aria-labelledby="next-title">
+    <h2 id="next-title">Free checks that fit</h2>
+    {% for step in next_steps %}
+    <p>{{ step.text }}<br><a href="{{ step.href }}">{{ step.label }}</a></p>
+    {% endfor %}
+  </section>
+  {% endif %}
+  <p class="next-step no-print">{{ "These reports belong" if is_bundle else "This report belongs" }} to a free kundli with all charts and dasha periods{% if not is_bundle %}, where you also find the other reports{% endif %}. <a href="{{ url_for('show_kundli', token=kundli_token) }}">Open the kundli</a></p>
+
+{% elif order.refunded %}
+  {% if order.reports %}
+  {% include "_bundle.html" %}
+  {% endif %}
+  <p class="next-step no-print"><a href="{{ url_for('show_kundli', token=kundli_token) }}">Open the free kundli</a></p>
+
+{% elif order.paid %}
+  {% if not order.writing and not order.ready_to_write %}
+  {# Everything that could be written is there. The rest needs an answer. #}
+  <div class="state state-good no-print">
+    <p><strong>Payment received.{% if order.reports %} {{ order.reports|length }} of {{ order.kinds|length }} reports are ready.{% endif %}</strong> Order number <span class="order-code">{{ order.code }}</span></p>
+    <p>{{ "The other reports need" if order.reports else "Your report needs" }} an answer from you. {{ "They are" if order.reports else "It is" }} written as soon as you give it.{% if order.reports %} <a href="#asked-rest">Answer now</a>{% endif %}</p>
+  </div>
+  {% else %}
+  <section class="sheet stack" aria-live="polite" data-order="{{ url_for('show_order', token=order.token) }}"{% if order.writing %} data-writing{% endif %}>
+    {% if order.writing %}
+    {{ writing_sky() }}
+    <h2>Writing {{ your_report }}</h2>
+    <p>Payment received. This takes {{ how_long }}, and the page updates by itself.</p>
+    {% elif not order.can_try %}
+    <h2>We could not write {{ "all your reports" if is_bundle else "your report" }}</h2>
+    <p>Your payment is recorded and you will not be charged again. Save this page's link and open it again in an hour to retry.{% if config.CONTACT %} If it still fails, write to {{ config.CONTACT }} with order number {{ order.code }}.{% endif %}</p>
+    {% elif order.tries and not order.cut_off %}
+    <h2>{{ your_report|capitalize }} {{ "are" if is_bundle else "is" }} not ready yet</h2>
+    <p>Payment received, but writing failed. Your order is safe and you will not be charged again. Please try once more.{% if order.reports %} The finished reports are saved, so only the rest is written.{% endif %}</p>
+    {% else %}
+    <p class="state state-good"><strong>Payment received.</strong> Order number <span class="order-code">{{ order.code }}</span></p>
+    <h2 data-next>What happens next</h2>
+    <p data-next>{{ your_report|capitalize }} can be written now. This takes {{ how_long }}. Then you read {{ "them" if is_bundle else "it" }} on this page.</p>
+    <div class="stack" data-waiting hidden>
+      {{ writing_sky() }}
+      <h2>Writing {{ your_report }}</h2>
+      <p>This takes {{ how_long }}. You can keep this page open or come back to its link later.</p>
+    </div>
+    {% endif %}
+    {% if is_bundle %}
+    {{ progress(order) }}
+    {% endif %}
+    {% if order.can_try and not order.writing %}
+    <form method="post" action="{{ url_for('write_report', token=order.token) }}"{% if not order.tries or order.cut_off %} data-auto{% endif %}>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button">{{ "Try again" if order.tries and not order.cut_off else "Write my reports" if is_bundle else "Write my report" }}</button>
+    </form>
+    {% endif %}
+  </section>
+  {% endif %}
+  {% if order.reports and not order.writing %}
+  {# Nobody has to wait for the last report to read the first ones. #}
+  {% include "_bundle.html" %}
+  {% endif %}
+  {% if not order.writing %}
+  <div class="stack" id="asked-rest">
+  {% include "_asked.html" %}
+  </div>
+  {% endif %}
+  {% include "_keep.html" %}
+
+{% elif payment_state == "unknown" %}
+  <section class="sheet stack" data-payment="unknown">
+    <h2>We could not check your payment</h2>
+    <p>The payment service is not answering properly. If you have already paid, do not pay again. Your payment belongs to this order and will be found. Open this page again in a few minutes.</p>
+    <p><a class="button" href="{{ url_for('show_order', token=order.token) }}">Check again</a></p>
+    <p class="hint">Order number <span class="order-code">{{ order.code }}</span></p>
+  </section>
+
+{% else %}
+  {% if payment_state == "failed" %}
+  <div class="state state-bad" role="status">
+    {% if test_mode %}
+    <p class="error">The payment did not go through. This is test mode, so no money was taken.</p>
+    {% else %}
+    <p class="error">The payment did not go through, so this order is not paid.</p>
+    {% include "_why_failed.html" %}
+    <p>If money left your account anyway, wait a few minutes and reload this page before you pay again.</p>
+    {% endif %}
+    {# The same button is below. Nobody should have to look for it now. The name
+       that was typed before stays as it is. #}
+    <form method="post" action="{{ url_for('pay', token=order.token) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button wide">Try again: pay ₹{{ rupees }}</button>
+    </form>
+  </div>
+  {% elif payment_state == "open" and pay_by_link %}
+  {% include "_pay_by_link.html" %}
+  {% elif payment_state == "open" %}
+  {% include "_payment_open.html" %}
+  {% endif %}
+
+  <section class="sheet stack">
+    <h2>Check the birth details</h2>
+    <p>{{ "All reports are" if is_bundle else "The report is" }} written for <strong>{{ order.birth.born }}</strong> in <strong>{{ order.birth.place }}</strong>. If that is wrong, <a href="{{ url_for('home', report=order.product, _anchor='birth') }}">enter the details again</a> before you pay.</p>
+    {# After Pay with the owner's link, the payment steps are above: no
+       button here may look like a second payment. #}
+    {% set can_pay_now = (is_bundle or not order.open_needs) and not (pay_by_link and payment_state == "open") %}
+    {% if can_pay_now %}
+    <p class="not-on-phones"><a class="button" href="#pay">Go to payment: ₹{{ rupees }}</a></p>
+    {% endif %}
+  </section>
+
+  {% if answers_missing %}
+  <div class="state state-bad" role="alert"><p class="error">Please answer the question below before you pay.</p></div>
+  {% endif %}
+  {% include "_asked.html" %}
+
+  {% include "_inside.html" %}
+
+  {% if offers.second and payment_state != "open" %}
+  {% include "_add_second.html" %}
+  {% endif %}
+
+  {% if order.report_ids|length == 1 %}
+  {{ newest(order.report_ids[0], "What buyers say") }}
+  {% else %}
+  {{ newest("", "What buyers say") }}
+  {% endif %}
+
+  {% if can_pay_now %}
+  {# On a phone the way to pay stays in reach while the page is read. It ends
+     above the payment form, so it never covers the form. #}
+  <aside class="buy-bar phone-bar no-print" aria-label="Pay for this order">
+    <p><strong>₹{{ rupees }}</strong> <span>one payment, no subscription</span></p>
+    <a class="button" href="#pay">Pay now</a>
+  </aside>
+  {% endif %}
+
+  <section class="sheet stack" id="pay">
+    <h2>Your order</h2>
+    {% include "_order_lines.html" %}
+    <form class="stack" method="post" action="{{ url_for('pay', token=order.token) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field{% if name_error %} has-error{% endif %}">
+        <label for="name">Report for (optional)</label>
+        <input id="name" name="name" maxlength="40" autocomplete="name" value="{{ typed_name if name_error else order.name }}" aria-describedby="{{ 'name-error' if name_error else 'name-hint' }}"{% if name_error %} aria-invalid="true" autofocus{% endif %}>
+        {% if name_error %}
+        <p class="error" id="name-error">{{ name_error }}</p>
+        {% endif %}
+        <p class="hint" id="name-hint">A name to show at the top, in English letters. You can change it until you have paid.</p>
+      </div>
+      <p class="price"><span>{{ product.title }}{% if is_bundle and product.one_by_one > order.amount %} <small>{{ (product.one_by_one - order.amount)|rupees }} less than one by one ({{ product.one_by_one|rupees }})</small>{% endif %}</span><strong>₹{{ rupees }}</strong></p>
+      {% if order.open_needs and not is_bundle %}
+      <p class="hint">Please add this first: <a href="#asked-{{ order.open_needs[0] }}">{{ asked[0].need.heading }}</a>.</p>
+      {% endif %}
+      {% if questions and not order.answers %}
+      <p class="hint">Before you pay, you can answer <a href="#asked-questions">a few optional questions</a>. You do not have to.</p>
+      {% endif %}
+      {% if pay_by_link and payment_state == "open" %}
+      <button class="button wide quiet">Save and see how to pay</button>
+      <p class="hint">This only saves the name and goes back to the <a href="#pay-by-link">payment steps</a> at the top. Pay once, through the payment link.</p>
+      {% else %}
+      <button class="button wide">{{ "Continue payment" if payment_state == "open" else "Pay ₹" ~ rupees }}</button>
+      {% endif %}
+    </form>
+    {% if test_mode %}
+    <p class="hint">Test mode: no real money is taken.</p>
+    {% elif pay_by_link and payment_state != "open" %}
+    <p class="hint">You pay through our payment link, with the order number in the payment note. We check payments by hand, usually within a few hours.</p>
+    {% elif not pay_by_link %}
+    <p>Pay with UPI, a card or net banking.</p>
+    {% endif %}
+    <p>You pay once: no subscription, no autopay, and nothing renews. {% if not pay_by_link %}After the payment, {{ your_report }} can be written in {{ how_long }}. {% endif %}{{ your_report|capitalize }} will appear on this page. {% if link_comes_by_mail %}We also email you the link, unless you say no on the next page.{% else %}To open it again later, save the link of this page, or use <a href="{{ url_for('find_report') }}">Find my report</a> with the order number and the birth date.{% endif %}</p>
+    {# Each promise is one of the refund policy (tests/test_payu.py). #}
+    <h3>You get your money back if</h3>
+    <ul class="inside-parts" id="money-back">
+      <li>we cannot deliver {{ your_report }},</li>
+      <li>{{ "one of them" if is_bundle else "it" }} has a fault that we cannot put right within 7 days, or</li>
+      <li>you paid twice: the extra payment goes back.</li>
+    </ul>
+    <p>A delivered report cannot be returned, because it is made for you. You can <a href="{{ url_for('sample_report', report_id=order.report_ids[0]) }}">read a whole sample</a> first. <a href="{{ url_for('refund_policy') }}">Refund policy</a></p>
+    <p class="hint">The scores, dates and chart facts are calculated from your birth details. {% if ai_writes %}The sentences are AI-generated guidance, not a certain prediction. Only the chart results, not your name, birth date or place, are sent to the AI service.{% else %}The sentences are standard wording, not a certain prediction, and nothing is sent to an AI service.{% endif %} Your birth details and the name, if you enter one, are stored with the order.{% if order.needs or order.questions %} So are your answers to the questions above.{% endif %} By paying you accept the <a href="{{ url_for('terms') }}">terms</a> and the <a href="{{ url_for('refund_policy') }}">refund policy</a>.</p>
+    <p class="hint">Order number <span class="order-code">{{ order.code }}</span></p>
+  </section>
+
+  {% if pack_form and payment_state != "open" %}
+  {% include "_pack_pay.html" %}
+  {% endif %}
+  {% if pay_by_link and payment_state == "open" and (offers.second or pack_form) %}
+  {# A payment through the owner's link stays open until the owner finds it,
+     so the order can no longer change. Say so, and how to start again. #}
+  <section class="sheet stack no-print" id="change-order" aria-labelledby="change-order-title">
+    <h2 id="change-order-title">Add a report{% if pack_form %} or pay with a pack code{% endif %}</h2>
+    <p>Once Pay was pressed, this order stays as it is, so that a payment you make for it always matches it.</p>
+    <p>If you have not paid yet and want {% if offers.second %}a second report for {{ second_price|rupees }}{% if pack_form %} or {% endif %}{% endif %}{% if pack_form %}to pay with a pack code{% endif %}, make a new order instead: <a href="{{ url_for('home', report=order.product, _anchor='birth') }}">enter the birth details again</a> and choose the report. The new order has its own order number. If you have already paid for this one, do not.</p>
+  </section>
+  {% endif %}
+{% endif %}
+</div>
+{% endblock %}

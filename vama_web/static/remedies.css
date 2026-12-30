@@ -1,0 +1,12 @@
+/* The mantras of the remedies, in the kundli and in the reports. */
+.mantra { display: grid; justify-items: start; gap: .1rem; margin: .2rem 0; }
+.mantra [lang="sa"] { font-size: 1.5rem; line-height: 1.45; color: var(--primary); }
+.mantra small { color: var(--muted); }
+.remedies { display: grid; gap: 1.1rem; margin: 1rem 0; }
+.remedies article { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: .8rem; }
+.remedies article > .planet { width: 2.5rem; height: 2.5rem; }
+.remedies article > div { display: grid; gap: .35rem; align-content: start; }
+.remedies h3, .remedies p { margin: 0; }
+@media (min-width: 48rem) { .remedies { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* A short card next to a long one ends where its text ends. */
+.card-grid:has(.mantra) { align-items: start; }

@@ -1,0 +1,49 @@
+{# The first letters for a baby's name: the birth form. Expects: values, errors,
+   choices, clock_choices, months, rows, year and first_city (see baby_letters.py). #}
+{% extends "base.html" %}
+{% block title %}Baby name letters by nakshatra and date of birth | {{ site_name }}{% endblock %}
+{% block description %}Free: the first letters for your baby's name from the birth star and pada, in English and Hindi letters. No sign-up, nothing saved.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('baby_letters_answer') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>Baby name letters</h1>
+  <p>By custom a child's name begins with the sound of its birth star. Enter the birth to see it.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  <button class="button" type="submit">Show the letters</button>
+</form>
+
+<section class="sheet narrow free" aria-labelledby="how-title">
+  <h2 id="how-title">How the letter is found</h2>
+  <p>The Moon passes 27 nakshatras, and each has four quarters, the padas. That makes 108 padas, and each has a sound of its own. The table is in the panchangs, under the name Avakahada chakra.</p>
+  <p>The Moon needs about six hours for one pada. So the time of birth matters, and the result says how exact it has to be.</p>
+  <p>It is a custom and not a duty. A name that the family loves is a good name with any letter.</p>
+  <p class="more"><a href="{{ url_for('muhurat', name='naming-ceremony', year=year, city=first_city) }}">Naming ceremony dates</a><a href="{{ url_for('name_rashi') }}">Which rashi belongs to a name?</a></p>
+</section>
+
+<section class="sheet narrow free" id="letters" aria-labelledby="letters-title">
+  <h2 id="letters-title">The letters of the 27 nakshatras</h2>
+  <table class="star-letters">
+    <thead><tr><th scope="col">Nakshatra</th><th scope="col">First sounds, pada 1 to 4</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr><th scope="row"><a href="{{ url_for('learn_page', slug=row.slug) }}">{{ row.name }}</a></th><td>{% for sound in row.sounds %}<span>{{ sound.text }} <span lang="hi">{{ sound.letter }}</span></span>{% endfor %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

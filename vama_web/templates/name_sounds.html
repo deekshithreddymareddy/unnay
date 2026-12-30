@@ -1,0 +1,58 @@
+{# Which sound does a name begin with? For the Guna Milan by name and the rashi
+   by name. Expects: people (side, name, options, chosen, error), endpoint, the
+   page that gets the answer, groups, words and said (name_match.py). #}
+{% extends "base.html" %}
+{% block title %}Which sound does the name begin with? | {{ site_name }}{% endblock %}
+{% block description %}Choose the first sound of a name to find its birth star.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% macro shown(sound) %}<strong>{{ sound.text }} <span lang="hi">{{ sound.letter }}</span></strong>{% endmacro %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for(endpoint) }}" method="get" novalidate>
+  <h1>Which sound is it?</h1>
+  {% if people|selectattr("options")|list %}
+  <p>English letters can stand for more than one Indian letter. You know how the name is said, so please choose.</p>
+  {% else %}
+  <p>Choose the sound with which {{ "each" if people|length > 1 else "the" }} name begins.</p>
+  {% endif %}
+  {% for person in people %}
+  {% set whose = {"groom": "groom's ", "bride": "bride's "}.get(person.side, "") %}
+  {% if person.options|length == 1 %}
+  <p>{{ person.name }} begins with {{ shown(person.options[0]) }}.</p>
+  <input type="hidden" name="{{ person.side }}" value="{{ person.chosen }}">
+  {% elif person.options %}
+  <fieldset>
+    <legend>{{ person.name }} begins with</legend>
+    <div class="sounds">
+      {% for sound in person.options %}
+      <label class="choice"><input type="radio" name="{{ person.side }}" value="{{ sound.id }}"{% if loop.first %} checked{% endif %}><span>{{ shown(sound) }}, {{ said(sound) }}<br><small>{{ words(sound) }}</small></span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  {% else %}
+  <div class="field{% if person.error %} has-error{% endif %}">
+    <label for="sound-{{ person.side }}">First sound of the {{ whose }}name{% if person.name %}, {{ person.name }}{% endif %}</label>
+    {% if person.name %}
+    <p class="hint">We could not read this name.</p>
+    {% endif %}
+    <select id="sound-{{ person.side }}" name="{{ person.side }}" required{% if person.error %} aria-invalid="true" aria-describedby="{{ person.side }}-error"{% endif %}>
+      <option value="">Choose a sound</option>
+      {% for group in groups %}
+      <optgroup label="{{ group.name }}">
+        {% for sound in group.sounds %}
+        <option value="{{ sound.id }}"{% if person.chosen == sound.id %} selected{% endif %}>{{ sound.text }} {{ sound.letter }}: {{ words(sound) }}</option>
+        {% endfor %}
+      </optgroup>
+      {% endfor %}
+    </select>
+    {% if person.error %}
+    <p class="error" id="{{ person.side }}-error">{{ person.error }}</p>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% endfor %}
+  <button class="button" type="submit">{{ "Show the match" if people|length > 1 else "Show the rashi" }}</button>
+  <p class="more">{% if people|selectattr("options")|list %}<a href="{{ url_for(endpoint, change=1) }}">Choose from all sounds</a>{% endif %}<a href="{{ url_for(endpoint) }}">Type {{ "other names" if people|length > 1 else "another name" }}</a></p>
+</form>
+{% endblock %}

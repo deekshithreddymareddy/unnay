@@ -1,0 +1,36 @@
+{# Sade Sati for the whole life. Expects: sade_sati #}
+<section class="sheet" id="sade-sati" aria-labelledby="sade-sati-title">
+  <h2 id="sade-sati-title">Sade Sati</h2>
+  <p class="result">{{ sade_sati.result }}</p>
+  <p>{{ sade_sati.now_text }}</p>
+  <ul class="phases">
+    {% for phase in sade_sati.cycles[0].phases %}
+    <li><strong>{{ phase.phase }}:</strong> {{ phase.meaning }}</li>
+    {% endfor %}
+  </ul>
+  <div class="cycles">
+    {% for cycle in sade_sati.cycles %}
+    <details {% if cycle.state == "now" %}class="current" open{% endif %}>
+      <summary><strong>{{ cycle.years }}</strong>{% if cycle.state == "now" %} <span class="tag">Now</span>{% elif cycle.state == "past" %} <span class="tag plain">Past</span>{% endif %}<span>{% if cycle.at_birth %}from birth{% else %}{{ cycle.start }}{% endif %} to {{ cycle.end }}</span></summary>
+      <dl>
+        {% for phase in cycle.phases %}
+        <div>
+          <dt>{{ phase.phase }} phase</dt>
+          {% for stay in phase.stays if not stay.before_birth %}
+          <dd {% if stay.current %}class="now-date"{% endif %}>{{ stay.start }} to {{ stay.end }}{% if stay.current %} <span class="tag">Now</span>{% endif %}</dd>
+          {% else %}
+          <dd>Before birth</dd>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </dl>
+    </details>
+    {% endfor %}
+  </div>
+  <p>{{ sade_sati.note }}</p>
+  <details class="as-list">
+    <summary>How we find the dates</summary>
+    <p>Your Moon sign is {{ sade_sati.moon_sign }}, so we follow Saturn through {{ sade_sati.signs[0] }}, {{ sade_sati.signs[1] }} and {{ sade_sati.signs[2] }}. A phase can have two or three dates, because Saturn sometimes turns back for a few months.</p>
+    <p class="hint">{{ sade_sati.background }}</p>
+  </details>
+</section>

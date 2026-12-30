@@ -1,0 +1,39 @@
+{# The free Mangal dosha check: the birth form. Expects: values, errors,
+   choices, clock_choices, months, report and houses (see quick_checks.py). #}
+{% extends "base.html" %}
+{% block title %}Mangal dosha check: am I Manglik? With the exceptions | {{ site_name }}{% endblock %}
+{% block description %}Free Mangal dosha check from the lagna, the Moon and Venus, with three common exceptions. No sign-up, nothing saved.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('mangal_dosha_answer') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>Mangal dosha check</h1>
+  <p>Am I Manglik? See where Mars stands from your lagna, your Moon and your Venus, and whether an exception applies.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  <button class="button" type="submit">Show my free answer</button>
+  <p class="hint after">For ages {{ minimum_age }} and over.</p>
+</form>
+
+<section class="sheet narrow free" aria-labelledby="how-title">
+  <h2 id="how-title">What Mangal dosha means</h2>
+  <p>Mars, or Mangal, counts when it stands in house {{ houses[:-1]|join(", ") }} or {{ houses[-1] }}. In the south it is also called Kuja dosha. Six houses of twelve count, so about half of all people have it from the lagna alone.</p>
+  <p>Counted from three places it is more common still. That is why astrologers name many exceptions, and why one yes or no says little.</p>
+  <h2>If one of two people has it</h2>
+  <p>Families often ask whether both have it, because the two are then said to balance each other. Our {{ report.title }} looks at Mars in both charts, with the reasons, next to the 36 gunas.</p>
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a><a href="{{ url_for('guna_milan') }}">Free Guna Milan score</a><a href="{{ url_for('marriage_age') }}">When will I get married?</a></p>
+</section>
+{% endblock %}

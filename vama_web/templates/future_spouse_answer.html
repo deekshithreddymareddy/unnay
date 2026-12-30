@@ -1,0 +1,40 @@
+{# The result of "What will my future spouse be like?". Expects: answer
+   (spouse_answer in future_spouse.py), first (the checked birth values) and
+   report. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}What your future spouse may be like | {{ site_name }}{% endblock %}
+{% block description %}What one birth chart says about the nature of a husband or wife.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">What your future spouse may be like</h1>
+  <section class="window" aria-label="Your answer">
+    <p class="dates">{{ answer.words }}</p>
+    <p><strong>This is the first voice of your chart: {{ answer.source }}.</strong></p>
+  </section>
+  <p>The 7th house and its lord are where the tradition looks first. It is a sketch and not a checklist, and a kind person who does not fit it can still be a good match.</p>
+  <h2>The planet that speaks for your spouse</h2>
+  <p>Your Darakaraka is {{ answer.planet }}. It is the planet of the spouse in the Jaimini school.</p>
+  {% for note in answer.notes %}
+  <p class="hint">{{ note }}</p>
+  {% endfor %}
+  <details class="why">
+    <summary>How the Darakaraka was found</summary>
+    <p>The seven planets, ranked by how far each has gone through its sign. The last one stands for the spouse.</p>
+    <table>
+      <thead><tr><th scope="col">Planet</th><th scope="col">Gone through its sign</th><th scope="col">Sign</th></tr></thead>
+      <tbody>
+        {% for row in answer.rows %}
+        <tr{% if loop.last %} class="current"{% endif %}><th scope="row">{{ row.planet }}</th><td>{{ row.degree }}</td><td>{{ row.sign }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+  <p class="hint">The planets come from Swiss Ephemeris with the Lahiri ayanamsa. The sentences are standard wording, and nothing is sent to an AI service. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('upapada') }}">Upapada lagna calculator</a><a href="{{ url_for('marriage_age') }}">When will I get married?</a><a href="{{ url_for('find_love') }}">When will I find love?</a><a href="{{ url_for('future_spouse') }}">Try other birth details</a></p>
+</article>
+{{ go_further(report, first, "my", lines=answer.lines) }}
+{% endblock %}

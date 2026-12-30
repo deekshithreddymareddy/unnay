@@ -1,0 +1,2299 @@
+{
+ "source": "GeoNames, CC BY 4.0, selected from vama_web/data/places.tsv; id is the GeoNames id",
+ "cities": [
+  {
+   "id": "1796236",
+   "name": "Shanghai",
+   "country": "China",
+   "latitude": 31.22222,
+   "longitude": 121.45806,
+   "tz": "Asia/Shanghai",
+   "population": 24874500
+  },
+  {
+   "id": "1815286",
+   "name": "Chengdu",
+   "country": "China",
+   "latitude": 30.66667,
+   "longitude": 104.06667,
+   "tz": "Asia/Shanghai",
+   "population": 20937757
+  },
+  {
+   "id": "1816670",
+   "name": "Beijing",
+   "country": "China",
+   "latitude": 39.9075,
+   "longitude": 116.39723,
+   "tz": "Asia/Shanghai",
+   "population": 18960744
+  },
+  {
+   "id": "1809858",
+   "name": "Guangzhou",
+   "country": "China",
+   "latitude": 23.11667,
+   "longitude": 113.25,
+   "tz": "Asia/Shanghai",
+   "population": 18676605
+  },
+  {
+   "id": "745044",
+   "name": "Istanbul",
+   "country": "Turkey",
+   "latitude": 41.01384,
+   "longitude": 28.94966,
+   "tz": "Europe/Istanbul",
+   "population": 15701602
+  },
+  {
+   "id": "2332459",
+   "name": "Lagos",
+   "country": "Nigeria",
+   "latitude": 6.45407,
+   "longitude": 3.39467,
+   "tz": "Africa/Lagos",
+   "population": 15388000
+  },
+  {
+   "id": "1566083",
+   "name": "Ho Chi Minh City",
+   "country": "Vietnam",
+   "latitude": 10.82302,
+   "longitude": 106.62965,
+   "tz": "Asia/Ho_Chi_Minh",
+   "population": 14002598
+  },
+  {
+   "id": "1790630",
+   "name": "Xi'an",
+   "country": "China",
+   "latitude": 34.25833,
+   "longitude": 108.92861,
+   "tz": "Asia/Shanghai",
+   "population": 12952907
+  },
+  {
+   "id": "1275339",
+   "name": "Mumbai",
+   "country": "India",
+   "latitude": 19.07283,
+   "longitude": 72.88261,
+   "tz": "Asia/Kolkata",
+   "population": 12691836
+  },
+  {
+   "id": "3448439",
+   "name": "Sao Paulo",
+   "country": "Brazil",
+   "latitude": -23.5475,
+   "longitude": -46.63611,
+   "tz": "America/Sao_Paulo",
+   "population": 12400232
+  },
+  {
+   "id": "3530597",
+   "name": "Mexico City",
+   "country": "Mexico",
+   "latitude": 19.42847,
+   "longitude": -99.12766,
+   "tz": "America/Mexico_City",
+   "population": 12294193
+  },
+  {
+   "id": "1273294",
+   "name": "Delhi",
+   "country": "India",
+   "latitude": 28.65195,
+   "longitude": 77.23149,
+   "tz": "Asia/Kolkata",
+   "population": 11034555
+  },
+  {
+   "id": "1185241",
+   "name": "Dhaka",
+   "country": "Bangladesh",
+   "latitude": 23.7104,
+   "longitude": 90.40744,
+   "tz": "Asia/Dhaka",
+   "population": 10356500
+  },
+  {
+   "id": "1835848",
+   "name": "Seoul",
+   "country": "South Korea",
+   "latitude": 37.566,
+   "longitude": 126.9784,
+   "tz": "Asia/Seoul",
+   "population": 10349312
+  },
+  {
+   "id": "2037013",
+   "name": "Harbin",
+   "country": "China",
+   "latitude": 45.75,
+   "longitude": 126.65,
+   "tz": "Asia/Shanghai",
+   "population": 10009854
+  },
+  {
+   "id": "1850147",
+   "name": "Tokyo",
+   "country": "Japan",
+   "latitude": 35.6895,
+   "longitude": 139.69171,
+   "tz": "Asia/Tokyo",
+   "population": 9733276
+  },
+  {
+   "id": "360630",
+   "name": "Cairo",
+   "country": "Egypt",
+   "latitude": 30.06263,
+   "longitude": 31.24967,
+   "tz": "Africa/Cairo",
+   "population": 9606916
+  },
+  {
+   "id": "993800",
+   "name": "Johannesburg",
+   "country": "South Africa",
+   "latitude": -26.20227,
+   "longitude": 28.04363,
+   "tz": "Africa/Johannesburg",
+   "population": 9418183
+  },
+  {
+   "id": "2643743",
+   "name": "London",
+   "country": "United Kingdom",
+   "latitude": 51.50853,
+   "longitude": -0.12574,
+   "tz": "Europe/London",
+   "population": 8961989
+  },
+  {
+   "id": "5128581",
+   "name": "New York",
+   "country": "United States",
+   "latitude": 40.71427,
+   "longitude": -74.00597,
+   "tz": "America/New_York",
+   "population": 8804190,
+   "place_name": "New York City"
+  },
+  {
+   "id": "1642911",
+   "name": "Jakarta",
+   "country": "Indonesia",
+   "latitude": -6.21462,
+   "longitude": 106.84513,
+   "tz": "Asia/Jakarta",
+   "population": 8540121
+  },
+  {
+   "id": "1277333",
+   "name": "Bengaluru",
+   "country": "India",
+   "latitude": 12.97194,
+   "longitude": 77.59369,
+   "tz": "Asia/Kolkata",
+   "population": 8495492
+  },
+  {
+   "id": "1581130",
+   "name": "Hanoi",
+   "country": "Vietnam",
+   "latitude": 21.0245,
+   "longitude": 105.84117,
+   "tz": "Asia/Bangkok",
+   "population": 8053663
+  },
+  {
+   "id": "1668341",
+   "name": "Taipei",
+   "country": "Taiwan",
+   "latitude": 25.05306,
+   "longitude": 121.52639,
+   "tz": "Asia/Taipei",
+   "population": 7871900
+  },
+  {
+   "id": "3936456",
+   "name": "Lima",
+   "country": "Peru",
+   "latitude": -12.04318,
+   "longitude": -77.02824,
+   "tz": "America/Lima",
+   "population": 7737002
+  },
+  {
+   "id": "3688689",
+   "name": "Bogota",
+   "country": "Colombia",
+   "latitude": 4.60971,
+   "longitude": -74.08175,
+   "tz": "America/Bogota",
+   "population": 7674366
+  },
+  {
+   "id": "1819729",
+   "name": "Hong Kong",
+   "country": "Hong Kong",
+   "latitude": 22.27832,
+   "longitude": 114.17469,
+   "tz": "Asia/Hong_Kong",
+   "population": 7396076
+  },
+  {
+   "id": "1269843",
+   "name": "Hyderabad",
+   "country": "India",
+   "latitude": 17.38405,
+   "longitude": 78.45636,
+   "tz": "Asia/Kolkata",
+   "population": 6993262
+  },
+  {
+   "id": "3451190",
+   "name": "Rio de Janeiro",
+   "country": "Brazil",
+   "latitude": -22.90642,
+   "longitude": -43.18223,
+   "tz": "America/Sao_Paulo",
+   "population": 6747815
+  },
+  {
+   "id": "1279233",
+   "name": "Ahmedabad",
+   "country": "India",
+   "latitude": 23.02579,
+   "longitude": 72.58727,
+   "tz": "Asia/Kolkata",
+   "population": 6357693
+  },
+  {
+   "id": "2293538",
+   "name": "Abidjan",
+   "country": "Ivory Coast",
+   "latitude": 5.35444,
+   "longitude": -4.00167,
+   "tz": "Africa/Abidjan",
+   "population": 6321017
+  },
+  {
+   "id": "1804651",
+   "name": "Kunming",
+   "country": "China",
+   "latitude": 25.03889,
+   "longitude": 102.71833,
+   "tz": "Asia/Shanghai",
+   "population": 5950578
+  },
+  {
+   "id": "2147714",
+   "name": "Sydney",
+   "country": "Australia",
+   "latitude": -33.86785,
+   "longitude": 151.20732,
+   "tz": "Australia/Sydney",
+   "population": 5638830
+  },
+  {
+   "id": "1880252",
+   "name": "Singapore",
+   "country": "Singapore",
+   "latitude": 1.28967,
+   "longitude": 103.85007,
+   "tz": "Asia/Singapore",
+   "population": 5638700
+  },
+  {
+   "id": "2158177",
+   "name": "Melbourne",
+   "country": "Australia",
+   "latitude": -37.814,
+   "longitude": 144.96332,
+   "tz": "Australia/Melbourne",
+   "population": 5435590
+  },
+  {
+   "id": "160263",
+   "name": "Dar es Salaam",
+   "country": "Tanzania",
+   "latitude": -6.82349,
+   "longitude": 39.26951,
+   "tz": "Africa/Dar_es_Salaam",
+   "population": 5383728
+  },
+  {
+   "id": "1609350",
+   "name": "Bangkok",
+   "country": "Thailand",
+   "latitude": 13.75398,
+   "longitude": 100.50144,
+   "tz": "Asia/Bangkok",
+   "population": 5104476
+  },
+  {
+   "id": "3871336",
+   "name": "Santiago",
+   "country": "Chile",
+   "latitude": -33.45694,
+   "longitude": -70.64827,
+   "tz": "America/Santiago",
+   "population": 4837295
+  },
+  {
+   "id": "3369157",
+   "name": "Cape Town",
+   "country": "South Africa",
+   "latitude": -33.92584,
+   "longitude": 18.42322,
+   "tz": "Africa/Johannesburg",
+   "population": 4772846
+  },
+  {
+   "id": "105343",
+   "name": "Jeddah",
+   "country": "Saudi Arabia",
+   "latitude": 21.49012,
+   "longitude": 39.18624,
+   "tz": "Asia/Riyadh",
+   "population": 4697000
+  },
+  {
+   "id": "1264527",
+   "name": "Chennai",
+   "country": "India",
+   "latitude": 13.08784,
+   "longitude": 80.27847,
+   "tz": "Asia/Kolkata",
+   "population": 4681087
+  },
+  {
+   "id": "1275004",
+   "name": "Kolkata",
+   "country": "India",
+   "latitude": 22.56263,
+   "longitude": 88.36304,
+   "tz": "Asia/Kolkata",
+   "population": 4631392
+  },
+  {
+   "id": "1255364",
+   "name": "Surat",
+   "country": "India",
+   "latitude": 21.19594,
+   "longitude": 72.83023,
+   "tz": "Asia/Kolkata",
+   "population": 4591246
+  },
+  {
+   "id": "184745",
+   "name": "Nairobi",
+   "country": "Kenya",
+   "latitude": -1.28333,
+   "longitude": 36.81667,
+   "tz": "Africa/Nairobi",
+   "population": 4397073
+  },
+  {
+   "id": "108410",
+   "name": "Riyadh",
+   "country": "Saudi Arabia",
+   "latitude": 24.68773,
+   "longitude": 46.72185,
+   "tz": "Asia/Riyadh",
+   "population": 4205961
+  },
+  {
+   "id": "1529102",
+   "name": "Urumqi",
+   "country": "China",
+   "latitude": 43.80096,
+   "longitude": 87.60046,
+   "tz": "Asia/Urumqi",
+   "population": 4054000,
+   "place_name": "UEruemqi"
+  },
+  {
+   "id": "1205733",
+   "name": "Chattogram",
+   "country": "Bangladesh",
+   "latitude": 22.3384,
+   "longitude": 91.83168,
+   "tz": "Asia/Dhaka",
+   "population": 3920222
+  },
+  {
+   "id": "344979",
+   "name": "Addis Ababa",
+   "country": "Ethiopia",
+   "latitude": 9.02497,
+   "longitude": 38.74689,
+   "tz": "Africa/Addis_Ababa",
+   "population": 3860000
+  },
+  {
+   "id": "5368361",
+   "name": "Los Angeles",
+   "country": "United States",
+   "latitude": 34.05223,
+   "longitude": -118.24368,
+   "tz": "America/Los_Angeles",
+   "population": 3820914
+  },
+  {
+   "id": "292223",
+   "name": "Dubai",
+   "country": "United Arab Emirates",
+   "latitude": 25.07725,
+   "longitude": 55.30927,
+   "tz": "Asia/Dubai",
+   "population": 3790000
+  },
+  {
+   "id": "2553604",
+   "name": "Casablanca",
+   "country": "Morocco",
+   "latitude": 33.58831,
+   "longitude": -7.61138,
+   "tz": "Africa/Casablanca",
+   "population": 3665954
+  },
+  {
+   "id": "323786",
+   "name": "Ankara",
+   "country": "Turkey",
+   "latitude": 39.91987,
+   "longitude": 32.85427,
+   "tz": "Europe/Istanbul",
+   "population": 3517182
+  },
+  {
+   "id": "2950159",
+   "name": "Berlin",
+   "country": "Germany",
+   "latitude": 52.52437,
+   "longitude": 13.41053,
+   "tz": "Europe/Berlin",
+   "population": 3426354
+  },
+  {
+   "id": "1007311",
+   "name": "Durban",
+   "country": "South Africa",
+   "latitude": -29.8579,
+   "longitude": 31.0292,
+   "tz": "Africa/Johannesburg",
+   "population": 3338026
+  },
+  {
+   "id": "1838524",
+   "name": "Busan",
+   "country": "South Korea",
+   "latitude": 35.10168,
+   "longitude": 129.03004,
+   "tz": "Asia/Seoul",
+   "population": 3285147
+  },
+  {
+   "id": "3117735",
+   "name": "Madrid",
+   "country": "Spain",
+   "latitude": 40.4165,
+   "longitude": -3.70256,
+   "tz": "Europe/Madrid",
+   "population": 3255944
+  },
+  {
+   "id": "1259229",
+   "name": "Pune",
+   "country": "India",
+   "latitude": 18.51957,
+   "longitude": 73.85535,
+   "tz": "Asia/Kolkata",
+   "population": 3124458
+  },
+  {
+   "id": "1269515",
+   "name": "Jaipur",
+   "country": "India",
+   "latitude": 26.91962,
+   "longitude": 75.78781,
+   "tz": "Asia/Kolkata",
+   "population": 3046163
+  },
+  {
+   "id": "1625822",
+   "name": "Surabaya",
+   "country": "Indonesia",
+   "latitude": -7.24917,
+   "longitude": 112.75083,
+   "tz": "Asia/Jakarta",
+   "population": 3018022
+  },
+  {
+   "id": "3435910",
+   "name": "Buenos Aires",
+   "country": "Argentina",
+   "latitude": -34.61315,
+   "longitude": -58.37723,
+   "tz": "America/Argentina/Buenos_Aires",
+   "population": 2891082
+  },
+  {
+   "id": "6167865",
+   "name": "Toronto",
+   "country": "Canada",
+   "latitude": 43.65333,
+   "longitude": -79.38389,
+   "tz": "America/Toronto",
+   "population": 2794356
+  },
+  {
+   "id": "3652462",
+   "name": "Quito",
+   "country": "Ecuador",
+   "latitude": -0.22985,
+   "longitude": -78.52495,
+   "tz": "America/Guayaquil",
+   "population": 2781641
+  },
+  {
+   "id": "2174003",
+   "name": "Brisbane",
+   "country": "Australia",
+   "latitude": -27.46794,
+   "longitude": 153.02809,
+   "tz": "Australia/Brisbane",
+   "population": 2780063
+  },
+  {
+   "id": "2240449",
+   "name": "Luanda",
+   "country": "Angola",
+   "latitude": -8.83682,
+   "longitude": 13.23432,
+   "tz": "Africa/Luanda",
+   "population": 2776168
+  },
+  {
+   "id": "1853909",
+   "name": "Osaka",
+   "country": "Japan",
+   "latitude": 34.69379,
+   "longitude": 135.50107,
+   "tz": "Asia/Tokyo",
+   "population": 2753862
+  },
+  {
+   "id": "3450554",
+   "name": "Salvador",
+   "country": "Brazil",
+   "latitude": -12.97563,
+   "longitude": -38.49096,
+   "tz": "America/Bahia",
+   "population": 2711840
+  },
+  {
+   "id": "4887398",
+   "name": "Chicago",
+   "country": "United States",
+   "latitude": 41.85003,
+   "longitude": -87.65005,
+   "tz": "America/Chicago",
+   "population": 2664452
+  },
+  {
+   "id": "2253354",
+   "name": "Dakar",
+   "country": "Senegal",
+   "latitude": 14.6937,
+   "longitude": -17.44406,
+   "tz": "Africa/Dakar",
+   "population": 2646503
+  },
+  {
+   "id": "1214520",
+   "name": "Medan",
+   "country": "Indonesia",
+   "latitude": 3.58333,
+   "longitude": 98.66667,
+   "tz": "Asia/Jakarta",
+   "population": 2486283
+  },
+  {
+   "id": "1264733",
+   "name": "Lucknow",
+   "country": "India",
+   "latitude": 26.83928,
+   "longitude": 80.92313,
+   "tz": "Asia/Kolkata",
+   "population": 2472011
+  },
+  {
+   "id": "1262180",
+   "name": "Nagpur",
+   "country": "India",
+   "latitude": 21.14631,
+   "longitude": 79.08491,
+   "tz": "Asia/Kolkata",
+   "population": 2405665
+  },
+  {
+   "id": "3399415",
+   "name": "Fortaleza",
+   "country": "Brazil",
+   "latitude": -3.71722,
+   "longitude": -38.54306,
+   "tz": "America/Fortaleza",
+   "population": 2400000
+  },
+  {
+   "id": "2063523",
+   "name": "Perth",
+   "country": "Australia",
+   "latitude": -31.95224,
+   "longitude": 115.8614,
+   "tz": "Australia/Perth",
+   "population": 2384371
+  },
+  {
+   "id": "2507480",
+   "name": "Algiers",
+   "country": "Algeria",
+   "latitude": 36.73225,
+   "longitude": 3.08746,
+   "tz": "Africa/Algiers",
+   "population": 2364230
+  },
+  {
+   "id": "587084",
+   "name": "Baku",
+   "country": "Azerbaijan",
+   "latitude": 40.37767,
+   "longitude": 49.89201,
+   "tz": "Asia/Baku",
+   "population": 2351300
+  },
+  {
+   "id": "3169070",
+   "name": "Rome",
+   "country": "Italy",
+   "latitude": 41.89193,
+   "longitude": 12.51133,
+   "tz": "Europe/Rome",
+   "population": 2318895
+  },
+  {
+   "id": "4699066",
+   "name": "Houston",
+   "country": "United States",
+   "latitude": 29.76328,
+   "longitude": -95.36327,
+   "tz": "America/Chicago",
+   "population": 2314157
+  },
+  {
+   "id": "3663517",
+   "name": "Manaus",
+   "country": "Brazil",
+   "latitude": -3.10194,
+   "longitude": -60.025,
+   "tz": "America/Manaus",
+   "population": 2219580
+  },
+  {
+   "id": "909137",
+   "name": "Lusaka",
+   "country": "Zambia",
+   "latitude": -15.40669,
+   "longitude": 28.28713,
+   "tz": "Africa/Lusaka",
+   "population": 2212301
+  },
+  {
+   "id": "3469058",
+   "name": "Brasilia",
+   "country": "Brazil",
+   "latitude": -15.77972,
+   "longitude": -47.92972,
+   "tz": "America/Sao_Paulo",
+   "population": 2207718
+  },
+  {
+   "id": "3492908",
+   "name": "Santo Domingo",
+   "country": "Dominican Republic",
+   "latitude": 18.47186,
+   "longitude": -69.89232,
+   "tz": "America/Santo_Domingo",
+   "population": 2201941
+  },
+  {
+   "id": "3553478",
+   "name": "Havana",
+   "country": "Cuba",
+   "latitude": 23.13302,
+   "longitude": -82.38304,
+   "tz": "America/Havana",
+   "population": 2163824
+  },
+  {
+   "id": "2988507",
+   "name": "Paris",
+   "country": "France",
+   "latitude": 48.85341,
+   "longitude": 2.3488,
+   "tz": "Europe/Paris",
+   "population": 2138551
+  },
+  {
+   "id": "1273865",
+   "name": "Coimbatore",
+   "country": "India",
+   "latitude": 11.00555,
+   "longitude": 76.96612,
+   "tz": "Asia/Kolkata",
+   "population": 2136916
+  },
+  {
+   "id": "3911925",
+   "name": "La Paz",
+   "country": "Bolivia",
+   "latitude": -16.5,
+   "longitude": -68.15,
+   "tz": "America/La_Paz",
+   "population": 2004652
+  },
+  {
+   "id": "3674962",
+   "name": "Medellin",
+   "country": "Colombia",
+   "latitude": 6.245,
+   "longitude": -75.57151,
+   "tz": "America/Bogota",
+   "population": 1999979
+  },
+  {
+   "id": "1269743",
+   "name": "Indore",
+   "country": "India",
+   "latitude": 22.71792,
+   "longitude": 75.8333,
+   "tz": "Asia/Kolkata",
+   "population": 1994397
+  },
+  {
+   "id": "1512569",
+   "name": "Tashkent",
+   "country": "Uzbekistan",
+   "latitude": 41.26465,
+   "longitude": 69.21627,
+   "tz": "Asia/Tashkent",
+   "population": 1978028
+  },
+  {
+   "id": "1526384",
+   "name": "Almaty",
+   "country": "Kazakhstan",
+   "latitude": 43.25249,
+   "longitude": 76.9115,
+   "tz": "Asia/Almaty",
+   "population": 1977011
+  },
+  {
+   "id": "2911298",
+   "name": "Hamburg",
+   "country": "Germany",
+   "latitude": 53.55073,
+   "longitude": 9.99302,
+   "tz": "Europe/Berlin",
+   "population": 1973896
+  },
+  {
+   "id": "2128295",
+   "name": "Sapporo",
+   "country": "Japan",
+   "latitude": 43.06667,
+   "longitude": 141.35,
+   "tz": "Asia/Tokyo",
+   "population": 1973832
+  },
+  {
+   "id": "2306104",
+   "name": "Accra",
+   "country": "Ghana",
+   "latitude": 5.55602,
+   "longitude": -0.1969,
+   "tz": "Africa/Accra",
+   "population": 1963264
+  },
+  {
+   "id": "683506",
+   "name": "Bucharest",
+   "country": "Romania",
+   "latitude": 44.43225,
+   "longitude": 26.10626,
+   "tz": "Europe/Bucharest",
+   "population": 1877155
+  },
+  {
+   "id": "1715348",
+   "name": "Davao",
+   "country": "Philippines",
+   "latitude": 7.07306,
+   "longitude": 125.61278,
+   "tz": "Asia/Manila",
+   "population": 1848947
+  },
+  {
+   "id": "292968",
+   "name": "Abu Dhabi",
+   "country": "United Arab Emirates",
+   "latitude": 24.45118,
+   "longitude": 54.39696,
+   "tz": "Asia/Dubai",
+   "population": 1807000
+  },
+  {
+   "id": "1275841",
+   "name": "Bhopal",
+   "country": "India",
+   "latitude": 23.25469,
+   "longitude": 77.40289,
+   "tz": "Asia/Kolkata",
+   "population": 1798218
+  },
+  {
+   "id": "6077243",
+   "name": "Montreal",
+   "country": "Canada",
+   "latitude": 45.50884,
+   "longitude": -73.58781,
+   "tz": "America/Toronto",
+   "population": 1762949
+  },
+  {
+   "id": "3054643",
+   "name": "Budapest",
+   "country": "Hungary",
+   "latitude": 47.49835,
+   "longitude": 19.04045,
+   "tz": "Europe/Budapest",
+   "population": 1741041
+  },
+  {
+   "id": "756135",
+   "name": "Warsaw",
+   "country": "Poland",
+   "latitude": 52.22977,
+   "longitude": 21.01178,
+   "tz": "Europe/Warsaw",
+   "population": 1702139
+  },
+  {
+   "id": "2761369",
+   "name": "Vienna",
+   "country": "Austria",
+   "latitude": 48.20849,
+   "longitude": 16.37208,
+   "tz": "Europe/Vienna",
+   "population": 1691468
+  },
+  {
+   "id": "3128760",
+   "name": "Barcelona",
+   "country": "Spain",
+   "latitude": 41.38879,
+   "longitude": 2.15899,
+   "tz": "Europe/Madrid",
+   "population": 1686208
+  },
+  {
+   "id": "1260086",
+   "name": "Patna",
+   "country": "India",
+   "latitude": 25.59408,
+   "longitude": 85.13563,
+   "tz": "Asia/Kolkata",
+   "population": 1684297
+  },
+  {
+   "id": "232422",
+   "name": "Kampala",
+   "country": "Uganda",
+   "latitude": 0.31628,
+   "longitude": 32.58219,
+   "tz": "Africa/Kampala",
+   "population": 1680600
+  },
+  {
+   "id": "5308655",
+   "name": "Phoenix",
+   "country": "United States",
+   "latitude": 33.44838,
+   "longitude": -112.07404,
+   "tz": "America/Phoenix",
+   "population": 1650070
+  },
+  {
+   "id": "1863967",
+   "name": "Fukuoka",
+   "country": "Japan",
+   "latitude": 33.6,
+   "longitude": 130.41667,
+   "tz": "Asia/Tokyo",
+   "population": 1612392
+  },
+  {
+   "id": "1701668",
+   "name": "Manila",
+   "country": "Philippines",
+   "latitude": 14.6042,
+   "longitude": 120.9822,
+   "tz": "Asia/Manila",
+   "population": 1600000
+  },
+  {
+   "id": "1821306",
+   "name": "Phnom Penh",
+   "country": "Cambodia",
+   "latitude": 11.56245,
+   "longitude": 104.91601,
+   "tz": "Asia/Phnom_Penh",
+   "population": 1573544
+  },
+  {
+   "id": "2193733",
+   "name": "Auckland",
+   "country": "New Zealand",
+   "latitude": -36.84853,
+   "longitude": 174.76349,
+   "tz": "Pacific/Auckland",
+   "population": 1547200
+  },
+  {
+   "id": "1526273",
+   "name": "Astana",
+   "country": "Kazakhstan",
+   "latitude": 51.1801,
+   "longitude": 71.44598,
+   "tz": "Asia/Almaty",
+   "population": 1544142
+  },
+  {
+   "id": "890299",
+   "name": "Harare",
+   "country": "Zimbabwe",
+   "latitude": -17.82772,
+   "longitude": 31.05337,
+   "tz": "Africa/Harare",
+   "population": 1542813
+  },
+  {
+   "id": "2673730",
+   "name": "Stockholm",
+   "country": "Sweden",
+   "latitude": 59.32938,
+   "longitude": 18.06871,
+   "tz": "Europe/Stockholm",
+   "population": 1515017
+  },
+  {
+   "id": "2867714",
+   "name": "Munich",
+   "country": "Germany",
+   "latitude": 48.13743,
+   "longitude": 11.57549,
+   "tz": "Europe/Berlin",
+   "population": 1505005
+  },
+  {
+   "id": "3452925",
+   "name": "Porto Alegre",
+   "country": "Brazil",
+   "latitude": -30.03283,
+   "longitude": -51.23019,
+   "tz": "America/Sao_Paulo",
+   "population": 1488252
+  },
+  {
+   "id": "3439389",
+   "name": "Asuncion",
+   "country": "Paraguay",
+   "latitude": -25.28646,
+   "longitude": -57.647,
+   "tz": "America/Asuncion",
+   "population": 1482200
+  },
+  {
+   "id": "1622786",
+   "name": "Makassar",
+   "country": "Indonesia",
+   "latitude": -5.14861,
+   "longitude": 119.43194,
+   "tz": "Asia/Makassar",
+   "population": 1474393
+  },
+  {
+   "id": "2078025",
+   "name": "Adelaide",
+   "country": "Australia",
+   "latitude": -34.92866,
+   "longitude": 138.59863,
+   "tz": "Australia/Adelaide",
+   "population": 1469163
+  },
+  {
+   "id": "1264521",
+   "name": "Madurai",
+   "country": "India",
+   "latitude": 9.919,
+   "longitude": 78.11953,
+   "tz": "Asia/Kolkata",
+   "population": 1465625
+  },
+  {
+   "id": "1735161",
+   "name": "Kuala Lumpur",
+   "country": "Malaysia",
+   "latitude": 3.1412,
+   "longitude": 101.68653,
+   "tz": "Asia/Kuala_Lumpur",
+   "population": 1453975
+  },
+  {
+   "id": "1283240",
+   "name": "Kathmandu",
+   "country": "Nepal",
+   "latitude": 27.70169,
+   "longitude": 85.3206,
+   "tz": "Asia/Kathmandu",
+   "population": 1442271
+  },
+  {
+   "id": "5391811",
+   "name": "San Diego",
+   "country": "United States",
+   "latitude": 32.71571,
+   "longitude": -117.16472,
+   "tz": "America/Los_Angeles",
+   "population": 1404452
+  },
+  {
+   "id": "4005539",
+   "name": "Guadalajara",
+   "country": "Mexico",
+   "latitude": 20.67738,
+   "longitude": -103.34749,
+   "tz": "America/Mexico_City",
+   "population": 1385629
+  },
+  {
+   "id": "3173435",
+   "name": "Milan",
+   "country": "Italy",
+   "latitude": 45.46427,
+   "longitude": 9.18951,
+   "tz": "Europe/Rome",
+   "population": 1371498
+  },
+  {
+   "id": "1070940",
+   "name": "Antananarivo",
+   "country": "Madagascar",
+   "latitude": -18.91368,
+   "longitude": 47.53613,
+   "tz": "Indian/Antananarivo",
+   "population": 1349501
+  },
+  {
+   "id": "2232593",
+   "name": "Douala",
+   "country": "Cameroon",
+   "latitude": 4.04827,
+   "longitude": 9.70428,
+   "tz": "Africa/Douala",
+   "population": 1338082
+  },
+  {
+   "id": "323777",
+   "name": "Antalya",
+   "country": "Turkey",
+   "latitude": 36.90812,
+   "longitude": 30.69556,
+   "tz": "Europe/Istanbul",
+   "population": 1335002
+  },
+  {
+   "id": "611717",
+   "name": "Tbilisi",
+   "country": "Georgia",
+   "latitude": 41.69143,
+   "longitude": 44.83412,
+   "tz": "Asia/Tbilisi",
+   "population": 1331485
+  },
+  {
+   "id": "4684888",
+   "name": "Dallas",
+   "country": "United States",
+   "latitude": 32.78306,
+   "longitude": -96.80667,
+   "tz": "America/Chicago",
+   "population": 1326087
+  },
+  {
+   "id": "5913490",
+   "name": "Calgary",
+   "country": "Canada",
+   "latitude": 51.05011,
+   "longitude": -114.08529,
+   "tz": "America/Edmonton",
+   "population": 1306784
+  },
+  {
+   "id": "250441",
+   "name": "Amman",
+   "country": "Jordan",
+   "latitude": 31.95522,
+   "longitude": 35.94503,
+   "tz": "Asia/Amman",
+   "population": 1275857
+  },
+  {
+   "id": "792680",
+   "name": "Belgrade",
+   "country": "Serbia",
+   "latitude": 44.80401,
+   "longitude": 20.46513,
+   "tz": "Europe/Belgrade",
+   "population": 1273651
+  },
+  {
+   "id": "3441575",
+   "name": "Montevideo",
+   "country": "Uruguay",
+   "latitude": -34.90328,
+   "longitude": -56.18816,
+   "tz": "America/Montevideo",
+   "population": 1270737
+  },
+  {
+   "id": "1040652",
+   "name": "Maputo",
+   "country": "Mozambique",
+   "latitude": -25.96553,
+   "longitude": 32.58322,
+   "tz": "Africa/Maputo",
+   "population": 1254837
+  },
+  {
+   "id": "1255634",
+   "name": "Srinagar",
+   "country": "India",
+   "latitude": 34.08565,
+   "longitude": 74.80555,
+   "tz": "Asia/Kolkata",
+   "population": 1206419
+  },
+  {
+   "id": "3067696",
+   "name": "Prague",
+   "country": "Czechia",
+   "latitude": 50.08804,
+   "longitude": 14.42076,
+   "tz": "Europe/Prague",
+   "population": 1165581
+  },
+  {
+   "id": "1253405",
+   "name": "Varanasi",
+   "country": "India",
+   "latitude": 25.31668,
+   "longitude": 83.01041,
+   "tz": "Asia/Kolkata",
+   "population": 1164404
+  },
+  {
+   "id": "1278710",
+   "name": "Amritsar",
+   "country": "India",
+   "latitude": 31.62234,
+   "longitude": 74.87534,
+   "tz": "Asia/Kolkata",
+   "population": 1159227
+  },
+  {
+   "id": "2655603",
+   "name": "Birmingham",
+   "country": "United Kingdom",
+   "latitude": 52.48142,
+   "longitude": -1.89983,
+   "tz": "Europe/London",
+   "population": 1157603
+  },
+  {
+   "id": "2618425",
+   "name": "Copenhagen",
+   "country": "Denmark",
+   "latitude": 55.67594,
+   "longitude": 12.56553,
+   "tz": "Europe/Copenhagen",
+   "population": 1153615
+  },
+  {
+   "id": "727011",
+   "name": "Sofia",
+   "country": "Bulgaria",
+   "latitude": 42.69751,
+   "longitude": 23.32415,
+   "tz": "Europe/Sofia",
+   "population": 1152556
+  },
+  {
+   "id": "616052",
+   "name": "Yerevan",
+   "country": "Armenia",
+   "latitude": 40.17765,
+   "longitude": 44.5126,
+   "tz": "Asia/Yerevan",
+   "population": 1144700
+  },
+  {
+   "id": "3995465",
+   "name": "Monterrey",
+   "country": "Mexico",
+   "latitude": 25.68435,
+   "longitude": -100.31721,
+   "tz": "America/Monterrey",
+   "population": 1135512
+  },
+  {
+   "id": "202061",
+   "name": "Kigali",
+   "country": "Rwanda",
+   "latitude": -1.94995,
+   "longitude": 30.05885,
+   "tz": "Africa/Kigali",
+   "population": 1132686
+  },
+  {
+   "id": "1258526",
+   "name": "Ranchi",
+   "country": "India",
+   "latitude": 23.34316,
+   "longitude": 85.3094,
+   "tz": "Asia/Kolkata",
+   "population": 1120374
+  },
+  {
+   "id": "3143244",
+   "name": "Oslo",
+   "country": "Norway",
+   "latitude": 59.91273,
+   "longitude": 10.74609,
+   "tz": "Europe/Oslo",
+   "population": 1082575
+  },
+  {
+   "id": "1253102",
+   "name": "Visakhapatnam",
+   "country": "India",
+   "latitude": 17.68009,
+   "longitude": 83.20161,
+   "tz": "Asia/Kolkata",
+   "population": 1063178
+  },
+  {
+   "id": "1258980",
+   "name": "Raipur",
+   "country": "India",
+   "latitude": 21.23333,
+   "longitude": 81.63333,
+   "tz": "Asia/Kolkata",
+   "population": 1027264
+  },
+  {
+   "id": "2964574",
+   "name": "Dublin",
+   "country": "Ireland",
+   "latitude": 53.33306,
+   "longitude": -6.24889,
+   "tz": "Europe/Dublin",
+   "population": 1024027
+  },
+  {
+   "id": "2800866",
+   "name": "Brussels",
+   "country": "Belgium",
+   "latitude": 50.85045,
+   "longitude": 4.34878,
+   "tz": "Europe/Brussels",
+   "population": 1019022
+  },
+  {
+   "id": "6094817",
+   "name": "Ottawa",
+   "country": "Canada",
+   "latitude": 45.41117,
+   "longitude": -75.69812,
+   "tz": "America/Toronto",
+   "population": 1017449
+  },
+  {
+   "id": "2542997",
+   "name": "Marrakesh",
+   "country": "Morocco",
+   "latitude": 31.63416,
+   "longitude": -7.99994,
+   "tz": "Africa/Casablanca",
+   "population": 995871
+  },
+  {
+   "id": "3598132",
+   "name": "Guatemala City",
+   "country": "Guatemala",
+   "latitude": 14.64072,
+   "longitude": -90.51327,
+   "tz": "America/Guatemala",
+   "population": 994938
+  },
+  {
+   "id": "4671654",
+   "name": "Austin",
+   "country": "United States",
+   "latitude": 30.26715,
+   "longitude": -97.74306,
+   "tz": "America/Chicago",
+   "population": 974447
+  },
+  {
+   "id": "1274746",
+   "name": "Chandigarh",
+   "country": "India",
+   "latitude": 30.73629,
+   "longitude": 76.7884,
+   "tz": "Asia/Kolkata",
+   "population": 970602
+  },
+  {
+   "id": "1717512",
+   "name": "Cebu City",
+   "country": "Philippines",
+   "latitude": 10.31672,
+   "longitude": 123.89071,
+   "tz": "Asia/Manila",
+   "population": 965332
+  },
+  {
+   "id": "1271476",
+   "name": "Guwahati",
+   "country": "India",
+   "latitude": 26.1844,
+   "longitude": 91.7458,
+   "tz": "Asia/Kolkata",
+   "population": 962334
+  },
+  {
+   "id": "3489854",
+   "name": "Kingston",
+   "country": "Jamaica",
+   "latitude": 17.99702,
+   "longitude": -76.79358,
+   "tz": "America/Jamaica",
+   "population": 937700
+  },
+  {
+   "id": "1262321",
+   "name": "Mysuru",
+   "country": "India",
+   "latitude": 12.29791,
+   "longitude": 76.63925,
+   "tz": "Asia/Kolkata",
+   "population": 920550
+  },
+  {
+   "id": "1528675",
+   "name": "Bishkek",
+   "country": "Kyrgyzstan",
+   "latitude": 42.87,
+   "longitude": 74.59,
+   "tz": "Asia/Bishkek",
+   "population": 900000
+  },
+  {
+   "id": "3531673",
+   "name": "Cancun",
+   "country": "Mexico",
+   "latitude": 21.17429,
+   "longitude": -86.84656,
+   "tz": "America/Cancun",
+   "population": 888797
+  },
+  {
+   "id": "1275817",
+   "name": "Bhubaneswar",
+   "country": "India",
+   "latitude": 20.27241,
+   "longitude": 85.83385,
+   "tz": "Asia/Kolkata",
+   "population": 885363
+  },
+  {
+   "id": "1280737",
+   "name": "Lhasa",
+   "country": "China",
+   "latitude": 29.65,
+   "longitude": 91.1,
+   "tz": "Asia/Shanghai",
+   "population": 867900
+  },
+  {
+   "id": "2399697",
+   "name": "Libreville",
+   "country": "Gabon",
+   "latitude": 0.39241,
+   "longitude": 9.45356,
+   "tz": "Africa/Libreville",
+   "population": 846090
+  },
+  {
+   "id": "2028462",
+   "name": "Ulaanbaatar",
+   "country": "Mongolia",
+   "latitude": 47.90771,
+   "longitude": 106.88324,
+   "tz": "Asia/Ulaanbaatar",
+   "population": 844818,
+   "place_name": "Ulan Bator"
+  },
+  {
+   "id": "1651944",
+   "name": "Vientiane",
+   "country": "Laos",
+   "latitude": 17.96667,
+   "longitude": 102.6,
+   "tz": "Asia/Vientiane",
+   "population": 840940
+  },
+  {
+   "id": "5391959",
+   "name": "San Francisco",
+   "country": "United States",
+   "latitude": 37.77493,
+   "longitude": -122.41942,
+   "tz": "America/Los_Angeles",
+   "population": 827526
+  },
+  {
+   "id": "287286",
+   "name": "Muscat",
+   "country": "Oman",
+   "latitude": 23.58413,
+   "longitude": 58.40778,
+   "tz": "Asia/Muscat",
+   "population": 797000
+  },
+  {
+   "id": "1254163",
+   "name": "Thiruvananthapuram",
+   "country": "India",
+   "latitude": 8.4855,
+   "longitude": 76.94924,
+   "tz": "Asia/Kolkata",
+   "population": 788271
+  },
+  {
+   "id": "5809844",
+   "name": "Seattle",
+   "country": "United States",
+   "latitude": 47.60621,
+   "longitude": -122.33207,
+   "tz": "America/Los_Angeles",
+   "population": 780995
+  },
+  {
+   "id": "6183235",
+   "name": "Winnipeg",
+   "country": "Canada",
+   "latitude": 49.8844,
+   "longitude": -97.14704,
+   "tz": "America/Winnipeg",
+   "population": 749607
+  },
+  {
+   "id": "456172",
+   "name": "Riga",
+   "country": "Latvia",
+   "latitude": 56.946,
+   "longitude": 24.10589,
+   "tz": "Europe/Riga",
+   "population": 742572
+  },
+  {
+   "id": "2759794",
+   "name": "Amsterdam",
+   "country": "Netherlands",
+   "latitude": 52.37403,
+   "longitude": 4.88969,
+   "tz": "Europe/Amsterdam",
+   "population": 741636
+  },
+  {
+   "id": "5419384",
+   "name": "Denver",
+   "country": "United States",
+   "latitude": 39.73915,
+   "longitude": -104.9847,
+   "tz": "America/Denver",
+   "population": 729019
+  },
+  {
+   "id": "2464470",
+   "name": "Tunis",
+   "country": "Tunisia",
+   "latitude": 36.81897,
+   "longitude": 10.16579,
+   "tz": "Africa/Tunis",
+   "population": 693210
+  },
+  {
+   "id": "4140963",
+   "name": "Washington DC",
+   "country": "United States",
+   "latitude": 38.89511,
+   "longitude": -77.03637,
+   "tz": "America/New_York",
+   "population": 689545,
+   "place_name": "Washington"
+  },
+  {
+   "id": "4644585",
+   "name": "Nashville",
+   "country": "United States",
+   "latitude": 36.16589,
+   "longitude": -86.78444,
+   "tz": "America/Chicago",
+   "population": 689447
+  },
+  {
+   "id": "1645528",
+   "name": "Denpasar",
+   "country": "Indonesia",
+   "latitude": -8.65,
+   "longitude": 115.21667,
+   "tz": "Asia/Makassar",
+   "population": 670210
+  },
+  {
+   "id": "264371",
+   "name": "Athens",
+   "country": "Greece",
+   "latitude": 37.98376,
+   "longitude": 23.72784,
+   "tz": "Europe/Athens",
+   "population": 664046
+  },
+  {
+   "id": "3186886",
+   "name": "Zagreb",
+   "country": "Croatia",
+   "latitude": 45.81444,
+   "longitude": 15.97798,
+   "tz": "Europe/Zagreb",
+   "population": 663592
+  },
+  {
+   "id": "6173331",
+   "name": "Vancouver",
+   "country": "Canada",
+   "latitude": 49.24966,
+   "longitude": -123.11934,
+   "tz": "America/Vancouver",
+   "population": 662248
+  },
+  {
+   "id": "658225",
+   "name": "Helsinki",
+   "country": "Finland",
+   "latitude": 60.16952,
+   "longitude": 24.93545,
+   "tz": "Europe/Helsinki",
+   "population": 658864
+  },
+  {
+   "id": "4930956",
+   "name": "Boston",
+   "country": "United States",
+   "latitude": 42.35843,
+   "longitude": -71.05977,
+   "tz": "America/New_York",
+   "population": 653833
+  },
+  {
+   "id": "2925533",
+   "name": "Frankfurt",
+   "country": "Germany",
+   "latitude": 50.11552,
+   "longitude": 8.68417,
+   "tz": "Europe/Berlin",
+   "population": 650000,
+   "place_name": "Frankfurt am Main"
+  },
+  {
+   "id": "1248991",
+   "name": "Colombo",
+   "country": "Sri Lanka",
+   "latitude": 6.93548,
+   "longitude": 79.84868,
+   "tz": "Asia/Colombo",
+   "population": 648034
+  },
+  {
+   "id": "4990729",
+   "name": "Detroit",
+   "country": "United States",
+   "latitude": 42.33143,
+   "longitude": -83.04575,
+   "tz": "America/Detroit",
+   "population": 645705
+  },
+  {
+   "id": "5506956",
+   "name": "Las Vegas",
+   "country": "United States",
+   "latitude": 36.17497,
+   "longitude": -115.13722,
+   "tz": "America/Los_Angeles",
+   "population": 641903
+  },
+  {
+   "id": "1273874",
+   "name": "Kochi",
+   "country": "India",
+   "latitude": 9.93988,
+   "longitude": 76.26022,
+   "tz": "Asia/Kolkata",
+   "population": 633553
+  },
+  {
+   "id": "2643123",
+   "name": "Manchester",
+   "country": "United Kingdom",
+   "latitude": 53.48095,
+   "longitude": -2.23743,
+   "tz": "Europe/London",
+   "population": 568996
+  },
+  {
+   "id": "593116",
+   "name": "Vilnius",
+   "country": "Lithuania",
+   "latitude": 54.68916,
+   "longitude": 25.2798,
+   "tz": "Europe/Vilnius",
+   "population": 542366
+  },
+  {
+   "id": "2996944",
+   "name": "Lyon",
+   "country": "France",
+   "latitude": 45.74906,
+   "longitude": 4.84789,
+   "tz": "Europe/Paris",
+   "population": 520774
+  },
+  {
+   "id": "2267057",
+   "name": "Lisbon",
+   "country": "Portugal",
+   "latitude": 38.72509,
+   "longitude": -9.1498,
+   "tz": "Europe/Lisbon",
+   "population": 517802
+  },
+  {
+   "id": "2650225",
+   "name": "Edinburgh",
+   "country": "United Kingdom",
+   "latitude": 55.95206,
+   "longitude": -3.19648,
+   "tz": "Europe/London",
+   "population": 514990
+  },
+  {
+   "id": "4180439",
+   "name": "Atlanta",
+   "country": "United States",
+   "latitude": 33.749,
+   "longitude": -84.38798,
+   "tz": "America/New_York",
+   "population": 510823
+  },
+  {
+   "id": "1733432",
+   "name": "Kota Kinabalu",
+   "country": "Malaysia",
+   "latitude": 5.9749,
+   "longitude": 116.0724,
+   "tz": "Asia/Kuching",
+   "population": 500421
+  },
+  {
+   "id": "4164138",
+   "name": "Miami",
+   "country": "United States",
+   "latitude": 25.77427,
+   "longitude": -80.19366,
+   "tz": "America/New_York",
+   "population": 487014
+  },
+  {
+   "id": "6324729",
+   "name": "Halifax",
+   "country": "Canada",
+   "latitude": 44.64269,
+   "longitude": -63.57688,
+   "tz": "America/Halifax",
+   "population": 471559
+  },
+  {
+   "id": "1253986",
+   "name": "Udaipur",
+   "country": "India",
+   "latitude": 24.58584,
+   "longitude": 73.71346,
+   "tz": "Asia/Kolkata",
+   "population": 451100
+  },
+  {
+   "id": "3941584",
+   "name": "Cusco",
+   "country": "Peru",
+   "latitude": -13.53188,
+   "longitude": -71.96701,
+   "tz": "America/Lima",
+   "population": 428450
+  },
+  {
+   "id": "2192362",
+   "name": "Christchurch",
+   "country": "New Zealand",
+   "latitude": -43.53333,
+   "longitude": 172.63333,
+   "tz": "Pacific/Auckland",
+   "population": 419200
+  },
+  {
+   "id": "4568127",
+   "name": "San Juan",
+   "country": "Puerto Rico",
+   "latitude": 18.46633,
+   "longitude": -66.10572,
+   "tz": "America/Puerto_Rico",
+   "population": 418140
+  },
+  {
+   "id": "2657896",
+   "name": "Zurich",
+   "country": "Switzerland",
+   "latitude": 47.36667,
+   "longitude": 8.55,
+   "tz": "Europe/Zurich",
+   "population": 415367,
+   "place_name": "Zuerich"
+  },
+  {
+   "id": "5037649",
+   "name": "Minneapolis",
+   "country": "United States",
+   "latitude": 44.97997,
+   "longitude": -93.26384,
+   "tz": "America/Chicago",
+   "population": 410939
+  },
+  {
+   "id": "2082600",
+   "name": "Jayapura",
+   "country": "Indonesia",
+   "latitude": -2.53371,
+   "longitude": 140.71813,
+   "tz": "Asia/Jayapura",
+   "population": 410852
+  },
+  {
+   "id": "3703443",
+   "name": "Panama City",
+   "country": "Panama",
+   "latitude": 8.9936,
+   "longitude": -79.51973,
+   "tz": "America/Panama",
+   "population": 408168
+  },
+  {
+   "id": "3899539",
+   "name": "Antofagasta",
+   "country": "Chile",
+   "latitude": -23.65094,
+   "longitude": -70.39752,
+   "tz": "America/Santiago",
+   "population": 401096
+  },
+  {
+   "id": "588409",
+   "name": "Tallinn",
+   "country": "Estonia",
+   "latitude": 59.43696,
+   "longitude": 24.75353,
+   "tz": "Europe/Tallinn",
+   "population": 394024
+  },
+  {
+   "id": "3352136",
+   "name": "Windhoek",
+   "country": "Namibia",
+   "latitude": -22.55941,
+   "longitude": 17.08323,
+   "tz": "Africa/Windhoek",
+   "population": 386219
+  },
+  {
+   "id": "2515270",
+   "name": "Las Palmas de Gran Canaria",
+   "country": "Spain",
+   "latitude": 28.10178,
+   "longitude": -15.41573,
+   "tz": "Atlantic/Canary",
+   "population": 383516
+  },
+  {
+   "id": "2179537",
+   "name": "Wellington",
+   "country": "New Zealand",
+   "latitude": -41.28664,
+   "longitude": 174.77557,
+   "tz": "Pacific/Auckland",
+   "population": 381900
+  },
+  {
+   "id": "2644668",
+   "name": "Leicester",
+   "country": "United Kingdom",
+   "latitude": 52.6386,
+   "longitude": -1.13169,
+   "tz": "Europe/London",
+   "population": 368600
+  },
+  {
+   "id": "2172517",
+   "name": "Canberra",
+   "country": "Australia",
+   "latitude": -35.28346,
+   "longitude": 149.12807,
+   "tz": "Australia/Sydney",
+   "population": 367752
+  },
+  {
+   "id": "4335045",
+   "name": "New Orleans",
+   "country": "United States",
+   "latitude": 29.95465,
+   "longitude": -90.07507,
+   "tz": "America/Chicago",
+   "population": 362701
+  },
+  {
+   "id": "5856195",
+   "name": "Honolulu",
+   "country": "United States",
+   "latitude": 21.30694,
+   "longitude": -157.85833,
+   "tz": "Pacific/Honolulu",
+   "population": 350964
+  },
+  {
+   "id": "2655984",
+   "name": "Belfast",
+   "country": "United Kingdom",
+   "latitude": 54.59682,
+   "longitude": -5.92541,
+   "tz": "Europe/London",
+   "population": 348005
+  },
+  {
+   "id": "290030",
+   "name": "Doha",
+   "country": "Qatar",
+   "latitude": 25.28545,
+   "longitude": 51.53096,
+   "tz": "Asia/Qatar",
+   "population": 344939
+  },
+  {
+   "id": "2990440",
+   "name": "Nice",
+   "country": "France",
+   "latitude": 43.70313,
+   "longitude": 7.26608,
+   "tz": "Europe/Paris",
+   "population": 342669
+  },
+  {
+   "id": "3621849",
+   "name": "San Jose",
+   "country": "Costa Rica",
+   "latitude": 9.93388,
+   "longitude": -84.08489,
+   "tz": "America/Costa_Rica",
+   "population": 335007
+  },
+  {
+   "id": "5879400",
+   "name": "Anchorage",
+   "country": "United States",
+   "latitude": 61.21806,
+   "longitude": -149.90028,
+   "tz": "America/Anchorage",
+   "population": 289600
+  },
+  {
+   "id": "2088122",
+   "name": "Port Moresby",
+   "country": "Papua New Guinea",
+   "latitude": -9.47723,
+   "longitude": 147.15089,
+   "tz": "Pacific/Port_Moresby",
+   "population": 283733
+  },
+  {
+   "id": "2163355",
+   "name": "Hobart",
+   "country": "Australia",
+   "latitude": -42.87936,
+   "longitude": 147.32941,
+   "tz": "Australia/Hobart",
+   "population": 254930
+  },
+  {
+   "id": "933773",
+   "name": "Gaborone",
+   "country": "Botswana",
+   "latitude": -24.65451,
+   "longitude": 25.90859,
+   "tz": "Africa/Gaborone",
+   "population": 246325
+  },
+  {
+   "id": "3378644",
+   "name": "Georgetown",
+   "country": "Guyana",
+   "latitude": 6.80448,
+   "longitude": -58.15527,
+   "tz": "America/Guyana",
+   "population": 235017
+  },
+  {
+   "id": "5780993",
+   "name": "Salt Lake City",
+   "country": "United States",
+   "latitude": 40.76078,
+   "longitude": -111.89105,
+   "tz": "America/Denver",
+   "population": 215548
+  },
+  {
+   "id": "2660646",
+   "name": "Geneva",
+   "country": "Switzerland",
+   "latitude": 46.20222,
+   "longitude": 6.14569,
+   "tz": "Europe/Zurich",
+   "population": 201741
+  },
+  {
+   "id": "146268",
+   "name": "Nicosia",
+   "country": "Cyprus",
+   "latitude": 35.17284,
+   "longitude": 33.35397,
+   "tz": "Asia/Nicosia",
+   "population": 200452
+  },
+  {
+   "id": "934154",
+   "name": "Port Louis",
+   "country": "Mauritius",
+   "latitude": -20.16194,
+   "longitude": 57.49889,
+   "tz": "Indian/Mauritius",
+   "population": 155226
+  },
+  {
+   "id": "2172797",
+   "name": "Cairns",
+   "country": "Australia",
+   "latitude": -16.92366,
+   "longitude": 145.76613,
+   "tz": "Australia/Brisbane",
+   "population": 153075
+  },
+  {
+   "id": "290340",
+   "name": "Manama",
+   "country": "Bahrain",
+   "latitude": 26.22787,
+   "longitude": 50.58565,
+   "tz": "Asia/Bahrain",
+   "population": 147074
+  },
+  {
+   "id": "1256523",
+   "name": "Shillong",
+   "country": "India",
+   "latitude": 25.56892,
+   "longitude": 91.88313,
+   "tz": "Asia/Kolkata",
+   "population": 143229
+  },
+  {
+   "id": "2073124",
+   "name": "Darwin",
+   "country": "Australia",
+   "latitude": -12.46113,
+   "longitude": 130.84185,
+   "tz": "Australia/Darwin",
+   "population": 139902
+  },
+  {
+   "id": "3374333",
+   "name": "Praia",
+   "country": "Cabo Verde",
+   "latitude": 14.93152,
+   "longitude": -23.51254,
+   "tz": "Atlantic/Cape_Verde",
+   "population": 137868
+  },
+  {
+   "id": "1153671",
+   "name": "Chiang Mai",
+   "country": "Thailand",
+   "latitude": 18.79038,
+   "longitude": 98.98468,
+   "tz": "Asia/Bangkok",
+   "population": 127240
+  },
+  {
+   "id": "3413829",
+   "name": "Reykjavik",
+   "country": "Iceland",
+   "latitude": 64.13548,
+   "longitude": -21.89541,
+   "tz": "Atlantic/Reykjavik",
+   "population": 118918
+  },
+  {
+   "id": "3874787",
+   "name": "Punta Arenas",
+   "country": "Chile",
+   "latitude": -53.16282,
+   "longitude": -70.90922,
+   "tz": "America/Punta_Arenas",
+   "population": 117430
+  },
+  {
+   "id": "1259385",
+   "name": "Port Blair",
+   "country": "India",
+   "latitude": 11.66613,
+   "longitude": 92.74635,
+   "tz": "Asia/Kolkata",
+   "population": 112050
+  },
+  {
+   "id": "6324733",
+   "name": "St. John's",
+   "country": "Canada",
+   "latitude": 47.56494,
+   "longitude": -52.70931,
+   "tz": "America/St_Johns",
+   "population": 110525
+  },
+  {
+   "id": "1282027",
+   "name": "Male",
+   "country": "Maldives",
+   "latitude": 4.17521,
+   "longitude": 73.50916,
+   "tz": "Indian/Maldives",
+   "population": 103693
+  },
+  {
+   "id": "1252416",
+   "name": "Thimphu",
+   "country": "Bhutan",
+   "latitude": 27.46609,
+   "longitude": 89.64191,
+   "tz": "Asia/Thimphu",
+   "population": 98676
+  },
+  {
+   "id": "2139521",
+   "name": "Noumea",
+   "country": "New Caledonia",
+   "latitude": -22.27407,
+   "longitude": 166.44884,
+   "tz": "Pacific/Noumea",
+   "population": 93060
+  },
+  {
+   "id": "1151254",
+   "name": "Phuket",
+   "country": "Thailand",
+   "latitude": 7.89059,
+   "longitude": 98.3981,
+   "tz": "Asia/Bangkok",
+   "population": 79308
+  },
+  {
+   "id": "2198148",
+   "name": "Suva",
+   "country": "Fiji",
+   "latitude": -18.13683,
+   "longitude": 178.42531,
+   "tz": "Pacific/Fiji",
+   "population": 77366
+  },
+  {
+   "id": "1260607",
+   "name": "Panaji",
+   "country": "India",
+   "latitude": 15.49574,
+   "longitude": 73.82624,
+   "tz": "Asia/Kolkata",
+   "population": 70991,
+   "place_name": "Panjim"
+  },
+  {
+   "id": "1820906",
+   "name": "Bandar Seri Begawan",
+   "country": "Brunei",
+   "latitude": 4.89035,
+   "longitude": 114.94006,
+   "tz": "Asia/Brunei",
+   "population": 64409
+  },
+  {
+   "id": "285787",
+   "name": "Kuwait City",
+   "country": "Kuwait",
+   "latitude": 29.367,
+   "longitude": 47.97429,
+   "tz": "Asia/Kuwait",
+   "population": 60064
+  },
+  {
+   "id": "3833367",
+   "name": "Ushuaia",
+   "country": "Argentina",
+   "latitude": -54.81084,
+   "longitude": -68.31591,
+   "tz": "America/Argentina/Ushuaia",
+   "population": 56825
+  },
+  {
+   "id": "3573890",
+   "name": "Port of Spain",
+   "country": "Trinidad and Tobago",
+   "latitude": 10.66668,
+   "longitude": -61.51889,
+   "tz": "America/Port_of_Spain",
+   "population": 49031
+  },
+  {
+   "id": "3133895",
+   "name": "Tromso",
+   "country": "Norway",
+   "latitude": 69.6489,
+   "longitude": 18.95508,
+   "tz": "Europe/Oslo",
+   "population": 41915
+  },
+  {
+   "id": "4035413",
+   "name": "Apia",
+   "country": "Samoa",
+   "latitude": -13.83333,
+   "longitude": -171.76666,
+   "tz": "Pacific/Apia",
+   "population": 40407
+  },
+  {
+   "id": "1264976",
+   "name": "Leh",
+   "country": "India",
+   "latitude": 34.16504,
+   "longitude": 77.58402,
+   "tz": "Asia/Kolkata",
+   "population": 37475
+  },
+  {
+   "id": "6180550",
+   "name": "Whitehorse",
+   "country": "Canada",
+   "latitude": 60.71611,
+   "longitude": -135.05375,
+   "tz": "America/Whitehorse",
+   "population": 28201
+  },
+  {
+   "id": "4033936",
+   "name": "Papeete",
+   "country": "French Polynesia",
+   "latitude": -17.5347,
+   "longitude": -149.56843,
+   "tz": "Pacific/Tahiti",
+   "population": 26357
+  },
+  {
+   "id": "2077895",
+   "name": "Alice Springs",
+   "country": "Australia",
+   "latitude": -23.69748,
+   "longitude": 133.88362,
+   "tz": "Australia/Darwin",
+   "population": 25912
+  },
+  {
+   "id": "241131",
+   "name": "Victoria",
+   "country": "Seychelles",
+   "latitude": -4.62001,
+   "longitude": 55.45501,
+   "tz": "Indian/Mahe",
+   "population": 22881
+  },
+  {
+   "id": "4032402",
+   "name": "Nuku'alofa",
+   "country": "Tonga",
+   "latitude": -21.13683,
+   "longitude": -175.20114,
+   "tz": "Pacific/Tongatapu",
+   "population": 22400
+  },
+  {
+   "id": "6941014",
+   "name": "Ponta Delgada",
+   "country": "Portugal",
+   "latitude": 37.73952,
+   "longitude": -25.66874,
+   "tz": "Atlantic/Azores",
+   "population": 20056
+  }
+ ],
+ "count": 254
+}

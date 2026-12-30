@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Terms | {{ site_name }}{% endblock %}
+{% block description %}What you can expect from {{ site_name }}: how charts and reports are made, what they are for, and what they cannot tell you.{% endblock %}
+{% block main %}
+<article class="sheet text">
+  <h1>Terms</h1>
+  <p class="hint">Last updated 29 December 2026. By using this site you agree to these terms.</p>
+
+  {% if business.is_named %}
+  <h2>Who you deal with</h2>
+  <p>{{ site_name }} is run by {{ business.name }}, {{ business.address }}. A purchase here is a contract with {{ business.name }}. <a href="{{ url_for('contact') }}">Contact and complaints</a></p>
+  {% endif %}
+
+  <h2>Astrology is for reflection</h2>
+  <p>{{ site_name }} describes tendencies from the Vedic astrology tradition. Astrology is not a science, and nothing here is a promise about your future. Please do not use it to make major decisions, such as those about marriage, money, work, health or legal matters. For those, speak to people you trust and to qualified professionals.</p>
+
+  <h2>How your chart and report are made</h2>
+  <ul>
+    <li><strong>Calculated:</strong> planet positions, houses, dasha periods, scores and time windows are worked out by a program from the birth details you enter.</li>
+    {% if ai_writes %}
+    <li><strong>Rewritten by AI:</strong> in a paid report, an AI service may put our standard sentences into warmer words. A program then compares the figures, dates, houses and planets with our own text. If they do not match, you get the standard sentences. Each report says how it was written. AI can still make mistakes.</li>
+    {% else %}
+    <li><strong>Standard wording:</strong> the sentences around those facts come from a fixed template. No AI service is connected at the moment.</li>
+    {% endif %}
+    <li>The result depends on the birth time and place. A few minutes can change the rising sign. Astrologers also follow different traditions, so another chart or reading may differ from ours.</li>
+  </ul>
+
+  <h2>Free kundli and paid reports</h2>
+  <ul>
+    <li>The kundli is free and needs no sign-up.</li>
+    {% if not sales_on %}
+    <li>No reports are on sale at the moment. The points below apply when they are.</li>
+    {% endif %}
+    <li>Each paid report costs {{ single_prices }}, as shown on its card. All {{ bundle.count }} together cost {{ bundle.price|rupees }}. Any {{ any_three.count }} reports you tick cost {{ any_three.price|rupees }}, or their sum if that is less. On the order page of one report you can add one more for {{ second_price|rupees }}. After an order is paid, the rest of the {{ bundle.count }} for the same birth details cost {{ bundle.price|rupees }} minus what was paid for that order. Only that order counts, not other orders for the same birth details. You pay once. It is not a subscription, and we never set up a UPI autopay.</li>
+    <li>These are the full prices in Indian rupees. We add no tax, fee or delivery charge when you pay.</li>
+    <li>Delivery is online only. Your report opens on your order page, usually within minutes of the payment and at the latest within 24 hours. Nothing is sent by post. A receipt is on the same page.</li>
+    <li>You must be 18 or older to buy a report.</li>
+    <li>You can give one report, {{ any_three.title }} or {{ bundle.title }} as a gift, at the same price. The person who opens it must be 18 or older and enters their own birth details. A gift opens once and has no end date. Send the gift link or code only to the person it is for: whoever opens it first gets the reports.</li>
+    <li>Check the birth details before you pay, because the report is written for those details.</li>
+    <li>The <a href="{{ url_for('refund_policy') }}">refund policy</a> says when you get your money back.</li>
+    {% if test_mode %}
+    <li>This site is in test mode, so no real money is taken.</li>
+    {% endif %}
+  </ul>
+
+  <h2>Reports about two people</h2>
+  <ul>
+    <li>The Kundli Matching Report and the Couple Compatibility Report also need the birth details of your partner. Enter them only if your partner agrees. You confirm this with a tick before the details are saved.</li>
+    <li>Both people have to be 18 or older.</li>
+    <li>The 36 points are a traditional summary, not a test of a relationship. Never pressure or reject a person only because of a score or a dosha. Marriage needs the free consent of both adults.</li>
+  </ul>
+
+  <h2 id="packs">Report packs for astrologers and bureaus</h2>
+  <ul>
+    <li>Astrologers and marriage bureaus can buy prepaid report credits{% if sales_on %} on the <a href="{{ url_for('packs_page') }}">packs page</a>{% endif %}: {% for pack in pack_offers %}{{ pack.title }} for {{ pack.price|rupees }}{{ "; " if not loop.last else "." }}{% endfor %} One credit pays for one order of one report. A Bureau Pack pays only for the Kundli Matching Report. One pack pays for at most {{ pack_per_person }} reports about the same person. Credits do not expire.</li>
+    <li>Whoever uses a credit confirms, for every report: "{{ pack_permission }}" Keep that written permission for as long as you keep the report.</li>
+    <li>Reports made with a pack keep their label and say that they were prepared with {{ site_name }}. You may say that you provided them, but not remove the label or present them as your own writing.</li>
+    <li>Do not sell or offer these reports together with paid remedies, gemstones, pujas or any other paid fix, do not add claims that a report does not make, and do not use them to judge job applicants or staff.</li>
+    <li>The pack code works like a key: anyone who has it can use the credits. If the pack rules are broken, we may close the pack, so that its code stops working. Reports already made stay available, and we refund the credits not yet used, each at the price paid for the pack divided by its number of credits.</li>
+  </ul>
+
+  <h2>What we do not sell</h2>
+  <ul>
+    <li><strong>"Is my partner loyal?"</strong> No chart can show it, and the question itself can hurt a relationship. The Couple Compatibility Report is about talking to each other instead.</li>
+    <li><strong>Anything medical:</strong> illness, dates for an operation, length of life, or when a child may come. Please follow your doctor's advice and timing.</li>
+    <li><strong>Money decisions:</strong> what or when to buy or sell, shares, crypto, trading, loans or debts. The Money and Wealth Report describes themes and times, not financial advice.</li>
+    <li><strong>Gemstones, pujas and paid remedies.</strong> The traditional remedies in the free kundli and the reports are customs from old books, such as a mantra or a small gift of food. They are optional, they ask you to buy nothing from us or anyone else, and we promise no result from them.</li>
+  </ul>
+
+  <h2>Dates, numbers and places</h2>
+  <p>Dates from the Muhurat Report follow old calendar rules. Legal deadlines, contracts and safety always come first. Numerology and the world map of planet lines are other traditions than Vedic astrology, and both reports say so. None of them promises luck or money.</p>
+
+  <h2>Your private link</h2>
+  <p>Your report is delivered on a private page. Save its link and the order number. If you lose the link, <a href="{{ url_for('find_report') }}">Find my report</a> opens the page again with the order number and the birth date. Anyone who has the link, or both of those details, can read the page.</p>
+
+  <h2>Fair use</h2>
+  <p>Your report is for your personal use. Enter another person's birth details only if they agree, or if you are the parent of a child. Do not try to break the site, overload it or open other people's pages.</p>
+
+  <h2>Reviews</h2>
+  <p>Buyers can write a review of their report. By sending one you allow us to show it on this site with the name you typed, until you delete it. <a href="{{ url_for('all_reviews') }}">Our rules for reviews</a> say what we leave out, and that few stars are never a reason.</p>
+
+  <h2>Your rights and our responsibility</h2>
+  <p>Nothing in these terms takes away a right that the law gives you, such as those of the Consumer Protection Act, 2019. We answer for delivering the report as its page describes it. We do not answer for decisions you take because of a reading, as far as the law allows this.</p>
+  <p>The law of India applies. If we cannot settle a complaint, you can go to the consumer commission where you live.</p>
+
+  <h2>Changes</h2>
+  <p>We may change these terms. The date at the top shows the latest version. The terms on the day you paid apply to that order.</p>
+</article>
+{% endblock %}

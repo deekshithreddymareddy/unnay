@@ -1,0 +1,42 @@
+{# The free check "Job or business?": the birth form. Expects: values, errors,
+   choices, clock_choices, months, report, rules, balanced_from and
+   balanced_to (see work_checks.py). #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import free_here, paid_extra with context %}
+{% block title %}Job or business? Free check by date of birth | {{ site_name }}{% endblock %}
+{% block description %}Free: see whether your birth chart leans towards a job or your own business, and the strongest reason for it. No sign-up, nothing saved.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('job_or_business_answer') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>Job or business?</h1>
+  <p>See which way your birth chart leans, and the strongest reason for it.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  {{ free_here("which way your chart leans, and its strongest reason") }}
+  <button class="button" type="submit">Show my free answer</button>
+  <p class="hint after">For ages {{ minimum_age }} and over.</p>
+  {{ paid_extra(report, "the exact percentage, every reason, the dates on which it changes, and the form that suits you") }}
+</form>
+
+<section class="sheet narrow free" aria-labelledby="how-title">
+  <h2 id="how-title">How the lean is worked out</h2>
+  <p>Each side is checked by the same {{ rules }} rules. Business is read from the 7th house, the house of trade, and from Mercury. A job is read from the 6th house, the house of daily work, and from the Sun and Saturn. Both are compared with your 10th house of career and your 11th house of gains.</p>
+  <p>The last rule is the dasha that runs now, so the answer can change over the years. From {{ balanced_from }}% to {{ balanced_to }}% it counts as balanced.</p>
+  <p>These are the rules of our {{ report.title }}, so the free answer and the report always agree. The points are our own way of weighing them. A chart does not know your skills, your savings or your market, so this is not career or money advice.</p>
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a><a href="{{ url_for('which_career') }}">Which career suits me?</a></p>
+</section>
+{% endblock %}

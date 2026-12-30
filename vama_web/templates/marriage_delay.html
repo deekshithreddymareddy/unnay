@@ -1,0 +1,54 @@
+{# The free page "Why is my marriage delayed?": the birth form.
+   Expects: values, errors, choices, clock_choices, months, report, slow and
+   helps (SLOW and HELP in vama/reports/spouse_pace.py) and old_and_new. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import free_here, paid_extra with context %}
+{% block title %}Why is my marriage delayed? Free kundli check | {{ site_name }}{% endblock %}
+{% block description %}Free: which signs in your birth chart ask for patience in marriage, which ones help, and how many people have them. No sign-up, nothing saved.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('marriage_delay_answer') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>Why is my marriage delayed?</h1>
+  <p>See which signs in your chart are read as asking for patience, which ones help, and how common they are.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  {{ free_here("how many of the ten signs your chart has, and one of them explained") }}
+  <button class="button" type="submit">Show my free answer</button>
+  <p class="hint after">For ages {{ minimum_age }} and over.</p>
+  {{ paid_extra(report, "each sign with what helps, and your best months for marriage") }}
+</form>
+
+<section class="sheet narrow free" aria-labelledby="how-title">
+  <h2 id="how-title">Late is not the same as never</h2>
+  <p>No chart says that a person will not marry. Marrying at 30 or 35 is common today, and studies, work and family plans have more to do with it than any planet.</p>
+  <p>What a chart can show is which signs of patience it holds. Most people have at least one, so finding one is no reason to worry.</p>
+  <h2>Five signs that ask for patience</h2>
+  <ul class="plain-list">
+    {% for sign in slow.values() %}
+    <li><strong>{{ sign[0] }}.</strong> About {{ sign[1] }} of 100 charts have this.</li>
+    {% endfor %}
+  </ul>
+  <h2>Five signs that help</h2>
+  <ul class="plain-list">
+    {% for sign in helps.values() %}
+    <li><strong>{{ sign[0] }}.</strong> {{ sign[1] }} of 100 charts.</li>
+    {% endfor %}
+  </ul>
+  <p>{{ old_and_new }} The numbers were counted in 16,000 random birth times in India.</p>
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a><a href="{{ url_for('marriage_age') }}">When will I get married?</a><a href="{{ url_for('mangal_dosha') }}">Mangal dosha check</a></p>
+</section>
+{% endblock %}

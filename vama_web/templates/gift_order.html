@@ -1,0 +1,172 @@
+{# The giver's private page of a gift: before the payment the gift and the Pay
+   button, after it the gift link and code to pass on. Nothing about the person
+   who opens the gift is ever shown here. Expects: order, title, reports,
+   one_by_one, state (GiftState after the payment), gift_link, whatsapp, keep,
+   payment_state, mail_state and mail_address (see gifts_page.py). #}
+{% extends "base.html" %}
+{% block title %}Gift: {{ title }} | {{ site_name }}{% endblock %}
+{% block description %}A private page for a gift of a personal astrology report.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='gifts.css') }}">
+  <script src="{{ url_for('static', filename='order.js') }}" defer></script>
+{% endblock %}
+{% block tabs %}{% endblock %}
+{% block main %}
+<section class="intro short">
+  <h1 class="hook">Gift: {{ title }}</h1>
+  <p class="hook-line">For someone else to open with their own birth details</p>
+</section>
+<div class="reading">
+{% if order.paid %}
+  {% if state.refunded %}
+  <div class="state state-bad no-print" role="status">
+    <p><strong>This gift was refunded.</strong> It can no longer be opened. Order number <span class="order-code">{{ order.code }}</span></p>
+  </div>
+  {% else %}
+  <div class="state state-good no-print">
+    <p><strong>Payment received. {{ "The gift has been opened." if state.opened else "Your gift is ready to pass on." }}</strong> Order number <span class="order-code">{{ order.code }}</span></p>
+  </div>
+  <section class="sheet stack gift-pass" id="pass-on" aria-labelledby="pass-title">
+    <h2 id="pass-title">{{ "Opened" if state.opened else "Pass it on" }}</h2>
+    {% if state.opened %}
+    <p>The person you gave it to has opened the gift. The reports are theirs, behind a private link of their own. You cannot see them or their birth details here.</p>
+    {% else %}
+    <p>Send the gift link or the gift code to the person it is for. They open it, confirm that they are {{ minimum_age }} or over and enter their own birth details.</p>
+    <div class="field">
+      <label for="order-link">Gift link</label>
+      <div class="with-button">
+        <input id="order-link" readonly value="{{ gift_link }}">
+        <button class="button quiet" type="button" data-copy hidden>Copy link</button>
+      </div>
+    </div>
+    <p class="gift-code">Gift code <strong class="order-code">{{ order.gift_code }}</strong></p>
+    <p class="hint">The code can be typed on the <a href="{{ url_for('gift_page', _anchor='have-code') }}">gifts page</a> instead of opening the link.</p>
+    <p class="actions"><a class="button quiet" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></p>
+    <p><a href="#card">Make a gift card to print or send</a></p>
+    <p class="hint">Anyone who has the link or the code can open the gift, so send it only to the person it is for. It opens once and has no end date. Until it is opened you can ask for a refund under the <a href="{{ url_for('refund_policy') }}">refund policy</a>.</p>
+    {% endif %}
+  </section>
+  {% if not state.opened %}
+  <form class="sheet stack no-print" id="card" method="post" action="{{ url_for('gift_card', token=order.token, _anchor='card') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>A gift card to print or send</h2>
+    <p>One page with your greeting, the gift code and a square that a phone camera opens. It is a PDF that fits half a sheet of A4, and you can send it on WhatsApp too.</p>
+    {% if card_errors %}
+    <p class="error" role="alert">Please fix the marked details below.</p>
+    {% endif %}
+    <div class="field">
+      <label for="card-occasion">Occasion</label>
+      <select id="card-occasion" name="occasion">
+        {% for value, name, greeting in occasions %}
+        <option value="{{ value }}"{% if card.occasion == value %} selected{% endif %}>{{ name }}: {{ greeting }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% for name, label, most in card_fields %}
+    <div class="field{% if card_errors[name] %} has-error{% endif %}">
+      <label for="card-{{ name }}">{{ label }}</label>
+      <input id="card-{{ name }}" name="{{ name }}" maxlength="{{ most }}" autocomplete="off" value="{{ card[name] }}"{% if card_errors[name] %} aria-describedby="card-{{ name }}-error" aria-invalid="true"{% endif %}>
+      {% if card_errors[name] %}
+      <p class="error" id="card-{{ name }}-error">{{ card_errors[name] }}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+    <button class="button wide quiet">Make the card</button>
+    <p class="hint">Leave the names and the line empty to write them by hand. What you type here goes only onto the card. We do not save it. Whoever has the card can open the gift.</p>
+  </form>
+  {% endif %}
+  {% endif %}
+
+  <section class="notes keep-order no-print" id="keep">
+    <h2>Keep this page</h2>
+    {% if state.opened or state.refunded %}
+    <p>Save the link to this page. It shows what happened to the gift.</p>
+    {% else %}
+    <p>Save the link to this page. It shows the gift link and code again, and whether the gift has been opened. Anyone who has it can see the gift code.</p>
+    {% endif %}
+    <p>Order number <strong class="order-code">{{ order.code }}</strong> · <a href="{{ url_for('show_receipt', token=order.token) }}">Receipt</a></p>
+    <div class="field">
+      <label for="page-link">Link to this page</label>
+      <input id="page-link" readonly value="{{ keep.link }}">
+    </div>
+    {% if keep.can_send %}
+    <form class="field" method="post" action="{{ url_for('email_order_link', token=order.token, _anchor='keep') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="email">Email (optional)</label>
+      <div class="with-button">
+        <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required value="{{ mail_address }}" aria-describedby="email-state email-hint"{% if mail_state == "wrong" %} aria-invalid="true"{% endif %}>
+        <button class="button quiet">Send me the links</button>
+      </div>
+      <div id="email-state" role="status">
+        {% if mail_state == "sent" %}
+        <p class="sent"><strong>Sent.</strong> Please look in your spam folder too.</p>
+        {% elif mail_state == "wrong" %}
+        <p class="error">Please enter one email address, such as name@example.com.</p>
+        {% elif mail_state == "too many" %}
+        <p class="error">The links were already sent several times. Please wait 10 minutes, or copy them.</p>
+        {% elif mail_state == "failed" %}
+        <p class="error">We could not send the email. Please copy the links, or try again later.</p>
+        {% endif %}
+      </div>
+      <p class="hint" id="email-hint">We send one message with the order number, this page's link, the gift link and the code. The address is not stored.</p>
+    </form>
+    {% endif %}
+  </section>
+
+{% elif payment_state == "unknown" %}
+  <section class="sheet stack" data-payment="unknown">
+    <h2>We could not check your payment</h2>
+    <p>The payment service is not answering properly. If you have already paid, do not pay again. Your payment belongs to this order and will be found. Open this page again in a few minutes.</p>
+    <p><a class="button" href="{{ url_for('show_order', token=order.token) }}">Check again</a></p>
+    <p class="hint">Order number <span class="order-code">{{ order.code }}</span></p>
+  </section>
+
+{% else %}
+  {% if payment_state == "failed" %}
+  <div class="state state-bad" role="status">
+    {% if test_mode %}
+    <p class="error">The payment did not go through. This is test mode, so no money was taken.</p>
+    {% else %}
+    <p class="error">The payment did not go through, so this gift is not paid.</p>
+    {% include "_why_failed.html" %}
+    <p>If money left your account anyway, wait a few minutes and reload this page before you pay again.</p>
+    {% endif %}
+  </div>
+  {% elif payment_state == "open" and pay_by_link %}
+  {% include "_pay_by_link.html" %}
+  {% elif payment_state == "open" %}
+  {% include "_payment_open.html" %}
+  {% endif %}
+
+  <section class="sheet stack" id="pay">
+    <h2>Your gift</h2>
+    {% if reports|length > 1 %}
+    <ul class="order-lines">
+      {% for kind in reports %}
+      <li><span>{{ kind.title }}</span><small>{{ kind.price|rupees }} alone</small></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <p class="price"><span>{{ title }}{% if one_by_one > order.amount %} <small>{{ (one_by_one - order.amount)|rupees }} less than one by one ({{ one_by_one|rupees }})</small>{% endif %}</span><strong>{{ order.amount|rupees }}</strong></p>
+    {% if pay_by_link and payment_state == "open" %}
+    {# Nothing more to press here: a second button would look like a second
+       payment. #}
+    <p class="hint">Pay once, with the <a href="#pay-by-link">payment steps</a> at the top of this page.</p>
+    {% else %}
+    <form method="post" action="{{ url_for('pay', token=order.token) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button wide">{{ "Continue payment" if payment_state == "open" else "Pay %s" % (order.amount|rupees) }}</button>
+    </form>
+    {% endif %}
+    {% if test_mode %}
+    <p class="hint">Test mode: no real money is taken.</p>
+    {% elif pay_by_link and payment_state != "open" %}
+    <p class="hint">You pay through our payment link, with the order number in the payment note. We check payments by hand, usually within a few hours.</p>
+    {% endif %}
+    <p>You pay once: no subscription and no autopay. Nothing about the person you give it to is asked here. After you pay, this page shows the gift link and the gift code, {% if link_comes_by_mail %}and we also email you its link, unless you say no on the next page{% else %}so save its link before you pay{% endif %}.</p>
+    <p class="hint">The person who opens the gift must be {{ minimum_age }} or over. The facts are calculated from their chart. {% if ai_writes %}The sentences are AI-generated guidance{% else %}The sentences are standard wording{% endif %}, not a certain prediction. By paying you accept the <a href="{{ url_for('terms') }}">terms</a> and the <a href="{{ url_for('refund_policy') }}">refund policy</a>.</p>
+    <p class="hint">Order number <span class="order-code">{{ order.code }}</span>. <a href="{{ url_for('gift_page') }}">Choose another gift</a></p>
+  </section>
+{% endif %}
+</div>
+{% endblock %}

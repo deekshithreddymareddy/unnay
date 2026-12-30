@@ -1,0 +1,88 @@
+{# Give a report as a gift: choose it here, or open one with a gift code. Nothing
+   is chosen in advance and it works without JavaScript. Expects: groups (the
+   reports in their groups), errors ("report", "code"), typed_code and
+   public_url (see gifts_page.py). While nothing is on sale, only the form for
+   a gift code is shown. #}
+{% extends "base.html" %}
+{% from "_macros.html" import error %}
+{% block title %}Give a report as a gift | {{ site_name }}{% endblock %}
+{% block description %}Give a personal astrology report as a gift. You pay, and the person you give it to enters their own birth details. You never see them.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='gifts.css') }}">
+{% endblock %}
+{% block main %}
+{% if sales_on %}
+<section class="sheet narrow stack gift-intro" aria-labelledby="gift-title">
+  <h1 id="gift-title">Give a report as a gift</h1>
+  <p>You choose and pay. The person you give it to enters their own birth details and reads the reports behind a private link of their own. You never see their birth details or their reports.</p>
+  <ol class="gift-steps">
+    <li>Choose one report, {{ any_three.title }} or {{ bundle.title }} below, and pay.</li>
+    <li>You get a gift link and a gift code to send, for example on WhatsApp, and a gift card to print, with a greeting for a birthday, a wedding or a festival.</li>
+    <li>They confirm that they are {{ minimum_age }} or over and enter their own birth date, time and place.</li>
+    <li>Their reports are written for their own chart, on their own private page.</li>
+  </ol>
+  <p class="hint">The price is the same as buying for yourself. A gift can be opened once and has no end date. If it has not been opened, you can ask for a refund under the <a href="{{ url_for('refund_policy') }}">refund policy</a>.{% if test_mode %} This site is in test mode, so no real money is taken.{% endif %}</p>
+</section>
+
+<section class="sheet narrow stack" aria-labelledby="give-all-title">
+  <h2 id="give-all-title">Give {{ bundle.title }}</h2>
+  <p>{{ bundle.count }} reports for the chart of the person who opens the gift, behind one private link.</p>
+  <p class="price"><span>{{ bundle.title }} <small>{{ bundle.saving|rupees }} less than the {{ bundle.count }} one by one ({{ bundle.one_by_one|rupees }})</small></span><strong>{{ bundle.price|rupees }}</strong></p>
+  <form method="post" action="{{ url_for('new_gift') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% include "_ref_field.html" %}
+    <input type="hidden" name="report" value="{{ bundle.id }}">
+    <button class="button wide">Give {{ bundle.title }}</button>
+  </form>
+</section>
+
+<section class="sheet narrow stack" aria-labelledby="give-three-title">
+  <h2 id="give-three-title">Give {{ any_three.title }}</h2>
+  <p>You tick the three reports on the next page.</p>
+  <p class="price"><span>{{ any_three.title }} <small>If the three cost less than {{ any_three.price|rupees }} one by one, you pay only their sum.</small></span><strong>{{ any_three.price|rupees }}</strong></p>
+  <p><a class="button wide quiet" href="{{ url_for('gift_pick_three', ref=ref_code or None) }}">Choose 3 reports to give</a></p>
+</section>
+
+<form class="sheet narrow stack pick-three" id="give-one" method="post" action="{{ url_for('new_gift') }}" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h2>Give one report</h2>
+  {% if errors.report %}
+  <p class="error" id="report-error" role="alert">{{ errors.report }}</p>
+  {% endif %}
+  {% for group in groups %}
+  <fieldset class="pick-group{% if errors.report %} has-error{% endif %}"{% if errors.report %} aria-describedby="report-error"{% endif %}>
+    <legend>{{ group.title }}</legend>
+    {% for kind in group.reports %}
+    <label class="choice"><input type="radio" name="report" value="{{ kind.id }}"><span>{{ kind.title }} <small>{{ kind.subtitle }}. {{ kind.price|rupees }}.</small></span></label>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  <button class="button wide">Give this report</button>
+  <p class="hint">Nothing is paid yet. The next page shows the gift and its price before you pay. <a href="{{ url_for('sample_report') }}">Read a sample of every report</a> first if you like.</p>
+</form>
+{% endif %}
+
+<form class="sheet narrow stack" id="have-code" method="post" action="{{ url_for('enter_gift_code') }}" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if sales_on %}
+  <h2>Have you been given a gift code?</h2>
+  {% else %}
+  <h1>Open a gift</h1>
+  <p>Gifts cannot be bought at the moment. A gift that you were given opens as always.</p>
+  {% endif %}
+  <div class="field{% if errors.code %} has-error{% endif %}">
+    <label for="gift-code">Gift code</label>
+    <div class="with-button">
+      <input id="gift-code" name="code" maxlength="60" autocomplete="off" autocapitalize="characters" placeholder="GIFT-XXXX-XXXX-XXXX" value="{{ typed_code }}" aria-describedby="{{ 'code-error' if errors.code else 'code-hint' }}"{% if errors.code %} aria-invalid="true" autofocus{% endif %}>
+      <button class="button quiet">Open the gift</button>
+    </div>
+    {% if errors.code %}
+    {{ error(errors, "code") }}
+    {% endif %}
+    <p class="hint" id="code-hint">Small letters are fine, and the hyphens can be left out.</p>
+  </div>
+</form>
+
+<p class="hint narrow gift-foot">The facts in every report are calculated from the chart of the person who opens the gift. {% if ai_writes %}The sentences are AI-generated guidance{% else %}The sentences are standard wording{% endif %}, not a certain prediction. Reports are for ages {{ minimum_age }} and over.</p>
+{% endblock %}

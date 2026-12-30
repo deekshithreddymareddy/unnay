@@ -1,0 +1,37 @@
+{# All free tools in groups (tool_list.py). Expects: groups, title, minimum_age. #}
+{% extends "base.html" %}
+{% block title %}{{ title }}: kundli, matching, doshas, dates | {{ site_name }}{% endblock %}
+{% block description %}All {{ tool_count }} free tools of {{ site_name }}: kundli, Guna Milan, marriage age, career, Mangal dosha, Sade Sati, panchang, muhurat and numerology. No sign-up.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet text free-list">
+  <h1>{{ title }}</h1>
+  <p>All {{ tool_count }} give their answer free, without sign-up or payment.{% if sales_on %} Below some answers stands a paid report. It is marked “Optional, paid” with its price, and no answer here needs it.{% endif %} The checks name the rule behind their answer, so you or your family can follow it.</p>
+
+  <div class="note-line">
+    <p><strong>Start with your free kundli.</strong> It holds your charts, dasha dates, Sade Sati and the Manglik check, and it answers questions about your chart.</p>
+    <p class="actions"><a class="button" href="{{ url_for('home', _anchor='birth') }}">Make my free kundli</a></p>
+  </div>
+
+  {# On a phone the first group is open. The others open with a tap (phone.js). #}
+  {% for name, tools in groups %}
+  <section aria-labelledby="group-{{ loop.index }}"{% if not loop.first %} data-fold="{{ tools|length }} tools"{% endif %}>
+    <h2 id="group-{{ loop.index }}">{{ name }}</h2>
+    <ul class="tool-list">
+      {% for tool in tools %}
+      <li>
+        <h3><a href="{{ url_for(tool.endpoint) }}">{{ tool.title }}</a></h3>
+        <p>{{ tool.shows }}</p>
+        <p class="hint">Asks for: {{ tool.needs[0]|lower }}{{ tool.needs[1:] }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+
+  <p class="hint">Most checks are for people aged {{ minimum_age }} or older. Rashi and nakshatra, and the baby name letters, also work for a child.</p>
+  <p class="more"><a href="{{ url_for('learn_index') }}">Learn Vedic astrology</a><a href="{{ url_for('sample_report') }}">Sample reports</a><a href="{{ url_for('method') }}">Our method</a></p>
+</article>
+{% endblock %}

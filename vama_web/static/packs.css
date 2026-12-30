@@ -1,0 +1,29 @@
+/* Report packs (vama_web/packs_page.py): the page /packs, a pack's own page and
+   the form for a pack code on an order page. Colours come from the :root
+   values in style.css, so print works as on every other
+   page. */
+
+/* The steps and the rules: numbered or marked, close together. */
+.pack-steps { display: grid; gap: .5rem; padding-left: 1.4rem; margin: 0; list-style: decimal; }
+.pack-steps li::marker { color: var(--primary); font-weight: 800; }
+.pack-rules { display: grid; gap: .6rem; padding-left: 1.2rem; margin: 0; }
+.pack-rules li::marker { color: var(--primary); }
+
+/* Each pack: its name and line on the left, its price on the right. */
+.pack-list { display: grid; gap: .6rem; border: 0; padding: 0; margin: 0; }
+.pack-list legend { font-weight: 700; margin-bottom: .4rem; }
+.pack-choice span { flex: 1 1 auto; }
+.pack-choice strong { font: 800 1.2rem/1.1 var(--display); white-space: nowrap; }
+
+/* A long code must wrap on a 360 px phone instead of pushing the page wider. */
+.pack-code .order-code, .pack-pay input { overflow-wrap: anywhere; }
+.pack-code strong { font-size: 1.25rem; letter-spacing: .04em; }
+
+/* The reports made with a pack: one link and one line each. */
+.pack-uses li { justify-content: flex-start; }
+
+/* The note under the form, as wide as the boxes above it. */
+.pack-foot { max-width: 36rem; margin: 1rem auto 0; }
+
+/* The note on an order paid with a credit. */
+.pack-note { margin: 0; }

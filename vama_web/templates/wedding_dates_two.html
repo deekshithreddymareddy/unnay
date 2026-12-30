@@ -1,0 +1,68 @@
+{# Wedding dates for two birth stars. Expects: errors, chosen, city, cities,
+   city_name, milan, muhurta and rows (None before the form is sent). With rows also:
+   one, two (the Moons in words), link and whatsapp. #}
+{% extends "base.html" %}
+{% from "_star_field.html" import matching_offer, pass_on, star_field, star_help with context %}
+{% from "_free_tools.html" import paid_note with context %}
+{% block title %}Wedding dates for two birth stars | {{ site_name }}{% endblock %}
+{% block description %}Find wedding dates that suit the birth stars of both people: how many the next twelve months hold, and the next two with their hours. Free, no sign-up.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+{% if rows is not none %}
+<article class="sheet narrow free" aria-labelledby="ours-title">
+  <h1 id="ours-title">Wedding dates for both of you</h1>
+  <p class="result">{{ rows|length }} date{{ "s" if rows|length != 1 }}</p>
+  <p>{% if rows %}In the next twelve months in {{ city_name }}, these days keep every rule we check for {{ one }} and for {{ two }}.{% else %}In the next twelve months in {{ city_name }}, no daytime hours keep every rule for {{ one }} and for {{ two }}. That says nothing about the two of you: evening hours are not searched, and a priest may weigh one rule less.{% endif %}</p>
+  {% if rows %}
+  <ul class="dates-list">
+    {% for row in rows[:shown] %}
+    <li><time datetime="{{ row.iso }}"><strong>{{ row.date }}</strong></time><span>{{ row.hours }}</span><small>{{ row.weekday }}, {{ row.star }}, {{ row.tithi }}{% if row.note %}. {{ row.note }}{% endif %}</small></li>
+    {% endfor %}
+  </ul>
+  {% if rows|length > shown %}
+  <p>These are the next {{ shown }} of {{ rows|length }}. All good dates of the year, before the two stars are counted, are free on the page <a href="{{ url_for('wedding_dates_start') }}">Wedding dates</a>.</p>
+  {% endif %}
+  {% endif %}
+  {% if rows[:shown]|selectattr("note")|list %}
+  <p><strong>Jupiter in Leo:</strong> many families hold no wedding then, above all in the first part of Leo and near the Godavari. <a href="{{ url_for('wedding_dates_start', _anchor='jupiter-in-leo') }}">Read when and why</a>, and ask your priest before you book a hall.</p>
+  {% endif %}
+  {{ pass_on(whatsapp, link) }}
+  <p>For each person we check the tara (Muhurta Chintamani 4.13), the Moon's place from the birth Moon and the birth star itself. The strict rule of the birth star is meant for a first-born son or daughter; we use it for everyone, so a later-born person may have a few more dates.</p>
+  <p class="hint">Only hours between sunrise and sunset are searched. Take the list to your family priest, who also looks at Jupiter and the Sun from both Moons and at the customs of your region.</p>
+</article>
+{% if rows|length > shown %}
+<section class="sheet narrow free further" aria-labelledby="dates-offer-title">
+  {{ paid_note("This is a separate report. The free part of this page works without it.") }}
+  <h2 id="dates-offer-title">All {{ rows|length }} dates for the two of you</h2>
+  <p>The {{ muhurta.title }} lists them for your own town, with points and every reason, and names the best one for the two of you.</p>
+  {% if sales_on %}
+  <p><a class="button" href="{{ url_for('home', report=muhurta.id, _anchor='birth') }}">See all {{ rows|length }} dates, {{ muhurta.price|rupees }}</a></p>
+  <p class="hint">You make a free kundli first, then choose a wedding and add the second birth star. You pay once.</p>
+  {% endif %}
+  <p class="more"><a href="{{ url_for('sample_report', report_id=muhurta.id) }}">Read a sample {{ muhurta.title }}</a></p>
+</section>
+{% endif %}
+{{ matching_offer(milan, "The date is one question, the match another. The report reads both full charts and starts with a clear answer.") }}
+{% endif %}
+<form class="sheet narrow birth alone" action="{{ url_for('wedding_dates_two') }}" method="get" novalidate>
+  {% if rows is none %}
+  <h1>Wedding dates for two birth stars</h1>
+  <p>See how many days of the next twelve months suit both people, and the next two with their hours.</p>
+  {% else %}
+  <h2>Change the stars or the city</h2>
+  {% endif %}
+  {% if errors %}
+  <p class="error" role="alert">Please fix the marked fields below.</p>
+  {% elif rows is none %}
+  <p class="hint">Free, no sign-up. We ask for no names or birth dates, and save nothing.</p>
+  {% endif %}
+  {{ star_field("one", "First birth star", chosen.one, errors) }}
+  {{ star_field("two", "Second birth star", chosen.two, errors) }}
+  <div class="field"><label for="wedding-city">City of the wedding</label><select id="wedding-city" name="city">{% for id, name in cities.items() %}<option value="{{ id }}"{% if id == city %} selected{% endif %}>{{ name }}</option>{% endfor %}</select><p class="hint">Not listed? Choose the nearest city. The hours differ by a few minutes.</p></div>
+  {{ star_help() }}
+  <button class="button" type="submit">Show our dates</button>
+  <p class="more"><a href="{{ url_for('wedding_dates_start') }}">All wedding dates of the year</a></p>
+</form>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Privacy | {{ site_name }}{% endblock %}
+{% block description %}What {{ site_name }} stores, what is shared with other services, and who can open your private links.{% endblock %}
+{# The name of a report as the shop shows it, so this page follows renames. #}
+{% macro report_title(report_id) %}{{ (paid_reports|selectattr("id", "equalto", report_id)|first).title }}{% endmacro %}
+{% block main %}
+<article class="sheet text">
+  <h1>Privacy</h1>
+  <p class="hint">Last updated 29 December 2026</p>
+  <p>{% if business.is_named %}{{ business.name }} runs {{ site_name }} and decides how your details are used. {% endif %}We use what you type for one purpose: to make the chart, the free answer or the report you asked for. You can <a href="#rights">ask to see, correct or delete it</a>.</p>
+
+  <h2>What we store</h2>
+  <ul>
+    <li>The birth date, time and place you enter, so that your kundli link keeps working. There is no sign-up, and the kundli does not ask for your name, email address or phone number.</li>
+    <li>If you order a report: the same birth details, the order number, the payment status and the finished report. You can add a name to print on the report. If you do, it is stored with the order.</li>
+    <li>If you give a report as a gift: the order number, what you chose, the payment status and a gift code. We do not ask who the gift is for. The person who opens it enters their own birth details, confirms that they are 18 or over and gets an order of their own, stored like any other order. The two orders are linked in our records, so that a gift opens only once, but the giver's page only shows whether the gift was opened, never the birth details or the reports.</li>
+    <li>If you buy a report pack (for astrologers and marriage bureaus): the order number, the pack, the payment status, a pack code and the orders its credits paid for. Each of those orders holds the birth details that the pack's buyer entered after confirming the written permission of each person, and is stored like any other order. The pack's private page lists them with their links, and their pages never show the pack code.</li>
+    <li>Some reports ask for more, and we store your answers only with that order:
+      <ul>
+        <li>{{ report_title("milan") }} and {{ report_title("harmony") }}: the birth date, time and place of your partner, after you confirm that your partner agrees. We do not ask for the partner's name.</li>
+        <li>{{ report_title("milan") }}, if you answer the optional question: whether one of the two people or a parent or relative is ordering it. We do not ask for anyone's name.</li>
+        <li>{{ report_title("love") }}, if you answer the optional question: whether you are seeing someone now, and whether your family knows them. We do not ask who it is.</li>
+        <li>{{ report_title("places") }}, if you answer the optional questions: up to three cities you are thinking about, and the town where you live now.</li>
+        <li>{{ report_title("muhurta") }}: what you want to begin, and in which town. For a wedding also the birth star of the other person, if you choose one.</li>
+        <li>{{ report_title("numerology") }}: the name to check, whether it is your own name or a business name and, if you like, up to four other spellings, a house number and a phone number. We do not store the phone number, only the sum of its digits and the last two digits.</li>
+      </ul>
+      Optional questions can stay empty. You can change these answers until the report is written. They are kept only with the order and deleted with it, and the order page shows personal answers only as "Answered".
+    </li>
+    <li>The free Guna Milan score and the free "Love or arranged?" lean store nothing: they work out the result from the details you type and show it at once. For the Guna Milan score you confirm that the second person agrees. Only if you then press a button to make a kundli are the birth details of that kundli stored, as for any free kundli. The second person's details never are.</li>
+    <li>The pages for birth stars (star match, comparing proposals and wedding dates for two) ask for no name and no birth details. Their address holds only the chosen stars, so that you can pass a result on. We do not save it.</li>
+    <li>The page for baby name letters works out the letters from the birth details of the child and shows them at once. We do not save them.</li>
+    <li>The marriage biodata maker turns what you type into a PDF and sends it back at once. We do not save it. Only you decide who gets the file.</li>
+    <li>If you write a review of your report: the stars, your words, the name you choose to show, if any, and the date, stored with the order. After a check we show them on this site to everybody, but never your order number or birth details. You can change or delete the review at any time on the page of your order.</li>
+    <li>If you use "Find my report" and the details are wrong, we count the try for that order number. It counts for an hour. It is deleted the next time someone sends that form with a complete order number and birth date.</li>
+    <li>Like most websites, our server keeps a log with the internet address, time and kind of page of each visit. The secret part of a private link is not written into it. We use the log to find faults and stop misuse, and keep it for {{ log_days }} days, because India's cyber security rules ask for that. To stop floods of requests, the site also counts the forms and file downloads from each internet address. That count stays in memory and is not saved.</li>
+    <li>If you came through a partner's link (an address with "?ref=" and a code), the partner's code is saved with an order you make, so that we know which partner sent you and can pay them. The code changes no price, and the partner never sees your order, your birth details or your name. They only learn from us how many orders their code brought.</li>
+    <li>For the site's owner we keep daily totals: how often the first page and each free page were opened, how many free answers, kundlis and order pages were made, how many payments were started and finished, and how many visits came from places such as Google or Instagram, per day, per report and per partner code. They are only numbers. They hold no birth details, no internet address and nothing that tells one visitor from another.</li>
+  </ul>
+  <p>We use one cookie, with a random code that stops other websites from sending our forms in your name. It does not identify you, and it is gone when you close your browser. While it is there, our daily totals do not count you as a new visit. If you came through a partner's link and then send a form on our site, a second cookie keeps only that partner's code for {{ ref_days }} days, so that it is still known when you order. It is never set just by opening a page, and no other website or service sees it. So that a sample report can lead you back to your own kundli or order, the open tab also remembers the address of that page until you close it. If you press "Keep on this device" on a kundli page, your browser keeps the name you typed and the address of that kundli until you remove it. The list stays on your device and is not sent to us. We do not use advertising, outside analytics or tracking of individual visitors, and we do not sell your details.</p>
+
+  <h2>If you send yourself the link</h2>
+  <p>The WhatsApp button opens WhatsApp with the link of your order in a new message. {% if config.MAILER %}If you enter an email address on the order page, our mail provider delivers one message with the order number and the link. We do not store the address, but the mail provider may keep a record of the delivery.{% else %}The email button opens your own email app, so we do not see the address.{% endif %}</p>
+
+  <h2>Your private links</h2>
+  <p>Each kundli and each report has its own long, random link. The link works like a key. It is hard to guess, but <strong>anyone who has the link can open the page</strong> and see the birth details on it. Share it only with people you trust. A paid order can also be opened with its order number and the birth date together, so keep the number private too. A gift link and a gift code work like a key as well: whoever has one can open the gift, once. So does a pack code: whoever has it can use the pack's credits.</p>
+  <p>The picture from "Share my chart" shows only the chart, rashi, nakshatra and lagna, without the birth date and place. The kundli PDF does show them. The report PDF does not, but it shows the name if you entered one.</p>
+
+  <h2>Your partner's details</h2>
+  <p>They are used only to make the reports you ordered. They are never sent to an AI service, and the report PDF does not print them. The report does show your partner's chart, so share it as carefully as your own. If you do not pay for the order, the partner's details and the other answers are deleted after {{ keep_days }} days. If you started a payment, they stay until the unpaid order itself is deleted, {{ unpaid_days }} days after that, because the payment can still finish.{% if config.CONTACT %} Your partner can also <a href="{{ url_for('contact') }}">ask us</a> to delete them.{% endif %}</p>
+
+  <h2>What is sent to an AI service</h2>
+  {% if ai_writes %}
+  <p>The free kundli is calculated on our own server, and nothing is sent to AI. For a paid report, we send only chart results to Claude, an AI service run by Anthropic. Examples are your rising sign, Moon sign, the houses involved, and the calculated scores and time windows. We do not send your name, birth date, birth time or birth place, and nothing at all about your partner, the town or the numbers you typed, or your answers to the optional questions.</p>
+  {% else %}
+  <p>Nothing at the moment. No AI service is connected to this site, and reports use standard wording. If one is connected later, only chart results will be sent, such as your rising sign, Moon sign, and the calculated scores and time windows. Your name, birth date, birth time and birth place will not be sent, and nothing at all about your partner, the town or the numbers you typed, or your answers to the optional questions.</p>
+  {% endif %}
+
+  <h2>Payments</h2>
+  {% if not sales_on %}
+  <p>No reports are on sale at the moment, so no payments are taken.</p>
+  {% elif test_mode %}
+  <p>This site is in test mode. No real payment is taken and no payment details are asked for.</p>
+  {% elif pay_by_link %}
+  <p>You pay through our payment link, in your own UPI or payment app, and write the order number in the payment note. We check the payments that reach our account by hand and then mark the order paid. The site never sees or stores your card, bank or UPI details. Our account shows us what your payment app sends with a payment, such as the payer's name and the note.</p>
+  {% if pay_mail_on %}
+  <p>While an order waits for that check, you can give an email address for its link. We use it for that one email, and delete it when the email is sent, or after {{ keep_days }} days at most. You can delete it yourself on the order page before that.</p>
+  {% endif %}
+  {% elif payu_on %}
+  <p>Payments are handled by PayU on its own page. Before you go there, we ask for an email address and a mobile number, because PayU needs them for the payment and its receipt. We pass them to PayU with the amount, the order number and the name for the report, if you gave one. {% if link_comes_by_mail %}We do not store the mobile number. We keep the email address only to send you the link of your order once it is paid. Then we delete it, or after {{ keep_days }} days at most. If you tick "Do not email me the link", we do not store it at all.{% else %}We do not store them.{% endif %} PayU keeps them under its own privacy policy. We never see or store your card, bank or UPI details. We only receive the result of the payment. When you press Pay, one more cookie keeps a code made from your order for {{ payu_pass_hours }} hours, so that only your browser can open the payment step and is led back to your order. It says nothing about you.</p>
+  {% else %}
+  <p>Payments are handled by a payment company on its own page. We never see or store your card, bank or UPI details. We only receive the result of the payment.</p>
+  {% endif %}
+
+  <h2>How long we keep it</h2>
+  <p>A free kundli is deleted {{ keep_days }} days after its details were last entered. If you open the order page of a report and do not pay, that order and its details are deleted after {{ unpaid_days }} days, counted from the day you made it or last started a payment. Paid orders, their birth details and reports have no automatic end date, so that your links keep working. Our backups are deleted after 14 days.{% if config.CONTACT %} To have yours deleted, <a href="{{ url_for('contact') }}">contact us</a> with the link of the page. A deleted page cannot be brought back. We may have to keep the payment record if the law requires it.{% else %} This site has no contact address yet, so we cannot take requests to delete details. Please keep that in mind before you enter yours.{% endif %}</p>
+
+  <h2 id="rights">Your rights</h2>
+  <ul>
+    <li><strong>See, correct or delete:</strong> ask us what we store about you, and have it corrected or deleted. You can change the birth details yourself by making a new kundli.</li>
+    <li><strong>Take back your permission:</strong> at any time. We then delete the details, and the links to them stop working. What was already done with them stays lawful.</li>
+    <li><strong>Someone to act for you:</strong> you can name a person who may use these rights if you die or can no longer do it.</li>
+    <li><strong>Complain:</strong> {% if config.CONTACT %}<a href="{{ url_for('contact', _anchor='complaints') }}">our grievance officer</a> answers within one month.{% else %}a contact address is added before reports are sold.{% endif %} If you are not content with the answer, you can turn to the Data Protection Board of India once it takes complaints.</li>
+  </ul>
+  <p>To protect you, we ask for the link of the page or the order number before we show or delete anything.</p>
+
+  <h2>Who else handles your details</h2>
+  <p>The site runs on a rented server, and the company that rents it out stores the data for us.{% if payu_on %} PayU handles the payments.{% endif %}{% if config.MAILER %} A mail provider delivers the emails with your links.{% endif %} Nobody else gets your details, unless a law or a court orders it.</p>
+
+  <h2>If something goes wrong</h2>
+  <p>The connection to the site is encrypted, and only we can open the database. If someone still gets at your details, we say so on this site without delay and tell the authorities. We write to you directly if we have an address for you.</p>
+
+  <h2>Children</h2>
+  <p>Reports are sold only for birth dates of people aged 18 or over. Only a parent or guardian may enter the birth details of a child, for a free kundli or for name letters. We do not track children or show them advertising.</p>
+</article>
+{% endblock %}

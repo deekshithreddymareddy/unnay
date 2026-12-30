@@ -1,0 +1,29 @@
+{# The result of "Will I get a government job?". Expects: answer
+   (government_answer in government_job.py), first (the checked birth
+   values), report, old_and_new and what_decides. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}Signs of a government job in your chart | {{ site_name }}{% endblock %}
+{% block description %}How many signs of government service one birth chart has, and how common that is.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">A government job in your chart</h1>
+  <section class="window" aria-label="Your answer">
+    <p class="dates">{{ answer.count|capitalize }} of {{ answer.in_all }} signs {{ "is" if answer.found == 1 else "are" }} in your chart</p>
+    <p><strong>{{ answer.common }}</strong></p>
+  </section>
+  {% for sign in answer.first %}
+  <h2>One sign in your chart</h2>
+  <p><strong>{{ sign.text }}.</strong> {{ sign.means }}</p>
+  {% endfor %}
+  <h2>When should you try?</h2>
+  <p>These signs stay the same all your life, so they cannot name a time. The dashas, Jupiter and Saturn can. Two free checks read them and name your half-years: <a href="{{ url_for('exam_timing') }}">When should I sit my exam?</a> and <a href="{{ url_for('job_timing') }}">When will I get a job?</a></p>
+  <p>{{ what_decides }} Keep a second plan for the months in which you wait for a result.</p>
+  <p class="hint">The planets come from Swiss Ephemeris with the Lahiri ayanamsa. The sentences are standard wording, and nothing is sent to an AI service. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('job_timing') }}">When will I get a job?</a><a href="{{ url_for('exam_timing') }}">When should I sit my exam?</a><a href="{{ url_for('which_career') }}">Which career suits me?</a><a href="{{ url_for('job_or_business') }}">Job or business?</a><a href="{{ url_for('government_job') }}">Try other birth details</a></p>
+</article>
+{{ go_further(report, first, "my", lines=answer.lines) }}
+{% endblock %}

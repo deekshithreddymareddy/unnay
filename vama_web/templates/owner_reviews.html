@@ -1,0 +1,97 @@
+{# The owner's page /owner/reviews (reviews_page.py). Only the owner, with the
+   key, sees it. It shows what the buyers wrote for the public, but no birth
+   details and no order number. Expects: owner_key, waiting, waiting_count,
+   decided, longest_answer, and after a mistake error with error_number. #}
+{% extends "base.html" %}
+{% from "_reviews.html" import stars with context %}
+{% block title %}Reviews to check | {{ site_name }}{% endblock %}
+{% block description %}New reviews by buyers, for the owner of the site.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='owner.css') }}">
+{% endblock %}
+
+{% macro choices(review) %}
+{% if error and error_number == review.number %}
+<p class="error" role="alert">{{ error }}</p>
+{% endif %}
+<form method="post" action="{{ url_for('decide_review', key=owner_key) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="number" value="{{ review.number }}">
+  <input type="hidden" name="written_at" value="{{ review.written_at.isoformat() }}">
+  <input type="hidden" name="choice" value="show">
+  <div class="field">
+    <label for="answer-{{ review.number }}">Your public answer (optional)</label>
+    <textarea id="answer-{{ review.number }}" name="answer" rows="2" maxlength="{{ longest_answer }}" autocomplete="off">{{ typed_answer if error_number == review.number and typed_answer else review.answer }}</textarea>
+  </div>
+  <button class="button">Show it on the site</button>
+</form>
+<form method="post" action="{{ url_for('decide_review', key=owner_key) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="number" value="{{ review.number }}">
+  <input type="hidden" name="written_at" value="{{ review.written_at.isoformat() }}">
+  <input type="hidden" name="choice" value="hide">
+  <div class="field">
+    <label for="reason-{{ review.number }}">Or leave it out, because</label>
+    <select id="reason-{{ review.number }}" name="reason" required>
+      <option value="">Choose a reason</option>
+      {% for key, reason in review_reasons.items() %}
+      <option value="{{ key }}"{% if review.reason == key %} selected{% endif %}>{{ reason }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="button quiet">Leave it out</button>
+</form>
+{% endmacro %}
+
+{% macro written(review) %}
+<p>{{ stars(review.stars) }} <strong>{{ review.name or "A buyer" }}</strong></p>
+<p>{{ review.words or "No words, only stars." }}</p>
+<p><small>{{ review.report_id|report_title }}, {{ review.written_at|review_day }}</small></p>
+{% endmacro %}
+
+{% block tabs %}{% endblock %}
+{% block main %}
+<section class="sheet owner stack" aria-labelledby="owner-title">
+  <h1 id="owner-title">Reviews to check</h1>
+  <p>Buyers can review a report on the page of their order. Nothing appears on the site before you choose it here. Show weak reviews too: the page with all reviews promises that few stars are never a reason to leave one out.</p>
+  <p class="hint">Do not write reviews yourself or ask friends for them. The E-Commerce Rules, 2020 forbid a seller to pose as a buyer. A calm, helpful answer to a weak review often convinces more than five stars.</p>
+  {% if error and not error_number %}
+  <p class="error" role="alert">{{ error }}</p>
+  {% endif %}
+  <p><a class="button quiet" href="{{ url_for('owner_stats', key=owner_key) }}">Owner stats</a></p>
+</section>
+
+<section class="sheet owner stack" aria-labelledby="waiting-title">
+  <h2 id="waiting-title">New reviews ({{ waiting_count }})</h2>
+  {% if waiting %}
+  <ul class="owner-checks">
+    {% for review in waiting %}
+    <li class="owner-check{% if error_number == review.number %} has-error{% endif %}">
+      {{ written(review) }}
+      {{ choices(review) }}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No review waits for you.</p>
+  {% endif %}
+</section>
+
+{% if decided %}
+<section class="sheet owner stack" aria-labelledby="decided-title">
+  <h2 id="decided-title">The last ones you decided</h2>
+  <ul class="owner-checks">
+    {% for review in decided %}
+    <li class="owner-check{% if error_number == review.number %} has-error{% endif %}">
+      {{ written(review) }}
+      <p>{% if review.state == "shown" %}On the site.{% if review.answer %} Your answer: {{ review.answer }}{% endif %}{% else %}Left out. {{ review_reasons[review.reason] }}{% endif %}</p>
+      <details class="as-list"{% if error_number == review.number %} open{% endif %}>
+        <summary>Change this</summary>
+        {{ choices(review) }}
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

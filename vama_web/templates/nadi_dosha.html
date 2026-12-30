@@ -1,0 +1,51 @@
+{# The free Nadi dosha check: the form for two birth stars. Expects: check,
+   errors, chosen, nadis, zeros, met and report (see star_doshas.py). #}
+{% extends "base.html" %}
+{% from "_star_field.html" import star_field, star_help with context %}
+{% block title %}Nadi dosha check by nakshatra, with the exceptions | {{ site_name }}{% endblock %}
+{% block description %}Choose two birth stars and see at once whether both have the same nadi, and whether an old rule sets the Nadi dosha aside. Free, no sign-up.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('nadi_dosha') }}" method="get" novalidate>
+  <h1>Nadi dosha check</h1>
+  <p>See whether two people have the same nadi, and whether one of the old exceptions sets it aside. You need only both birth stars.</p>
+  {% if errors %}
+  <p class="error" role="alert">Please fix the marked fields below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up. We ask for no name and no birth date, and save nothing.</p>
+  {% endif %}
+  {{ star_field("groom", "Groom's birth star", chosen.groom, errors) }}
+  {{ star_field("bride", "Bride's birth star", chosen.bride, errors) }}
+  {{ star_help() }}
+  <button class="button" type="submit">Check the nadi</button>
+</form>
+
+<section class="sheet narrow free" aria-labelledby="which-title">
+  <h2 id="which-title">Which nadi is my star?</h2>
+  <p>Each of the 27 birth stars belongs to one of three nadis. Two people of different nadis get 8 points in Guna Milan, and two of the same nadi get 0. That 0 is called Nadi dosha.</p>
+  <table>
+    <thead><tr><th scope="col">Nadi</th><th scope="col">Its nine stars</th></tr></thead>
+    <tbody>
+      {% for nadi in nadis %}
+      <tr><th scope="row">{{ nadi.name }}</th><td>{{ nadi.stars }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p>With only three nadis, it happens often: {{ zeros }} pairs of birth stars have the same one.</p>
+  <h2>When is Nadi dosha set aside?</h2>
+  <p>Our check uses the exceptions of Muhurta Chintamani, an old book on good times. {{ met|capitalize }} pairs with the same nadi meet one of them.</p>
+  <ul class="plain-list">
+    {% for rule in check.rules %}
+    <li>{{ rule.condition }}{% if rule.weaker %}. This one is weaker: the old commentary allows it only in case of need{% endif %}.</li>
+    {% endfor %}
+  </ul>
+  <p>Some sites also excuse single stars, such as Rohini or Shravana. The lists that we compared name different stars, so our check does not use them.</p>
+  <h2>Is it the same as the blood group?</h2>
+  <p>No. The nadi is counted from the star of the Moon and from nothing else. It cannot tell a blood group or anything about genes. Those are questions for a doctor and a simple test.</p>
+  <h2>Can we marry with Nadi dosha?</h2>
+  <p>That is for the two of you and your families to decide. Nadi is one of eight kootas, and Guna Milan itself is one custom among many. We sell no puja for it, and the verses we follow do not ask you to pay for one.</p>
+  <p class="more"><a href="{{ url_for('not_matching') }}">Kundli not matching?</a><a href="{{ url_for('bhakoot_dosha') }}">Bhakoot dosha check</a><a href="{{ url_for('star_match') }}">All eight kootas by birth star</a><a href="{{ url_for('mangal_dosha') }}">Mangal dosha check</a><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a></p>
+</section>
+{% endblock %}

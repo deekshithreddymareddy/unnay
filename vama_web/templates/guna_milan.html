@@ -1,0 +1,51 @@
+{# The free Guna Milan score, step 1: the first person and the side of the old
+   tables. Expects: values, errors, choices, clock_choices, months, kootas,
+   report and usual_mark (see free_tools.py). #}
+{% extends "base.html" %}
+{% block title %}Free Guna Milan score: 36-guna kundli matching | {{ site_name }}{% endblock %}
+{% block description %}Free Guna Milan: enter the birth details of two people and see their 36-guna total with all eight kootas. No sign-up, nothing saved.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('guna_milan_second') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>Free Guna Milan score</h1>
+  <p>See the 36-guna total of two people, with the points of all eight kootas. It takes two short steps.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Step 1 of 2: the first person. Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+  <h2>The first person</h2>
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  {% with legend = "Count this person as the", hint = "The tables of the 36 points were written for a groom and a bride, and two kootas depend on the side. The second person gets the other one. It says nothing else about the two people." %}
+  {% include "_side_field.html" %}
+  {% endwith %}
+
+  <button class="button" type="submit">Next: the second person</button>
+  <p class="hint after">Both people have to be {{ minimum_age }} or older.</p>
+</form>
+
+<section class="sheet narrow free" aria-labelledby="counts-title">
+  <h2 id="counts-title">What the score counts</h2>
+  <p>Guna Milan, or Ashtakoota, compares the two Moons at birth: their sign, nakshatra and pada. Eight kootas are worth 1 to 8 points, 36 in all. Nothing else in the charts is counted.</p>
+  <table>
+    <thead><tr><th scope="col">Koota</th><th scope="col">What it is read for</th><th scope="col">Most points</th></tr></thead>
+    <tbody>
+      {% for id, name, most, measures in kootas %}
+      <tr><th scope="row">{{ name }}</th><td>{{ measures|capitalize }}</td><td>{{ most }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p>Many families look at {{ usual_mark }} points, half of the 36. This mark is a custom, not a rule of the old verses. The score is a traditional summary, not a test of a relationship.</p>
+  <p class="more"><a href="{{ url_for('name_match') }}">I only know the names</a><a href="{{ url_for('guna_meaning') }}">I have a score already: what does it mean?</a><a href="{{ url_for('app_check') }}">Is my matching app right?</a><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample {{ report.title }}</a><a href="{{ url_for('home', _anchor='birth') }}">Make a free kundli</a></p>
+</section>
+{% endblock %}

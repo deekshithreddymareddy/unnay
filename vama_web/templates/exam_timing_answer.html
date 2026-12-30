@@ -1,0 +1,41 @@
+{# The result of "When should I sit my exam?". Expects: answer (exam_answer in
+   exam_timing.py), first (the checked birth values), report, years and
+   exam_share. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}When should I sit my exam? Your answer | {{ site_name }}{% endblock %}
+{% block description %}The half-year in which one birth chart favours an exam, and the one for study.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% macro half(side) %}{{ "open now" if side.open else side.half }}{% endmacro %}
+{% macro details(side, title) %}
+  <h2>{{ title }}</h2>
+  {% if side %}
+  <p>{{ side.reason }}{% if side.text %} {{ side.text }}{% endif %}</p>
+  {% if side.stronger %}<p>With the most support in the next {{ years }} years: the {{ side.stronger }}.</p>{% endif %}
+  {% else %}
+  <p>No half-year stands out in the next {{ years }} years, so all months count alike.</p>
+  {% endif %}
+{% endmacro %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">When should I sit my exam?</h1>
+  <section class="window" aria-label="Your answer">
+    <p class="dates">Exam or interview: {{ half(answer.exam) if answer.exam else "no half-year stands out" }}</p>
+    <p class="dates">Study: {{ half(answer.study) if answer.study else "no half-year stands out" }}</p>
+    {% if answer.order %}<p><strong>{{ answer.order }}</strong></p>{% endif %}
+  </section>
+  {{ details(answer.exam, "Why this time for an exam") }}
+  {{ details(answer.study, "Why this time for study") }}
+  <h2>How you learn best</h2>
+  <p>Of the three planets of learning, {{ answer.way.planet }} is the strongest in your chart. {{ answer.way.text }}</p>
+  <p class="hint">Brihat Parashara Hora Shastra calls the Moon the mind, Mercury the giver of speech and Jupiter the giver of knowledge. The way to study is our own reading of that.</p>
+  <h2>How to use this</h2>
+  <p>If your exam has a fixed date, sit it, also outside a window. Marks decide, and a chart shows none of them. Use a window for what you can choose, such as which attempt gets your full strength or when a course begins.</p>
+  <p>{{ exam_share }} of 100 people have a window for an exam within 12 months, so it is no lead over others. It is a tendency, not a promise. And one exam is only one door of many.</p>
+  <p class="hint">The planets come from Swiss Ephemeris with the Lahiri ayanamsa. The sentences are standard wording, and nothing is sent to an AI service. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('government_job') }}">Will I get a government job?</a><a href="{{ url_for('job_timing') }}">When will I get a job?</a><a href="{{ url_for('exam_timing') }}">Try other birth details</a></p>
+</article>
+{{ go_further(report, first, "my", lines=lines) }}
+{% endblock %}

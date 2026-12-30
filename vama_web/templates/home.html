@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% from "_macros.html" import all_reports, chart_drawing, icon, tool_row with context %}
+{% from "_graphics.html" import timeline %}
+{% from "_reviews.html" import newest with context %}
+{% block title %}Free kundli with planet positions | {{ site_name }}{% endblock %}
+{% block description %}Make your free kundli from your birth date, time and place. See all nine grahas, your rashi, nakshatra, lagna and dasha periods. No sign-up.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='shop.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='kept.js') }}" defer></script>
+{% endblock %}
+{% block still %}{% endblock %}
+{% block main %}
+<section class="hero">
+  <input type="checkbox" id="still" class="unseen">
+  <div class="hero-text">
+    <h1>See your kundli, drawn from the real sky</h1>
+    <p>Free birth chart, with clear answers about marriage, work and money.</p>
+    <label for="still" class="still"><span class="when-moving">Pause animation</span><span class="when-still">Resume animation</span></label>
+  </div>
+  {% include "_hero.html" %}
+</section>
+
+<form class="sheet birth" id="birth" action="{{ url_for('save_kundli') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h2>Birth details</h2>
+  {% if wanted and sales_on %}
+  <input type="hidden" name="report" value="{{ wanted.id }}">
+  <p class="wanted"><strong>Make your free kundli first.</strong> Then you can get {{ "all reports" if wanted.id == bundle.id else "any 3 reports" if wanted.id == any_three.id else "the " ~ wanted.title }} from it.</p>
+  {% endif %}
+  {# The same line holds the hint or the error, so nothing moves. #}
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free. No sign-up, no phone number, no email.</p>
+  {% endif %}
+
+  {# Shown by kept.js if this browser has a list. #}
+  <div class="kept" id="kept" data-report="{{ wanted.id if wanted and sales_on else '' }}" hidden>
+    <h3>Kept on this device</h3>
+    <ul></ul>
+    <p class="hint">Or make another kundli:</p>
+  </div>
+
+  {% include "_birth_fields.html" %}
+
+  <button class="button" type="submit">Show my kundli</button>
+  <p class="hint after">Your kundli gets a private link. We delete it after {{ keep_days }} days, unless you order a report. <a href="{{ url_for('privacy') }}">Privacy</a></p>
+</form>
+
+{# Right after the form: the questions people come with, marriage first
+   (FREE_PAGES in free_tools.py). #}
+<section class="offers ask-first" aria-labelledby="ask-first-title">
+  <h2 id="ask-first-title">Or start with your question</h2>
+  <p class="lead">Each one gives a free answer, without an account or a payment.</p>
+  <ul class="tools question-tools">
+    {% for tool in free_pages %}
+    <li>{{ icon(tool.icon) }}<div><h3><a href="{{ url_for(tool.endpoint) }}">{{ tool.title }}</a></h3><p>{{ tool.promise }}</p></div></li>
+    {% endfor %}
+  </ul>
+  <p class="actions"><a class="button quiet" href="{{ url_for('free_tool_list') }}">See all {{ tool_count }} free tools</a></p>
+</section>
+
+{% if new_year %}
+{# Only from mid-November to the end of January (new_year_block in rashifal.py). #}
+<section class="offers new-year" aria-labelledby="new-year-title">
+  <h2 id="new-year-title">Your {{ new_year.year }}</h2>
+  <div class="sheet">
+    <p>Love, work or money: which side of your life leads the year? The free check reads your own kundli.</p>
+    <p class="actions"><a class="button quiet" href="{{ url_for('my_year') }}">My {{ new_year.year }} by date of birth</a></p>
+    <div class="by-rashi" data-fold>
+    <h3>Or pick your Moon sign</h3>
+    <p>Its best supported months and the dates of the slow planets. Not sure of your sign? Your free kundli shows it.</p>
+    <ul class="rashi-links">
+      {% for item in new_year.signs %}
+      <li><a href="{{ url_for('rashifal', year=new_year.year, rashi=item.id) }}">{{ item.rashi }} <small>{{ item.sign }}</small></a></li>
+      {% endfor %}
+    </ul>
+    </div>
+    <p class="more"><a href="{{ url_for('varshphal') }}">Your own year: free varshphal</a><a href="{{ url_for('festivals') }}">Festival dates for your city</a><a href="{{ url_for('sample_report', report_id=new_year.report.id) }}">{{ new_year.report.title }} for your own chart: see a sample</a></p>
+  </div>
+</section>
+{% endif %}
+
+{% if love_season %}
+{# Only from 1 to 14 February (is_love_season in find_love.py). #}
+<section class="offers new-year" aria-labelledby="love-season-title">
+  <h2 id="love-season-title">For Valentine’s week</h2>
+  <div class="sheet">
+    <p>Free checks about love, from your own kundli. No sign-up, and nothing is saved.</p>
+    <ul class="rashi-links love-links">
+      <li><a href="{{ url_for('find_love') }}">When will I find love? <small>If you are single</small></a></li>
+      <li><a href="{{ url_for('love_match') }}">Love compatibility <small>For the two of you</small></a></li>
+      <li><a href="{{ url_for('parents_agree') }}">Will my parents agree? <small>Before the talk at home</small></a></li>
+    </ul>
+    <p class="more"><a href="{{ url_for('gift_page') }}">Give a report as a gift</a><a href="{{ url_for('love_or_arranged') }}">Love or arranged marriage?</a></p>
+  </div>
+</section>
+{% endif %}
+
+{% if wedding_season %}
+{# Only while enough good dates lie ahead (wedding_season.py). #}
+<section class="offers new-year" aria-labelledby="wedding-season-title">
+  <h2 id="wedding-season-title">A wedding in the family?</h2>
+  <div class="sheet">
+    <p>The next good dates in Delhi by the old wedding rules. The page has their hours, also for 19 other cities.</p>
+    <ul class="rashi-links">
+      {% for row in wedding_season %}
+      <li><a href="{{ url_for('wedding_dates', year=row.year, city='delhi') }}">{{ row.brief }} <small>{{ row.weekday }}</small></a></li>
+      {% endfor %}
+    </ul>
+    <p class="actions"><a class="button quiet" href="{{ url_for('wedding_dates_two') }}">Dates that suit both of you</a></p>
+    <p class="more"><a href="{{ url_for('guna_milan') }}">Free Guna Milan of two people</a><a href="{{ url_for('compare_matches') }}">Compare marriage proposals</a><a href="{{ url_for('sample_report', report_id='milan') }}">Kundli Matching Report: a sample</a></p>
+  </div>
+</section>
+{% endif %}
+
+<section class="offers show" aria-labelledby="show-title">
+  <h2 id="show-title">See what you get</h2>
+  <div class="show-row">
+    <figure class="sheet">
+      <figcaption><span class="tag">Free</span><h3>Your kundli</h3><p>With D9, D10, dashas, panchang and clear answers.</p></figcaption>
+      {{ chart_drawing(sample_drawing, "", "Birth chart of a made-up person", "", []) }}
+    </figure>
+    <figure class="sheet">
+      <figcaption><span class="tag">{{ sample_price|rupees }}</span><h3>{{ sample.title }}</h3><p>One of {{ paid_reports|length }} reports, each made for one chart.</p></figcaption>
+      <div class="window">
+        <p>{{ sample.highlight.small }}</p>
+        <p class="dates">{% for part in sample.highlight.big.split(" to ") %}{% if not loop.first %} to {% endif %}<span>{{ part }}</span>{% endfor %}</p>
+        {{ timeline(sample.graphic) }}
+      </div>
+      {% if sample.key_points %}
+      <ul class="points-list">
+        {% for point in sample.key_points[:3] %}
+        <li>{{ point }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      <p class="more"><a href="{{ url_for('sample_report', report_id=sample.report_id) }}">Read this complete sample</a></p>
+    </figure>
+  </div>
+  <p class="hint">Both belong to {{ person }}. They are calculated in the same way as yours.</p>
+</section>
+
+{# Only from three reviews on (reviews.py). #}
+{% if review_rating().average %}
+<div class="offers">
+{{ newest("", "What buyers say") }}
+</div>
+{% endif %}
+
+<section class="offers" id="reports" aria-labelledby="reports-title">
+  <h2 id="reports-title">Pick the question that matters to you</h2>
+  <p class="lead">{{ report_cards|length + separate_cards|length }} paid reports from your own birth chart. Each one opens with a clear answer, then shows the reasons. The answers below are from the samples for a made-up person. For a short free answer, use the <a href="{{ url_for('free_tool_list') }}">free tools</a>.</p>
+  {{ all_reports(sales_on) }}
+  {% if sales_on %}
+  <p class="hint">To get a report, make your free kundli first. Reports are for ages {{ minimum_age }} and over.{% if test_mode %} This site is in test mode, so no real money is taken.{% endif %}</p>
+  <p class="hint">For someone else? <a href="{{ url_for('gift_page') }}">Give a report as a gift</a>: they enter their own birth details, and you never see them.</p>
+  {% else %}
+  <p class="hint">Reports cannot be bought at the moment.</p>
+  {% endif %}
+</section>
+
+<section class="offers" aria-labelledby="free-title">
+  <h2 id="free-title">What your free kundli holds</h2>
+  <ul class="tools brief-tools">
+    {% for tool in free_tools %}
+    {{ tool_row(tool) }}
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="offers" aria-labelledby="steps-title">
+  <h2 id="steps-title">How it works</h2>
+  <ol class="steps">
+    {% for step in steps %}
+    <li><h3>{{ step.title }}</h3><p>{{ step.text }}</p></li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="offers" aria-labelledby="trust-title">
+  <h2 id="trust-title">Why trust {{ site_name }}</h2>
+  <ul class="reasons">
+    {% for reason in reasons %}
+    <li>
+      {{ icon(reason.icon) }}
+      <div>
+        <h3>{{ reason.title }}</h3>
+        <p>{{ reason.text }}{% if reason.link %} <a href="{{ reason.link }}" rel="noopener">{{ reason.link_text }}</a>{% endif %}</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="more"><a href="{{ url_for('method') }}">See our rules and sources</a> <a href="{{ url_for('about') }}">Who builds {{ site_name }}</a></p>
+</section>
+
+<section class="offers" aria-labelledby="faq-title">
+  <h2 id="faq-title">Questions and answers</h2>
+  <div class="faq">
+    {% for item in questions %}
+    <details>
+      <summary><h3>{{ item.question }}</h3></summary>
+      {# With the id inside, a link to it also opens the answer. #}
+      <p{% if item.id %} id="{{ item.id }}"{% endif %}>{{ item.answer }}</p>
+      {% if item.link %}
+      <p><a href="{{ url_for(item.link) }}">{{ item.link_text }}</a></p>
+      {% endif %}
+    </details>
+    {% endfor %}
+  </div>
+</section>
+
+<p class="closing"><a class="button" href="#birth">Make my free kundli</a></p>
+{% endblock %}

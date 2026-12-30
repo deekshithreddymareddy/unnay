@@ -1,0 +1,29 @@
+{# The result of the Upapada lagna calculator. Expects: answer (answer_of
+   in upapada_page.py), first (the checked birth values), report and modern. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}Your Upapada lagna | {{ site_name }}{% endblock %}
+{% block description %}The Upapada lagna of one birth chart, with the count and what is read from it.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">Your Upapada lagna</h1>
+  <section class="window" aria-label="Your answer">
+    <p class="dates">{{ answer.name }}</p>
+    <p><strong>It is your {{ answer.house }} house, counted from the lagna.</strong></p>
+  </section>
+  <p>From outside, your marriage may look {{ answer.tone }}. {{ answer.habit }}</p>
+  <h2>How it was counted</h2>
+  <p>{{ answer.count }}</p>
+  {% if answer.time %}
+  <p>{{ answer.time }}</p>
+  {% endif %}
+  <h2>When does marriage come?</h2>
+  <p>The Upapada stays the same all your life, so it cannot name a time. The dashas, Jupiter and Saturn can. The free check <a href="{{ url_for('marriage_age') }}">When will I get married?</a> reads them and gives the age your chart favours most.</p>
+  <p class="hint">The planets come from Swiss Ephemeris with the Lahiri ayanamsa. The sentences are standard wording, and nothing is sent to an AI service. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('future_spouse') }}">What may my spouse be like?</a><a href="{{ url_for('marriage_delay') }}">What slows and what helps?</a><a href="{{ url_for('upapada') }}">Try other birth details</a></p>
+</article>
+{{ go_further(report, first, "my", lines=answer.lines) }}
+{% endblock %}

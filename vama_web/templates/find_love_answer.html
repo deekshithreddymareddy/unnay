@@ -1,0 +1,33 @@
+{# The result of "When will I find love?". Expects: answer (love_answer in
+   find_love.py), first (the checked birth values) and report. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}When will I find love? Your answer | {{ site_name }}{% endblock %}
+{% block description %}When one birth chart favours meeting someone, and where.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">When will I find love?</h1>
+  <section class="window" aria-label="Your answer">
+    <p class="dates">Strongest time: {{ answer.strongest }}</p>
+    <p><strong>{{ answer.near.text }}</strong></p>
+  </section>
+  <h2>Meeting someone by yourself</h2>
+  <p>These months follow {{ answer.planets }}. They rule your 5th house of romance and your 11th of friends, or stand for affection and for the first step. They count for more while their dasha runs, and Jupiter and Saturn in the sky add a little.</p>
+  {% if answer.quiet %}<p>Your strongest half-year is still a quiet one on our scale. So your own first step counts for more than the date.</p>{% endif %}
+  <h2>Meeting by introduction</h2>
+  <p>For introductions by family and friends, the strongest time runs {{ answer.family_strongest }}. {{ answer.leader }}</p>
+  <h2>Where you may meet</h2>
+  {% for place in answer.places %}
+  <p><strong>{{ place.title }}.</strong> {{ place.means }} {{ place.helps }}</p>
+  {% endfor %}
+  <p>This is the {{ "place" if answer.places|length == 1 else "pair of places" }} to which most of four planets point. A good meeting can happen anywhere else too.</p>
+  <h2>How to use this</h2>
+  <p>Accept more invitations in the better months, and do not sit the others out. This is a tendency, not a promise, and no chart knows whom you meet.</p>
+  <p class="hint">The two lines of months are our own modern method. The planets come from Swiss Ephemeris with the Lahiri ayanamsa. The sentences are standard wording, and nothing is sent to an AI service. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('future_spouse') }}">What may my spouse be like?</a><a href="{{ url_for('love_or_arranged') }}">Love or arranged marriage?</a><a href="{{ url_for('parents_agree') }}">Will my parents agree?</a><a href="{{ url_for('find_love') }}">Try other birth details</a></p>
+</article>
+{{ go_further(report, first, "my", lines=answer.lines) }}
+{% endblock %}

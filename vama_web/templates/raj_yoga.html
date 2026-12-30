@@ -1,0 +1,44 @@
+{# The free Raj Yoga check: the birth form. Expects: values, errors, choices,
+   clock_choices, months, report and share (see chart_checks.py). #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import free_here, paid_extra with context %}
+{% block title %}Raj Yoga in my kundli? Free check by date of birth | {{ site_name }}{% endblock %}
+{% block description %}Free Raj Yoga check: whether your birth chart has one, which planets form it, and how common it really is. No sign-up, nothing saved.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('raj_yoga_answer') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>Do I have a Raj Yoga?</h1>
+  <p>See whether your birth chart has a Raja yoga, and which planets form it.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  {{ free_here("if you have a Raja yoga, and who forms it") }}
+  <button class="button" type="submit">Show my free answer</button>
+  <p class="hint after">For ages {{ minimum_age }} and over.</p>
+  {{ paid_extra(report, "all your yogas with their power out of 100 and their dates") }}
+</form>
+
+<section class="sheet narrow free" aria-labelledby="how-title">
+  <h2 id="how-title">What a Raj Yoga is</h2>
+  <p>A Raj Yoga, or Raja yoga, joins two kinds of houses. The angles, houses 1, 4, 7 and 10, stand for action. The trines, houses 5 and 9, stand for good fortune. When the planet that rules an angle is joined with the planet that rules a trine, Parashara calls it a Raja yoga.</p>
+  <p>Raja means king, and the old books speak of thrones. Today it is read as a chance to rise: more responsibility, a better name, a say in things. It still needs your own effort.</p>
+  <h2>How common is it?</h2>
+  <p>More common than its name. In our own count, about {{ share }} of 100 birth charts have at least one. So the useful question is not only whether you have one, but how strong it is and when its planets have their turn.</p>
+  <h2>The two forms</h2>
+  <p>In the full form, neither planet rules a hard house. In the weaker form, one of them also rules the 6th, 8th or 12th house, and Parashara says that this reduces the yoga. Your answer names the form of each one.</p>
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a><a href="{{ url_for('which_career') }}">Which career suits me?</a><a href="{{ url_for('kaal_sarp') }}">Kaal Sarp check</a></p>
+</section>
+{% endblock %}

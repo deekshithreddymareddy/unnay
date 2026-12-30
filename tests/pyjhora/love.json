@@ -1,0 +1,353 @@
+{
+ "made_with": "PyJHora 5.0.6, compound friendship of the planets",
+ "charts": {
+  "Mysuru 1989": {
+   "Sun": {
+    "Moon": 2,
+    "Mars": 0,
+    "Mercury": 1,
+    "Jupiter": 2,
+    "Venus": 0,
+    "Saturn": -2
+   },
+   "Moon": {
+    "Sun": 2,
+    "Mars": 1,
+    "Mercury": 2,
+    "Jupiter": -1,
+    "Venus": 1,
+    "Saturn": 1
+   },
+   "Mars": {
+    "Sun": 0,
+    "Moon": 2,
+    "Mercury": 0,
+    "Jupiter": 2,
+    "Venus": 1,
+    "Saturn": -1
+   },
+   "Mercury": {
+    "Sun": 2,
+    "Moon": 0,
+    "Mars": 1,
+    "Jupiter": 1,
+    "Venus": 0,
+    "Saturn": 1
+   },
+   "Jupiter": {
+    "Sun": 2,
+    "Moon": 0,
+    "Mars": 2,
+    "Mercury": 0,
+    "Venus": 0,
+    "Saturn": -1
+   },
+   "Venus": {
+    "Sun": 0,
+    "Moon": 0,
+    "Mars": 1,
+    "Mercury": 0,
+    "Jupiter": 1,
+    "Saturn": 2
+   },
+   "Saturn": {
+    "Sun": -2,
+    "Moon": 0,
+    "Mars": -2,
+    "Mercury": 2,
+    "Jupiter": -1,
+    "Venus": 2
+   }
+  },
+  "New York 2004": {
+   "Sun": {
+    "Moon": 2,
+    "Mars": 2,
+    "Mercury": 1,
+    "Jupiter": 0,
+    "Venus": 0,
+    "Saturn": 0
+   },
+   "Moon": {
+    "Sun": 2,
+    "Mars": -1,
+    "Mercury": 2,
+    "Jupiter": 1,
+    "Venus": -1,
+    "Saturn": 1
+   },
+   "Mars": {
+    "Sun": 2,
+    "Moon": 0,
+    "Mercury": 0,
+    "Jupiter": 2,
+    "Venus": -1,
+    "Saturn": 1
+   },
+   "Mercury": {
+    "Sun": 2,
+    "Moon": 0,
+    "Mars": 1,
+    "Jupiter": -1,
+    "Venus": 2,
+    "Saturn": 1
+   },
+   "Jupiter": {
+    "Sun": 0,
+    "Moon": 2,
+    "Mars": 2,
+    "Mercury": -2,
+    "Venus": 0,
+    "Saturn": 1
+   },
+   "Venus": {
+    "Sun": 0,
+    "Moon": -2,
+    "Mars": -1,
+    "Mercury": 2,
+    "Jupiter": 1,
+    "Saturn": 2
+   },
+   "Saturn": {
+    "Sun": 0,
+    "Moon": 0,
+    "Mars": 0,
+    "Mercury": 2,
+    "Jupiter": 1,
+    "Venus": 2
+   }
+  },
+  "Sao Paulo 1949": {
+   "Sun": {
+    "Moon": 0,
+    "Mars": 0,
+    "Mercury": -1,
+    "Jupiter": 2,
+    "Venus": 0,
+    "Saturn": -2
+   },
+   "Moon": {
+    "Sun": 0,
+    "Mars": -1,
+    "Mercury": 0,
+    "Jupiter": -1,
+    "Venus": -1,
+    "Saturn": 1
+   },
+   "Mars": {
+    "Sun": 0,
+    "Moon": 0,
+    "Mercury": -2,
+    "Jupiter": 2,
+    "Venus": 1,
+    "Saturn": -1
+   },
+   "Mercury": {
+    "Sun": 0,
+    "Moon": -2,
+    "Mars": -1,
+    "Jupiter": 1,
+    "Venus": 2,
+    "Saturn": -1
+   },
+   "Jupiter": {
+    "Sun": 2,
+    "Moon": 0,
+    "Mars": 2,
+    "Mercury": 0,
+    "Venus": -2,
+    "Saturn": -1
+   },
+   "Venus": {
+    "Sun": 0,
+    "Moon": -2,
+    "Mars": 1,
+    "Mercury": 2,
+    "Jupiter": -1,
+    "Saturn": 0
+   },
+   "Saturn": {
+    "Sun": -2,
+    "Moon": 0,
+    "Mars": -2,
+    "Mercury": 0,
+    "Jupiter": -1,
+    "Venus": 0
+   }
+  },
+  "Delhi 1999": {
+   "Sun": {
+    "Moon": 2,
+    "Mars": 0,
+    "Mercury": 1,
+    "Jupiter": 2,
+    "Venus": 0,
+    "Saturn": -2
+   },
+   "Moon": {
+    "Sun": 2,
+    "Mars": -1,
+    "Mercury": 2,
+    "Jupiter": 1,
+    "Venus": 1,
+    "Saturn": 1
+   },
+   "Mars": {
+    "Sun": 0,
+    "Moon": 0,
+    "Mercury": -2,
+    "Jupiter": 0,
+    "Venus": -1,
+    "Saturn": -1
+   },
+   "Mercury": {
+    "Sun": 2,
+    "Moon": 0,
+    "Mars": -1,
+    "Jupiter": -1,
+    "Venus": 2,
+    "Saturn": 1
+   },
+   "Jupiter": {
+    "Sun": 2,
+    "Moon": 2,
+    "Mars": 0,
+    "Mercury": -2,
+    "Venus": 0,
+    "Saturn": 1
+   },
+   "Venus": {
+    "Sun": 0,
+    "Moon": 0,
+    "Mars": -1,
+    "Mercury": 2,
+    "Jupiter": 1,
+    "Saturn": 2
+   },
+   "Saturn": {
+    "Sun": -2,
+    "Moon": 0,
+    "Mars": -2,
+    "Mercury": 2,
+    "Jupiter": 1,
+    "Venus": 2
+   }
+  },
+  "London 1950": {
+   "Sun": {
+    "Moon": 2,
+    "Mars": 2,
+    "Mercury": -1,
+    "Jupiter": 0,
+    "Venus": -2,
+    "Saturn": -2
+   },
+   "Moon": {
+    "Sun": 2,
+    "Mars": 1,
+    "Mercury": 2,
+    "Jupiter": -1,
+    "Venus": 1,
+    "Saturn": 1
+   },
+   "Mars": {
+    "Sun": 2,
+    "Moon": 2,
+    "Mercury": 0,
+    "Jupiter": 2,
+    "Venus": 1,
+    "Saturn": 1
+   },
+   "Mercury": {
+    "Sun": 0,
+    "Moon": 0,
+    "Mars": 1,
+    "Jupiter": -1,
+    "Venus": 0,
+    "Saturn": -1
+   },
+   "Jupiter": {
+    "Sun": 0,
+    "Moon": 0,
+    "Mars": 2,
+    "Mercury": -2,
+    "Venus": -2,
+    "Saturn": -1
+   },
+   "Venus": {
+    "Sun": -2,
+    "Moon": 0,
+    "Mars": 1,
+    "Mercury": 0,
+    "Jupiter": -1,
+    "Saturn": 0
+   },
+   "Saturn": {
+    "Sun": -2,
+    "Moon": 0,
+    "Mars": 0,
+    "Mercury": 0,
+    "Jupiter": -1,
+    "Venus": 0
+   }
+  },
+  "Sydney 2007": {
+   "Sun": {
+    "Moon": 0,
+    "Mars": 2,
+    "Mercury": -1,
+    "Jupiter": 0,
+    "Venus": 0,
+    "Saturn": 0
+   },
+   "Moon": {
+    "Sun": 0,
+    "Mars": 1,
+    "Mercury": 0,
+    "Jupiter": -1,
+    "Venus": 1,
+    "Saturn": 1
+   },
+   "Mars": {
+    "Sun": 2,
+    "Moon": 2,
+    "Mercury": 0,
+    "Jupiter": 0,
+    "Venus": 1,
+    "Saturn": 1
+   },
+   "Mercury": {
+    "Sun": 0,
+    "Moon": -2,
+    "Mars": 1,
+    "Jupiter": -1,
+    "Venus": 2,
+    "Saturn": 1
+   },
+   "Jupiter": {
+    "Sun": 0,
+    "Moon": 0,
+    "Mars": 0,
+    "Mercury": -2,
+    "Venus": 0,
+    "Saturn": 1
+   },
+   "Venus": {
+    "Sun": 0,
+    "Moon": 0,
+    "Mars": 1,
+    "Mercury": 2,
+    "Jupiter": 1,
+    "Saturn": 0
+   },
+   "Saturn": {
+    "Sun": 0,
+    "Moon": 0,
+    "Mars": 0,
+    "Mercury": 2,
+    "Jupiter": 1,
+    "Venus": 0
+   }
+  }
+ }
+}

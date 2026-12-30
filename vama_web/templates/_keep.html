@@ -1,0 +1,63 @@
+{# The box "Keep your report" on a paid order. Expects: order, is_bundle, keep
+   (see ways_to_keep in order_page.py), and mail_state after an email. #}
+{% from "_macros.html" import pdf_links with context %}
+<section class="notes keep-order no-print" id="keep">
+  <h2>{{ "Keep your reports" if is_bundle else "Keep your report" }}</h2>
+  <p>Save the link to this page. Anyone who has it can open the page. If you lose it, your order number and the birth date lead you back through <a href="{{ url_for('find_report') }}">Find my report</a>.</p>
+  <p>Order number <strong class="order-code">{{ order.code }}</strong>{% if has_receipt(order) %} · <a href="{{ url_for('show_receipt', token=order.token) }}">Receipt</a>{% endif %}</p>
+
+  <div class="field">
+    <label for="order-link">Link to this page</label>
+    <div class="with-button">
+      <input id="order-link" readonly value="{{ keep.link }}">
+      <button class="button quiet" type="button" data-copy hidden>Copy link</button>
+    </div>
+  </div>
+
+  <p class="actions by-style">
+    <a class="button quiet" href="{{ keep.whatsapp }}" target="_blank" rel="noopener noreferrer">Send to WhatsApp</a>
+    {% if order.is_done and not is_bundle %}
+    {# The charts in the file have the style that is chosen in the report. #}
+    {{ pdf_links(order, order.report.report_id, "for-phone", "Open the PDF", "button quiet", "phone", 1, false) }}
+    {{ pdf_links(order, order.report.report_id, "for-wide", "Download the PDF", "button quiet", none, none, false) }}
+    {% endif %}
+  </p>
+
+  {% if order.mail_waiting and keep.can_send %}
+  <p>We are also sending this link to the email address you gave for the payment. Please look in your spam folder too.</p>
+  {% endif %}
+
+  {% if keep.can_send %}
+  {# While a report is written, the page loads again every few seconds without
+     JavaScript. Nobody could type an address then, so only order.js shows it. #}
+  <form class="field" method="post" action="{{ url_for('email_order_link', token=order.token, _anchor='keep') }}"{% if order.writing %} data-show hidden{% endif %}>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="email">Email (optional)</label>
+    <div class="with-button">
+      <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required value="{{ mail_address }}" aria-describedby="email-state email-hint"{% if mail_state == "wrong" %} aria-invalid="true"{% endif %}>
+      <button class="button quiet">Send me the link</button>
+    </div>
+    <div id="email-state" role="status">
+      {% if mail_state == "sent" %}
+      <p class="sent"><strong>Sent.</strong> Please look in your spam folder too.</p>
+      {% elif mail_state == "wrong" %}
+      <p class="error">Please enter one email address, such as name@example.com.</p>
+      {% elif mail_state == "too many" %}
+      <p class="error">This link was already sent several times. Please wait 10 minutes, or copy the link.</p>
+      {% elif mail_state == "failed" %}
+      <p class="error">We could not send the email. Please copy the link, or try again later.</p>
+      {% endif %}
+    </div>
+    <p class="hint" id="email-hint">We send one message with the order number and the link. The address is not stored.</p>
+  </form>
+  {% else %}
+  <div class="field">
+    <label for="email" data-show hidden>Email (optional)</label>
+    <div class="with-button">
+      <input id="email" type="email" maxlength="254" autocomplete="email" data-show hidden aria-describedby="email-hint">
+      <a class="button quiet" href="{{ keep.email_app }}" data-email-app>Open my email app</a>
+    </div>
+    <p class="hint" id="email-hint">Your own email app opens with the order number and the link in a new message. You send it yourself, and we do not see the address.</p>
+  </div>
+  {% endif %}
+</section>

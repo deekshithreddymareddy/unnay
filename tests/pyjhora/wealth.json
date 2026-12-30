@@ -1,0 +1,78 @@
+{
+ "made_with": "PyJHora 5.0.6, D2 method 2 (Parashara)",
+ "charts": {
+  "Mysuru 1989": {
+   "Lagna": 4,
+   "Sun": 3,
+   "Moon": 3,
+   "Mars": 3,
+   "Mercury": 4,
+   "Jupiter": 4,
+   "Venus": 4,
+   "Saturn": 4,
+   "Rahu": 4,
+   "Ketu": 4
+  },
+  "New York 2004": {
+   "Lagna": 3,
+   "Sun": 4,
+   "Moon": 4,
+   "Mars": 4,
+   "Mercury": 4,
+   "Jupiter": 3,
+   "Venus": 4,
+   "Saturn": 4,
+   "Rahu": 3,
+   "Ketu": 3
+  },
+  "Sao Paulo 1949": {
+   "Lagna": 4,
+   "Sun": 3,
+   "Moon": 4,
+   "Mars": 4,
+   "Mercury": 4,
+   "Jupiter": 3,
+   "Venus": 4,
+   "Saturn": 4,
+   "Rahu": 4,
+   "Ketu": 4
+  },
+  "Delhi 1999": {
+   "Lagna": 4,
+   "Sun": 4,
+   "Moon": 4,
+   "Mars": 4,
+   "Mercury": 3,
+   "Jupiter": 4,
+   "Venus": 4,
+   "Saturn": 4,
+   "Rahu": 4,
+   "Ketu": 4
+  },
+  "London 1950": {
+   "Lagna": 3,
+   "Sun": 4,
+   "Moon": 3,
+   "Mars": 4,
+   "Mercury": 3,
+   "Jupiter": 4,
+   "Venus": 4,
+   "Saturn": 3,
+   "Rahu": 3,
+   "Ketu": 3
+  },
+  "Sydney 2007": {
+   "Lagna": 4,
+   "Sun": 4,
+   "Moon": 4,
+   "Mars": 3,
+   "Mercury": 4,
+   "Jupiter": 4,
+   "Venus": 4,
+   "Saturn": 4,
+   "Rahu": 4,
+   "Ketu": 4
+  }
+ },
+ "zodiac": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS"
+}

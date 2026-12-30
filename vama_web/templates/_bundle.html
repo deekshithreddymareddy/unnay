@@ -1,0 +1,23 @@
+{# The shelf: every report of a bundle, each on a page of its own. Expects: order
+   and one_file, which is true if all of them fit into one PDF. #}
+{% from "_macros.html" import cover, icon %}
+<section class="stack no-print" id="your-reports" aria-labelledby="your-reports-title">
+  <h2 id="your-reports-title">{{ "Your reports" if order.is_done else "Ready to read" }}</h2>
+  <ul class="shelf">
+    {% for report in order.reports %}
+    <li class="sheet">
+      {{ cover(report.report_id) }}
+      <h3>{{ report.title }}</h3>
+      {% if report.subtitle %}<p>{{ report.subtitle }}</p>{% endif %}
+      <p class="actions">
+        <a class="button" href="{{ url_for('read_report', token=order.token, report_id=report.report_id) }}" aria-label="Read: {{ report.title }}">Read</a>
+        <a class="button quiet for-phone" href="{{ url_for('report_pdf', token=order.token, report=report.report_id, size='phone', show=1) }}" target="_blank" rel="noopener" aria-label="PDF: {{ report.title }}">{{ icon("download") }}PDF</a>
+        <a class="button quiet for-wide" href="{{ url_for('report_pdf', token=order.token, report=report.report_id) }}" aria-label="PDF: {{ report.title }}">{{ icon("download") }}PDF</a>
+      </p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if one_file %}
+  <p><a class="for-phone" href="{{ url_for('report_pdf', token=order.token, size='phone', show=1) }}" target="_blank" rel="noopener">Open all of them in one PDF</a><a class="for-wide" href="{{ url_for('report_pdf', token=order.token) }}">Download all of them in one PDF</a></p>
+  {% endif %}
+</section>

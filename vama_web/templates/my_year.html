@@ -1,0 +1,49 @@
+{# The free page "My year by date of birth": the birth form.
+   Expects: values, errors, choices, clock_choices, months, report, year, and
+   usual, none_for_side and none_at_all (the numbers in my_year.py). #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import free_here, paid_extra with context %}
+{% block title %}{{ year }} horoscope by date of birth: free kundli check | {{ site_name }}{% endblock %}
+{% block description %}Free: how many of your next twelve months are stronger for love, work and money, from your own kundli and not only your rashi. No sign-up.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('my_year_answer') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>{{ year }} horoscope by date of birth</h1>
+  <p>See which side of your life leads the next twelve months: love, work or money. It comes from your own kundli, not only from your rashi.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  {{ free_here("which side of your life leads the year, and how many stronger months it has") }}
+  <button class="button" type="submit">Show my free answer</button>
+  <p class="hint after">For ages {{ minimum_age }} and over.</p>
+  {{ paid_extra(report, "which months these are, and what to use each one for") }}
+</form>
+
+<section class="sheet narrow free" aria-labelledby="how-title">
+  <h2 id="how-title">What a date of birth adds to a rashifal</h2>
+  <p>A yearly rashifal is written for a Moon sign, so about one person in twelve reads the same page. With the date, time and place of birth, three more things count:</p>
+  <ul class="plain-list">
+    <li><strong>Your dasha.</strong> Two people with one rashi are mostly in different periods.</li>
+    <li><strong>Your lagna.</strong> It decides which house Jupiter and Saturn pass through, and so which side of life they touch.</li>
+    <li><strong>Your own months.</strong> We compare each month with the others of your coming years, never with other people.</li>
+  </ul>
+  <h2>What is a stronger month?</h2>
+  <p>Each month gets points for love, for work and for money, from the running dasha lords, Jupiter and Saturn. A month in the top third of your own range is a stronger one. The points are a modern way to sum up old rules, and the {{ report.title }} explains them.</p>
+  <h2>How many are normal?</h2>
+  <p>About {{ usual }} of 12 for each side. In 4,000 random charts of people from 19 to 60, {{ none_for_side }} of 100 had none for a given side of life, and {{ none_at_all }} of 100 had none at all. That is no bad year. It is one for learning, saving and getting ready.</p>
+  <p class="more"><a href="{{ url_for('rashifal_start') }}">Rashifal for each Moon sign</a><a href="{{ url_for('varshphal') }}">Free varshphal</a><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a></p>
+</section>
+{% endblock %}

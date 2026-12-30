@@ -1,0 +1,39 @@
+{# The result of the free Mangal dosha check. Expects: answer (answer_manglik in
+   vama/question_manglik.py), first (the checked birth values) and report. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}Mangal dosha check: your result | {{ site_name }}{% endblock %}
+{% block description %}Where Mars stands in one birth chart, with the exceptions.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">Your Mangal dosha result</h1>
+  <p class="result">{{ answer.result }}</p>
+  <p>{{ answer.meaning }}</p>
+  <p>It is one point among many, and it never decides about a marriage alone. Traditions differ, so another astrologer may count it in another way.</p>
+  <h2>Where Mars stands</h2>
+  <table>
+    <thead><tr><th scope="col">Counted from</th><th scope="col">House of Mars</th><th scope="col">Counts?</th></tr></thead>
+    <tbody>
+      {% for row in answer.rows %}
+      <tr><th scope="row">{{ row.from }} ({{ row.from_sign }})</th><td>{{ row.house }}</td><td>{% if row.manglik %}<span class="yes">Yes</span>{% else %}No{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="hint">Mars is in {{ answer.mars_sign }}. The houses that count are 1, 2, 4, 7, 8 and 12.</p>
+  <h2>Exceptions</h2>
+  {% if not answer.yes_count %}
+  <p>Mars does not count from any of the three places, so no exception is needed.</p>
+  {% endif %}
+  <ul class="signs-met">
+    {% for item in answer.cancellations %}
+    <li><span class="tag{{ '' if item.applies else ' plain' }}">{{ "Yes" if item.applies else "No" }}</span> <span>{{ item.rule }}. <small>{{ item.reason }}.</small></span></li>
+    {% endfor %}
+  </ul>
+  <p class="hint">The planets come from Swiss Ephemeris with the Lahiri ayanamsa. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('mangal_dosha') }}">Check another person</a><a href="{{ url_for('not_matching') }}">Kundli not matching?</a><a href="{{ url_for('guna_milan') }}">Free Guna Milan score</a><a href="{{ url_for('papasamyam') }}">Papasamyam and Dasa Sandhi</a></p>
+</article>
+{{ go_further(report, first, "my") }}
+{% endblock %}

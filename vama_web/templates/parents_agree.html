@@ -1,0 +1,53 @@
+{# The free page "Will my parents agree to my love marriage?": the birth form.
+   Expects: values, errors, choices, clock_choices, months, report, signs
+   (SIGNS in parents_agree.py) and consent. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import free_here, paid_extra with context %}
+{% block title %}Will my parents agree to my love marriage? | {{ site_name }}{% endblock %}
+{% block description %}Free: how many of four signs of a love match that the family welcomes are in your kundli, and what they mean. No sign-up, nothing saved.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('parents_agree_answer') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>Will my parents agree to my love marriage?</h1>
+  <p>See how closely your chart ties love to family, and how common that is.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  {{ free_here("how many of four signs your chart has, and one of them explained") }}
+  <button class="button" type="submit">Show my free answer</button>
+  <p class="hint after">For ages {{ minimum_age }} and over.</p>
+  {{ paid_extra(report, "the other signs, what your family listens to, whom to tell first and the best months for a talk") }}
+</form>
+
+<section class="sheet narrow free" aria-labelledby="how-title">
+  <h2 id="how-title">What a kundli can say about it</h2>
+  <p>It cannot say yes or no for your parents. That answer is theirs, and it often changes once they know the person. What a chart can show is how closely love and family are tied in it.</p>
+  <h2>Four signs of a match that the family welcomes</h2>
+  <ul class="plain-list">
+    {% for name, share in signs %}
+    <li><strong>{{ name }}.</strong> {{ share }} of 100 charts have this.</li>
+    {% endfor %}
+  </ul>
+  <p>Linked means that the two planets sit together, exchange signs or look at each other, that one sits in the house of the other, or that one planet rules both houses. The numbers were counted in 16,000 random birth times in India.</p>
+  <h2>Is this an old rule?</h2>
+  <p>No. Brihat Parashara Hora Shastra reads the 2nd house for the family, the 5th for learning and the 7th for marriage. No old verse asks whether parents agree to a love match. Reading these ties for it is modern practice, and the count of four is ours.</p>
+  <h2>And if my chart has few of them?</h2>
+  <p>Then it says little about this question, no more. Most families need a few talks, and many come round when they see that the person is kind, settled and serious.</p>
+  <h2>Who decides</h2>
+  <p>{{ consent }}</p>
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a><a href="{{ url_for('not_matching') }}">Kundli not matching?</a><a href="{{ url_for('love_or_arranged') }}">Love or arranged marriage?</a><a href="{{ url_for('love_match') }}">Love compatibility</a></p>
+</section>
+{% endblock %}

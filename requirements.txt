@@ -1,0 +1,21 @@
+# Swiss Ephemeris bindings (imported as swisseph). Community fork of
+# pyswisseph that has prebuilt Windows wheels for Python 3.13.
+pysweph==2.10.3.6
+# Timezone history; Windows has no system copy.
+tzdata==2026.6
+# Website
+Flask==3.1.3
+# The server for a public site (serve.py). Pure Python, Windows and Linux.
+waitress==3.0.2
+# PDF files (reportlab) and the picture of a chart (pillow)
+reportlab==5.1.3
+pillow==13.0.0
+# Faster parts of reportlab, written in C. Without it the PDF files look
+# the same and take longer.
+rl_accel==0.9.3
+# Report text
+anthropic==2.17.0
+# Tests
+pytest==9.2.0
+# Only the tests read PDF files
+pypdf==7.3.0

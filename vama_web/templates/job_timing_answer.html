@@ -1,0 +1,59 @@
+{# The result of "When will I get a job?". Expects: answer (job_answer in
+   job_timing.py), first (the checked birth values), report, years, five_years
+   and any_window. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}When will I get a job? Your answer | {{ site_name }}{% endblock %}
+{% block description %}The half-year in which one birth chart favours a new job.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% macro heading(window) %}{{ "Open now" if window.open else window.half|capitalize }}{% endmacro %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">When will I get a job?</h1>
+  {% if answer.near %}
+  <section class="window" aria-label="Your answer">
+    <p class="dates">{{ heading(answer.near) }}</p>
+    {% if answer.same %}
+    <p><strong>This is your window with the most support in the next {{ years }} years.</strong> {{ answer.near.text }}</p>
+    {% else %}
+    <p><strong>This is your best window for a new job in the next 12 months.</strong> {{ answer.near.text }}</p>
+    {% endif %}
+  </section>
+  {% elif answer.best %}
+  <section class="window" aria-label="Your answer">
+    <p class="dates">{{ heading(answer.best) }}</p>
+    <p><strong>This is your window with the most support in the next {{ years }} years.</strong> {{ answer.best.text }}</p>
+  </section>
+  <p>The next 12 months have no window of their own. That is time to prepare, not a closed door.</p>
+  {% else %}
+  <section class="window" aria-label="Your answer">
+    <p class="dates">No half-year stands out</p>
+    <p><strong>None of the three signs we look for comes up in the next {{ years }} years, so all months count alike.</strong></p>
+  </section>
+  {% endif %}
+  {% if answer.near and not answer.same %}
+  <p>{{ answer.near_text }}</p>
+  <h2>With the most support: the {{ answer.best.half }}</h2>
+  {% if answer.best.text %}<p>{{ answer.best.text }}</p>{% endif %}
+  {% endif %}
+  {% if answer.best %}
+  <h2>{{ answer.count }} of 3 signs come together {{ "in that window" if answer.near and not answer.same else "then" }}</h2>
+  <ul class="signs-met">
+    {% for sign in answer.signs %}
+    <li><span class="tag{{ '' if sign.counts else ' plain' }}">{{ "Yes" if sign.counts else "No" }}</span> <span>{{ sign.name }}.{% if sign.why %} <small>{{ sign.why }}</small>{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <h2>Work in your chart</h2>
+  <p>{{ answer.tenth.text }}</p>
+  <p class="hint">Why: {{ answer.tenth.why }} <a href="{{ url_for('learn_page', slug=answer.tenth.learn) }}">{{ answer.tenth.learn_text }}</a></p>
+  <h2>How to use this</h2>
+  <p>An offer comes after the application, often months later. So send applications, renew your skills and sit exams before a window opens, and plan the interview or the change itself for the window.</p>
+  <p>Such windows are common: {{ any_window }} of 100 people have one within 12 months, and {{ five_years }} of 100 have a sub-period for work within {{ years }} years. People also find work outside them, so do not stop applying. This is a tendency, not a promise and not career advice.</p>
+  <p class="hint">The planets come from Swiss Ephemeris with the Lahiri ayanamsa. The sentences are standard wording, and nothing is sent to an AI service. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('government_job') }}">Will I get a government job?</a><a href="{{ url_for('exam_timing') }}">When should I sit my exam?</a><a href="{{ url_for('which_career') }}">Which career suits me?</a><a href="{{ url_for('job_timing') }}">Try other birth details</a></p>
+</article>
+{{ go_further(report, first, "my", lines=lines) }}
+{% endblock %}

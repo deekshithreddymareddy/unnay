@@ -1,0 +1,49 @@
+{# All reviews by buyers, or those of one report (reviews_page.py). Expects:
+   reviews, page, has_older, chosen, rating and left_out. #}
+{% extends "base.html" %}
+{% from "_reviews.html" import one_review with context %}
+{% block title %}Reviews by buyers{% if chosen %}: {{ chosen|report_title }}{% endif %} | {{ site_name }}{% endblock %}
+{% block description %}What buyers of {{ site_name }} reports write, the newest first. Every review comes from a paid order, and few stars are never a reason to leave one out.{% endblock %}
+{% block main %}
+<article class="sheet narrow stack" aria-labelledby="reviews-title">
+  <h1 id="reviews-title">Reviews by buyers</h1>
+  {% if chosen %}
+  <p>Of the {{ chosen|report_title }}. <a href="{{ url_for('all_reviews') }}">Reviews of all reports</a></p>
+  {% endif %}
+  {% if rating.average %}
+  <p><strong>{{ rating.average }} of {{ most_stars }} stars</strong> from {{ rating.count }} buyers. The newest stand first.</p>
+  {% endif %}
+  {% if test_mode %}
+  <p class="hint">This site is in test mode, so these are tries and not reviews by real buyers.</p>
+  {% endif %}
+  {% if reviews %}
+  <ul class="reviews">
+    {% for review in reviews %}
+    {{ one_review(review, not chosen) }}
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Nobody has written a review {{ "of this report " if chosen }}yet. You can judge for yourself: <a href="{{ url_for('sample_report', report_id=chosen or 'spouse') }}">read a complete sample</a>.</p>
+  {% endif %}
+  {% if page > 1 or has_older %}
+  <p class="more">{% if page > 1 %}<a href="{{ url_for('all_reviews', report=chosen or none, page=page - 1 if page > 2 else none) }}">Newer reviews</a>{% endif %}{% if has_older %}<a href="{{ url_for('all_reviews', report=chosen or none, page=page + 1) }}">Older reviews</a>{% endif %}</p>
+  {% endif %}
+</article>
+
+<section class="sheet narrow stack" aria-labelledby="rules-title">
+  <h2 id="rules-title">Our rules for reviews</h2>
+  <ul class="plain-list">
+    <li>Only the private page of a paid order can send a review, one for each report.</li>
+    <li>Nobody gets money, a discount or a gift for one.</li>
+    <li>We read each review before it appears. Few stars are never a reason to leave one out.</li>
+    <li>The buyer can change or delete it at any time on the page of the order.</li>
+  </ul>
+  <p>We leave a review out only for one of these reasons:</p>
+  <ul class="plain-list">
+    {% for reason in review_reasons.values() %}
+    <li>{{ reason }}</li>
+    {% endfor %}
+  </ul>
+  <p>{% if left_out %}So far we left out {{ left_out }} {{ "review" if left_out == 1 else "reviews" }}.{% else %}So far we have not left out any.{% endif %}</p>
+</section>
+{% endblock %}

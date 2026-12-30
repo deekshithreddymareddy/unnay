@@ -1,0 +1,62 @@
+{# The free marriage biodata maker. Expects: parts (PARTS in biodata.py), values,
+   errors, colours, short, token (of a kundli, or ""), report. #}
+{% extends "base.html" %}
+{% block title %}Marriage biodata maker: free PDF, no sign-up | {{ site_name }}{% endblock %}
+{% block description %}Make a marriage biodata as a clean one-page PDF. Free, no sign-up, and nothing you type is saved. Birth star and rashi can come from your kundli.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% macro line(name, label, example, most, needed=false) %}
+<div class="field{% if errors[name] %} has-error{% endif %}">
+  <label for="bio-{{ name }}">{{ label }}</label>
+  {% if most > short %}
+  <textarea id="bio-{{ name }}" name="{{ name }}" rows="2" maxlength="{{ most }}" autocomplete="off"{% if errors[name] %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>{{ values[name] }}</textarea>
+  {% else %}
+  <input id="bio-{{ name }}" name="{{ name }}" maxlength="{{ most }}" autocomplete="off" value="{{ values[name] }}"{% if example %} placeholder="{{ example }}"{% endif %}{% if needed %} required{% endif %}{% if errors[name] %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+  {% endif %}
+  {% if errors[name] %}
+  <p class="error" id="{{ name }}-error">{{ errors[name] }}</p>
+  {% endif %}
+</div>
+{% endmacro %}
+{% block main %}
+<form class="sheet narrow birth alone biodata" action="{{ url_for('biodata_file') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h1>Make a marriage biodata</h1>
+  <p>One clean A4 page as a PDF, ready to print or to send on WhatsApp. Only the name is needed: a field you leave empty is left out.</p>
+  {% if errors %}
+  <p class="error" role="alert">Please fix the marked fields below.</p>
+  {% elif token %}
+  <p class="hint">The birth details and the star come from your kundli. Change or clear anything you do not want to share.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we save nothing. Do not know the rashi or nakshatra? <a href="{{ url_for('home', _anchor='birth') }}">Make a free kundli</a> and start the biodata from there.</p>
+  {% endif %}
+  {{ line("name", "Full name", "", short, true) }}
+  {{ line("top_line", "A line above the name, if you like", "Shree Ganeshaya Namah", short) }}
+  {% for title, fields in parts %}
+  <fieldset class="biodata-part">
+    <legend>{{ title }}</legend>
+    {% for name, label, example, most in fields %}
+    {{ line(name, label, example, most) }}
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  <fieldset class="biodata-part">
+    <legend>The page</legend>
+    <div class="biodata-colours">
+      {% for id, label in colours.items() %}
+      <label class="choice"><input type="radio" name="colour" value="{{ id }}"{% if values.colour == id %} checked{% endif %}><span class="swatch {{ id }}" aria-hidden="true"></span>{{ label }}</label>
+      {% endfor %}
+    </div>
+    <label class="choice"><input type="checkbox" name="photo" value="yes"{% if values.photo %} checked{% endif %}>Leave an empty frame for a photo</label>
+  </fieldset>
+  <button class="button" type="submit">Download the PDF</button>
+  <p class="hint">A small line at the foot of the page says that it was made with {{ site_name }}. A biodata often travels further than you expect, so think twice about a full address or an income.</p>
+</form>
+
+<section class="sheet narrow free" aria-labelledby="next-title">
+  <h2 id="next-title">When proposals arrive</h2>
+  <p>The nakshatra and pada on their biodata are enough for a first look at the match.</p>
+  <p class="more"><a href="{{ url_for('compare_matches') }}">Compare up to five proposals</a><a href="{{ url_for('sample_report', report_id=report.id) }}">{{ report.title }}: when marriage is likely, with reasons</a></p>
+</section>
+{% endblock %}

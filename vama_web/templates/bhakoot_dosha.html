@@ -1,0 +1,49 @@
+{# The free Bhakoot dosha check: the form for two birth stars. Expects: check,
+   errors, chosen, signs, zeros, met and report (see star_doshas.py). #}
+{% extends "base.html" %}
+{% from "_star_field.html" import star_field, star_help with context %}
+{% block title %}Bhakoot dosha check: 2/12, 5/9 and 6/8 by rashi | {{ site_name }}{% endblock %}
+{% block description %}Choose two birth stars and see whether the Moon signs stand 2/12, 5/9 or 6/8, and whether an old rule sets the Bhakoot dosha aside. Free, no sign-up.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('bhakoot_dosha') }}" method="get" novalidate>
+  <h1>Bhakoot dosha check</h1>
+  <p>See how two Moon signs stand to each other, and whether one of the old exceptions applies. You need only both birth stars.</p>
+  {% if errors %}
+  <p class="error" role="alert">Please fix the marked fields below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up. We ask for no name and no birth date, and save nothing.</p>
+  {% endif %}
+  {{ star_field("groom", "Groom's birth star", chosen.groom, errors) }}
+  {{ star_field("bride", "Bride's birth star", chosen.bride, errors) }}
+  {{ star_help() }}
+  <button class="button" type="submit">Check the signs</button>
+</form>
+
+<section class="sheet narrow free" aria-labelledby="which-title">
+  <h2 id="which-title">Which rashis have Bhakoot dosha?</h2>
+  <p>Count from one Moon sign to the other, with both ends. If the two counts are 2 and 12, 5 and 9, or 6 and 8, the pair gets 0 of 7 points in Guna Milan. That 0 is called Bhakoot dosha.</p>
+  <table>
+    <thead><tr><th scope="col">Moon sign</th><th scope="col">Bhakoot dosha with</th></tr></thead>
+    <tbody>
+      {% for sign in signs %}
+      <tr><th scope="row">{{ sign.name }}</th><td>{% for line in sign.lines %}<strong>{{ line.places }}:</strong> {{ line.signs }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="hint">* An exception applies to these two signs when the two nadis differ.</p>
+  <p>Six of the twelve signs count for every person, so it happens often: {{ zeros }} pairs of birth stars have it.</p>
+  <h2>When is Bhakoot dosha set aside?</h2>
+  <p>Our check uses three old exceptions, and each needs two different nadis. {{ met|capitalize }} pairs with Bhakoot dosha meet one of them.</p>
+  <ul class="plain-list">
+    {% for rule in check.rules %}
+    <li>{{ rule.condition }} ({{ rule.source }}).</li>
+    {% endfor %}
+  </ul>
+  <h2>Can we marry with Bhakoot dosha?</h2>
+  <p>That is for the two of you and your families to decide. Half of all pairs have it, and it is one of eight kootas. We sell no puja for it, and the verses we follow do not ask you to pay for one.</p>
+  <p class="more"><a href="{{ url_for('not_matching') }}">Kundli not matching?</a><a href="{{ url_for('nadi_dosha') }}">Nadi dosha check</a><a href="{{ url_for('star_match') }}">All eight kootas by birth star</a><a href="{{ url_for('mangal_dosha') }}">Mangal dosha check</a><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a></p>
+</section>
+{% endblock %}

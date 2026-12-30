@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Test payment | {{ site_name }}{% endblock %}
+{% block description %}A pretend payment page for trying the site.{% endblock %}
+{% block tabs %}{% endblock %}
+{% block main %}
+<section class="sheet narrow">
+  <h1>Test payment</h1>
+  <p>This page stands in for the payment company. No money moves and no card or UPI details are needed.</p>
+  <p class="price"><span>Amount</span><strong>₹{{ rupees }}</strong></p>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="button" name="result" value="paid">Payment succeeds</button>
+    <button class="button quiet" name="result" value="failed">Payment fails</button>
+  </form>
+  <p><a href="{{ back }}">Leave without paying</a></p>
+</section>
+{% endblock %}

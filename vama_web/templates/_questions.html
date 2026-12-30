@@ -1,0 +1,183 @@
+{# The four free questions on the kundli page. All answers come from rules. #}
+
+{# The line under each answer that points to the matching paid report, and says
+   what the report adds. #}
+{% macro deeper(report, adds) %}
+{% if adult %}
+<p class="deeper">
+  <span>Optional, paid: the report {{ adds }}.</span>
+  {% if offer %}
+  <a href="#report-{{ report.id }}">{{ report.title }}, {{ report.price|rupees }}</a>
+  {% else %}
+  <span>{{ report.title }}</span> <span class="tag">Not on sale at the moment</span>
+  {% endif %}
+</p>
+{% endif %}
+{% endmacro %}
+
+<section class="questions" id="questions" aria-labelledby="questions-title">
+  <h2 id="questions-title">Free answers</h2>
+  <p class="hint">Worked out from your chart by fixed rules. No AI is used here. Each answer is a tendency, not a prediction.{% if not adult %} This chart is for someone under 18, so read the life areas as ones that grow with age.{% endif %}</p>
+
+  <article class="sheet question" id="question-dasha" data-fold>
+    <h3>What does my current dasha period mean for me?</h3>
+    {% set answer = questions.dasha %}
+    {% if answer %}
+    <div class="now">
+      <div>{{ planet(answer.maha.lord) }}<p><span>Mahadasha</span><strong>{{ answer.maha.lord }}</strong>{{ answer.maha.start }} to {{ answer.maha.end }}</p></div>
+      <div>{{ planet(answer.antar.lord) }}<p><span>Antardasha</span><strong>{{ answer.antar.lord }}</strong>{{ answer.antar.start }} to {{ answer.antar.end }}</p></div>
+      {% if answer.next %}
+      <div>{{ planet(answer.next.lord) }}<p><span>Next antardasha{% if answer.next.mahadasha != answer.maha.lord %}, in the {{ answer.next.mahadasha }} mahadasha{% endif %}</span><strong>{{ answer.next.lord }}</strong>{{ answer.next.start }} to {{ answer.next.end }}</p></div>
+      {% endif %}
+    </div>
+    <p>{{ answer.sentences|join(" ") }}</p>
+    <details class="why" open>
+    <summary><h4>Why we say this</h4></summary>
+    <div>
+    <table>
+      <thead><tr><th scope="col">Planet</th><th scope="col">Rules</th><th scope="col">Sits in</th><th scope="col">Sign</th></tr></thead>
+      <tbody>
+        {% for fact in answer.facts %}
+        <tr><th scope="row">{{ fact.planet }}</th><td>{{ fact.rules }}</td><td>{{ fact.sits_in }}</td><td>{{ fact.sign }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <ul class="plain-list">
+      {% for fact in answer.relation_facts %}
+      <li>{{ fact }}</li>
+      {% endfor %}
+      <li>Houses are counted from your lagna, {{ lagna.sign }}</li>
+    </ul>
+    </div>
+    </details>
+    {% else %}
+    <p>The dasha table covers about 120 years from birth, so no period is running for this chart today.</p>
+    {% endif %}
+    {{ deeper(questions.dasha_report, "goes through your next five years of work, month by month") }}
+  </article>
+
+  <article class="sheet question" id="question-strength" data-fold>
+    <h3>Which is my strongest planet?</h3>
+    {% set answer = questions.strength %}
+    <div class="now">
+      {% for place in answer.ranking %}
+      <div>{% for name in place.planets %}{{ planet(name) }}{% endfor %}<p><span>{{ place.title }}</span><strong>{{ place.names }}</strong>{{ place.points_text }}</p></div>
+      {% endfor %}
+    </div>
+    <div>
+    {% for sentences in answer.explanations %}
+    <p>{{ sentences|join(" ") }}</p>
+    {% endfor %}
+    <p>This is a tendency, not a prediction. A low score is not bad luck. It means that planet's areas may need more conscious effort.</p>
+    </div>
+    <details class="why" open>
+    <summary><h4>Why we say this</h4></summary>
+    <div>
+    <ul class="bars">
+      {% for bar in questions.strength_bars.bars %}
+      <li>
+        {{ planet(bar.name) }}
+        <span>{{ bar.name }}</span>
+        <svg class="bar" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+          <rect {% if bar.below_zero %}class="below" {% endif %}x="{{ bar.x }}" y="12" width="{{ bar.width }}" height="16"/>
+          <line x1="{{ questions.strength_bars.zero }}" y1="0" x2="{{ questions.strength_bars.zero }}" y2="40"/>
+        </svg>
+        <strong class="number">{{ bar.total_text }}</strong>
+      </li>
+      {% endfor %}
+    </ul>
+    </div>
+    </details>
+    <details class="as-list full">
+    <summary>Where each point comes from</summary>
+    <table>
+      <thead><tr><th scope="col">Planet</th><th scope="col">Where the points come from</th><th scope="col" class="number">Total</th></tr></thead>
+      <tbody>
+        {% for score in answer.scores %}
+        <tr>
+          <th scope="row">{{ score.name }}</th>
+          <td><ul>
+            {% for part in score.parts %}
+            <li><span>{{ part.reason }}</span> <span class="number">{{ part.points_text }}</span></li>
+            {% endfor %}
+          </ul></td>
+          <td class="number"><strong>{{ score.total_text }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </details>
+    <details class="as-list full">
+      <summary>The point table we use</summary>
+      <table>
+        <tbody>
+          {% for row in answer.rules %}
+          <tr><th scope="row">{{ row.rule }}</th><td>{{ row.points }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </details>
+    <p class="hint full">Different schools can rank planets differently. Shadbala, for example, uses six kinds of strength. This score also leaves out yogas, such as Neecha Bhanga, that can lift a weak planet. Rahu and Ketu are not scored.</p>
+    {{ deeper(questions.strength_report, "ranks the yogas of your chart by power and says when each one is active") }}
+  </article>
+
+  <article class="sheet question" id="question-manglik" data-fold>
+    <h3>Do I have Manglik dosha?</h3>
+    {% set answer = questions.manglik %}
+    <div>
+    <p class="result">{{ answer.result }}</p>
+    <p>{{ answer.meaning }} This is a tendency, not a prediction.</p>
+    <p>Rules differ between traditions, so another astrologer may give a different answer. Compatibility needs both charts, never this one point alone.</p>
+    </div>
+    <details class="why" open>
+    <summary><h4>Why we say this</h4></summary>
+    <div>
+    <table>
+      <thead><tr><th scope="col">Counted from</th><th scope="col">Mars is in house</th><th scope="col">Manglik house?</th></tr></thead>
+      <tbody>
+        {% for row in answer.rows %}
+        <tr><th scope="row">{{ row.from }} ({{ row.from_sign }})</th><td>{{ row.house }}</td><td>{% if row.manglik %}<span class="yes">Yes</span>{% else %}No{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="hint">Mars is in {{ answer.mars_sign }}. The houses that count are 1, 2, 4, 7, 8 and 12.</p>
+    {% if answer.yes_count %}
+    <h4>Cancellations we checked</h4>
+    <table>
+      <thead><tr><th scope="col">Rule</th><th scope="col">Applies?</th></tr></thead>
+      <tbody>
+        {% for item in answer.cancellations %}
+        <tr><td>{{ item.rule }}.<br><span class="hint">{{ item.reason }}.</span></td><td>{% if item.applies %}<span class="yes">Yes</span>{% else %}No{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+    </div>
+    </details>
+    {{ deeper(questions.manglik_report, "checks Mars in both charts of a couple, next to the 36 gunas") }}
+  </article>
+
+  <article class="sheet question" id="question-kala-sarpa" data-fold>
+    <h3>Is there a Kala Sarpa in my chart?</h3>
+    {% set answer = kala_sarpa %}
+    <div>
+    <p class="result">{{ answer.result }}</p>
+    <p>{{ answer.meaning }} {{ answer.note }}</p>
+    <p>{{ answer.rules_differ }}</p>
+    </div>
+    <details class="why" open>
+    <summary><h4>Why we say this</h4></summary>
+    <div>
+    <table>
+      <thead><tr><th scope="col">Planet</th><th scope="col">Position</th><th scope="col">Side of the line</th></tr></thead>
+      <tbody>
+        {% for row in answer.rows %}
+        <tr><th scope="row">{{ row.planet }}</th><td>{{ row.position }}</td><td>{% if row.outside %}<span class="yes">{{ row.side }}</span>{% else %}{{ row.side }}{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="hint">Rahu is at {{ answer.rahu }} and Ketu at {{ answer.ketu }}.{% if answer.outside %} The marked planets are on the side with fewer planets.{% endif %}</p>
+    </div>
+    </details>
+  </article>
+</section>

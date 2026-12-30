@@ -1,0 +1,38 @@
+{# The result of the free Kaal Sarp check. Expects: answer (kaal_sarp_facts in
+   chart_checks.py), first (the checked birth values) and report. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}Kaal Sarp dosha check: your result | {{ site_name }}{% endblock %}
+{% block description %}Whether the seven planets of one birth chart stand on one side of Rahu and Ketu.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">Your Kaal Sarp result</h1>
+  <p class="result">{{ answer.headline }}</p>
+  <p>{{ answer.meaning }}</p>
+  {% if answer.type_name %}
+  <p>By the house of Rahu, later custom calls it {{ answer.type_name }}. The name says nothing about your life.</p>
+  {% endif %}
+  <p>{{ answer.note }} No ritual is needed because of it.</p>
+  <h2>Where your planets stand</h2>
+  <table>
+    <thead><tr><th scope="col">Planet</th><th scope="col">Position</th><th scope="col">Side of the line</th></tr></thead>
+    <tbody>
+      {% for row in answer.rows %}
+      <tr><th scope="row">{{ row.planet }}</th><td>{{ row.position }}</td><td>{% if row.outside %}<span class="yes">{{ row.side }}</span>{% else %}{{ row.side }}{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="hint">Rahu is at {{ answer.rahu }} and Ketu at {{ answer.ketu }}.{% if answer.outside %} The marked planets are on the side with fewer planets.{% endif %}</p>
+  <h2>Why another site may differ</h2>
+  <p>{{ answer.rules_differ }}</p>
+  <h2>What says more: the houses of Rahu and Ketu</h2>
+  <p>Rahu stands in {{ answer.rahu_house }}, where you are still learning. Ketu stands in {{ answer.ketu_house }}, where things tend to come easily.</p>
+  <p>In a modern reading, your story runs {{ answer.theme }}.</p>
+  <p class="hint">The planets come from Swiss Ephemeris with the Lahiri ayanamsa, and Rahu and Ketu use the mean node. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('raj_yoga') }}">Raj Yoga check</a><a href="{{ url_for('pitra_dosh') }}">Pitra dosh check</a><a href="{{ url_for('kaal_sarp') }}">Try other birth details</a></p>
+</article>
+{{ go_further(report, first, "my", lines=lines, note="It does not count Kaal Sarp.") }}
+{% endblock %}

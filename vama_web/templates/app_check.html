@@ -1,0 +1,58 @@
+{# How to check a kundli matching app. Expects: couples (couple_rows in
+   app_check.py), report, most and whatsapp. #}
+{% extends "base.html" %}
+{% from "_star_field.html" import matching_offer with context %}
+{% block title %}Which kundli matching app is right? 4 test couples | {{ site_name }}{% endblock %}
+{% block description %}Type four made-up couples into any kundli matching app and see if its Guna Milan is right. With seven questions to ask before you trust or pay one.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="check-title">
+  <h1 id="check-title">Is your kundli matching app right?</h1>
+  <p>Two apps can give two scores for one couple. Type these four made-up couples into any app or website, and you see what it gets right and what it leaves out.</p>
+  <p class="hint">Free, and we ask for nothing. We do not rate or name other apps.</p>
+  <p class="actions"><a class="button quiet" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send this test on WhatsApp</a></p>
+</article>
+
+{% for couple in couples %}
+<section class="sheet narrow free" aria-labelledby="couple-{{ loop.index }}">
+  <h2 id="couple-{{ loop.index }}">{{ loop.index }}. {{ couple.title }}</h2>
+  <table>
+    <thead><tr><th scope="col">Type in</th><th scope="col">Born</th><th scope="col">Birth star</th></tr></thead>
+    <tbody>
+      {% for person in couple.people %}
+      <tr><th scope="row">{{ person.side }}</th><td>{{ person.day }}, {{ person.time }}, {{ person.city }}</td><td>{{ person.star }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p><strong>The app should show: {{ couple.should }}</strong></p>
+  <p>{{ couple.otherwise }}</p>
+</section>
+{% endfor %}
+
+<section class="sheet narrow free" aria-labelledby="questions-title">
+  <h2 id="questions-title">Seven questions before you trust or pay an app</h2>
+  <h3>1. Does it show all eight kootas?</h3>
+  <p>A total alone hides a 0 for Nadi or Bhakoot. <strong>Here:</strong> the free <a href="{{ url_for('guna_milan') }}">Guna Milan score</a> lists all eight.</p>
+  <h3>2. Does it ask for the time and place of both births?</h3>
+  <p>The Moon stays in one star for about a day, so a date alone can give the wrong star. <strong>Here:</strong> we ask for both. If you know the stars already, the <a href="{{ url_for('star_match') }}">star match</a> needs nothing else.</p>
+  <h3>3. Does it name its settings?</h3>
+  <p>Ask for the ayanamsa and the source of the tables. <strong>Here:</strong> Lahiri, and every table with its book, on the page <a href="{{ url_for('method') }}">Our method</a>.</p>
+  <h3>4. Does it name the exceptions to a dosha?</h3>
+  <p>The old books that describe Nadi and Bhakoot dosha also say when they are set aside. <strong>Here:</strong> the exception stands under the score, with its verse.</p>
+  <h3>5. What does it offer you after a low score?</h3>
+  <p>Be careful if a warning comes with a paid remedy. <strong>Here:</strong> no gemstones, no pujas and no other paid remedies. Our reports name a few simple, free ones and say that nobody can promise a result.</p>
+  <h3>6. Do you see the full price and a sample first?</h3>
+  <p>A trial for one rupee can start an autopay that takes much more a day later. Look for the full price, how often you pay, a complete sample and the refund rule. <strong>Here:</strong> {% if sales_on %}the {{ report.title }} costs {{ report.price|rupees }} once, without a subscription or an autopay, {% endif %}you can read <a href="{{ url_for('sample_report', report_id=report.id) }}">a complete sample</a>, and the <a href="{{ url_for('refund_policy') }}">refund policy</a> is open to everyone.</p>
+  <h3>7. What happens to the birth details of two people?</h3>
+  <p>The second person should agree, and you should know what is kept. <strong>Here:</strong> the free score saves nothing and asks for no name, phone number or sign-up. The page <a href="{{ url_for('privacy') }}">Privacy</a> lists what an order stores.</p>
+</section>
+
+<section class="sheet narrow free" aria-labelledby="made-title">
+  <h2 id="made-title">How we made this test</h2>
+  <p>We searched made-up births for couples that show one thing each. The totals come from the same code as every score on this site. For the first, third and fourth couple, the tables of the open-source program PyJHora give one of the totals named above. For the second it counts three points less, because it reads Tara the other way round.</p>
+  <p class="more"><a href="{{ url_for('guna_meaning') }}">What does my score mean?</a><a href="{{ url_for('nadi_dosha') }}">Nadi dosha check</a><a href="{{ url_for('bhakoot_dosha') }}">Bhakoot dosha check</a></p>
+</section>
+{{ matching_offer(report, "A right score is still only a number about two Moons. The report reads both full charts and starts with a clear answer.") }}
+{% endblock %}

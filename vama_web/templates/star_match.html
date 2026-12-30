@@ -1,0 +1,39 @@
+{# Guna Milan from two birth stars: the form. Expects: errors, chosen, asked,
+   report and usual_mark (see star_tools.py). #}
+{% extends "base.html" %}
+{% from "_star_field.html" import star_field, star_help with context %}
+{% block title %}Star match for marriage: 36 gunas and 10 poruthams by nakshatra | {{ site_name }}{% endblock %}
+{% block description %}Match two birth stars for marriage: the 36-guna total and the ten poruthams from nakshatra and pada. Free, no sign-up, no birth date.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('star_match') }}" method="get" novalidate>
+  <h1>Match two birth stars</h1>
+  <p>See the 36-guna total and the ten poruthams of a couple. You need only the nakshatra and pada of both, as they stand in most biodatas.</p>
+  {% if errors %}
+  <p class="error" role="alert">Please fix the marked fields below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up. We ask for no name and no birth date, and save nothing.</p>
+  {% endif %}
+  {{ star_field("groom", "Groom's birth star", chosen.groom, errors) }}
+  {{ star_field("bride", "Bride's birth star", chosen.bride, errors) }}
+  {{ star_help() }}
+  <button class="button" type="submit">Show the match</button>
+</form>
+
+<section class="sheet narrow free" aria-labelledby="why-title">
+  <h2 id="why-title">Why the star is enough here</h2>
+  <p>Guna Milan compares the Moon of both people: its nakshatra, its pada and its sign. A star with its pada also fixes the sign, so this total is the same as the one from full birth details.</p>
+  <p>The poruthams are the ten checks that many families in South India use. Each one matches or does not.</p>
+  <p>Many families look at {{ usual_mark }} of 36 points. That mark is a custom, and neither count is a test of a relationship. Manglik, the 7th house and the periods of both people need the full charts.</p>
+  <p class="more"><a href="{{ url_for('guna_milan') }}">I only know the birth details</a><a href="{{ url_for('name_match') }}">I only know the names</a><a href="{{ url_for('compare_matches') }}">Compare several proposals</a><a href="{{ url_for('papasamyam') }}">Papasamyam and Dasa Sandhi</a><a href="{{ url_for('guna_meaning') }}">What does a score mean?</a></p>
+  <h2>Which stars match mine best?</h2>
+  <p>Each birth star has a page with its total for every other star.</p>
+  <ul class="pair-links">
+    {% for star in star_pages %}
+    <li><a href="{{ url_for('star_partners', star=star.id) }}">{{ star.name }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

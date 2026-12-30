@@ -1,0 +1,67 @@
+{# When weddings and new beginnings wait. Expects what waiting() in
+   waiting_page.py gives. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import paid_note with context %}
+{% block title %}Chaturmas {{ year }}, Pitru Paksha, Holashtak: start and end dates | {{ site_name }}{% endblock %}
+{% block description %}Chaturmas {{ year }}: {{ four }}. All times in which weddings wait, with Pitru Paksha, Holashtak, Kharmas and Shukra asta.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="waiting-title">
+  <h1 id="waiting-title">Chaturmas {{ year }} and the other times when weddings wait</h1>
+  <p class="result">{{ four }}</p>
+  <p>That is Chaturmas {{ year }}, from Devshayani to Devutthana Ekadashi. Several shorter times come on top of it.</p>
+  {% if now %}
+  <p><strong>Running today:</strong> {% for row in now %}{{ row.name }} until {{ row.last.day }} {{ row.last.strftime("%B %Y") }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+  {% else %}
+  <p><strong>Today</strong> none of them runs.</p>
+  {% endif %}
+  <form class="date-city" action="{{ url_for('chaturmas') }}" method="get">
+    <label><span>City</span><select name="city">{% for id, text in cities.items() %}<option value="{{ id }}"{% if id == city %} selected{% endif %}>{{ text }}</option>{% endfor %}</select></label>
+    <button class="button quiet" type="submit">Show dates</button>
+  </form>
+  <p class="actions"><a class="button quiet" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></p>
+  <p class="more"><a href="{{ url_for('chaturmas_file', city=city) }}" download>Put all times in my calendar</a></p>
+</article>
+
+<section class="sheet narrow free" aria-labelledby="all-title">
+  <h2 id="all-title">All waiting times until December {{ year }}</h2>
+  <ul class="dates-list stacked">
+    {% for row in rows %}
+    <li><strong><a href="#{{ row.anchor }}">{{ row.name }}</a></strong><span>{{ row.dates }}</span><small>{{ row.short }}</small></li>
+    {% endfor %}
+  </ul>
+  <p class="hint">Indian time, calculated with Swiss Ephemeris for {{ city_name }}. The next Adhik maas begins on {{ extra }}.</p>
+</section>
+
+<section class="sheet narrow free" aria-labelledby="open-title">
+  <h2 id="open-title">So when can you marry in {{ year }}?</h2>
+  <table>
+    <thead><tr><th scope="col">Month</th><th scope="col">Good wedding dates in {{ city_name }}</th></tr></thead>
+    <tbody>
+      {% for month in months %}
+      <tr><th scope="row">{{ month.name }}</th><td>{% if month.count %}{{ month.count }}{% if month.marked %} ({{ "all" if month.marked == month.count else month.marked }} with Jupiter in Leo){% endif %}{% else %}None: {{ month.why }}{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="more"><a href="{{ url_for('wedding_dates', year=year, city=city) }}">See all wedding dates with their hours</a><a href="{{ url_for('wedding_dates_two') }}">Dates for two birth stars</a></p>
+  {{ paid_note("This is a separate report. The free part of this page works without it.") }}
+  <p>These dates are the same for everybody. A priest also counts from your birth star. The {{ report.title }} does this for your own town and names ten dates with every reason.</p>
+  {% if sales_on %}
+  <p><a class="button" href="{{ url_for('home', report=report.id, _anchor='birth') }}">Check my own dates, {{ report.price|rupees }}</a></p>
+  <p class="hint">You make a free kundli first.{% if test_mode %} This site is in test mode, so no real money is taken.{% endif %}</p>
+  {% endif %}
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">See a complete sample</a></p>
+</section>
+
+<section class="sheet narrow free" aria-labelledby="what-title">
+  <h2 id="what-title">What each of them means</h2>
+  {% for kind in kinds %}
+  <h3 id="{{ kind.anchor }}">{{ kind.name }}</h3>
+  <p>{{ kind.about }} {{ kind.rule }}</p>
+  {% endfor %}
+  <p class="note-line"><strong>None of this is a reason to be afraid.</strong> These are customs about good beginnings. Work, study, travel and a visit to the doctor never wait, and couples who married in such a month are no less married.</p>
+  <p class="more"><a href="{{ url_for('muhurat_index') }}">Good dates (muhurat)</a><a href="{{ url_for('festivals', city=city) }}">Festival dates</a><a href="{{ url_for('ekadashi', city=city) }}">Ekadashi dates</a></p>
+</section>
+{% endblock %}

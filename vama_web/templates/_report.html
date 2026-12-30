@@ -1,0 +1,247 @@
+{# The finished report. Expects: report, charts (from report_charts), and
+   is_sample_page on the sample page. One page can hold several reports, so every
+   id starts with the report's own. #}
+{% from "_graphics.html" import timeline, scale, months, bars, rows, scene %}
+{% from "_macros.html" import chart_drawing, pdf_links with context %}
+{% set key = report.report_id %}
+{# Reports from before December 2026 have no chapters, only sections. #}
+{% set is_book = report.chapters|length > 1 %}
+{# One planet looks into the head of each chapter, always in this order. #}
+{% set chapter_planets = ["Jupiter", "Saturn", "Moon", "Venus", "Mars", "Mercury", "Rahu", "Sun", "Ketu"] %}
+{# On a phone each table row becomes a short list. The cells of these columns
+   are clear without the name of the column in front of them. #}
+{% set clear_columns = ["Dates", "Tone", "Fields", "Links to career", "Side", "For work", "Ties to income", "What it is"] %}
+{{ start_report_words() }}
+<div class="one-report">
+<p class="made-by"><strong>{{ report.label }}.</strong>{% if report.made_in and not is_sample_page %} Made in {{ report.made_in }}.{% endif %} <a href="#{{ key }}-made">{{ "How yours will differ" if is_sample_page else "How it was made" }}</a></p>
+{# The same honest line as at the foot of every PDF page. #}
+<p class="hint guidance">{{ guidance_line([report]) }}</p>
+{% if order is defined and not is_sample_page %}
+{% if has_family_page(report) %}{% include "_family_page.html" %}{% endif %}
+{% endif %}
+{% if report.method_label %}
+<aside class="notes"><h2>{{ report.method_label }}</h2><p>{{ report.method_note }}</p></aside>
+{% endif %}
+
+<section class="window">
+  <h2>{{ report.highlight.small }}</h2>
+  <p class="dates">{% for part in report.highlight.big.split(" to ") %}{% if not loop.first %} to {% endif %}<span>{{ part }}</span>{% endfor %}</p>
+  <p>{{ report.highlight.note }}</p>
+  {% if report.graphic.kind == "timeline" %}
+  {{ timeline(report.graphic) }}
+  {% elif report.graphic.kind == "scale" %}
+  {{ scale(report.graphic) }}
+  {% endif %}
+</section>
+{% if report.graphic.kind == "scene" %}
+<section class="sheet">{{ scene(report.graphic) }}</section>
+{% endif %}
+
+{% if report.key_points %}
+{# Not "-points": the harmony report has a section with the id "points". #}
+<section class="sheet key-points" aria-labelledby="{{ key }}-key-points">
+  <h2 id="{{ key }}-key-points">Key points</h2>
+  <ul>
+    {% for point in report.key_points %}
+    <li>{{ point }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<nav class="sheet contents no-print" aria-labelledby="{{ key }}-contents">
+  <h2 id="{{ key }}-contents">In this report</h2>
+  <ol>
+    {% if is_book %}
+    {% for part in report.chapters %}
+    <li><a href="#{{ key }}-chapter-{{ part.number }}">{{ part.title }}</a></li>
+    {% endfor %}
+    {% else %}
+    {% for item in report.sections %}
+    <li><a href="#{{ key }}-{{ item.id }}">{{ item.heading }}</a></li>
+    {% endfor %}
+    {% endif %}
+  </ol>
+</nav>
+
+{% if report.graphic.kind == "months" %}
+<section class="sheet drawing">
+  <h2>Five years, month by month</h2>
+  {{ months(report.graphic) }}
+</section>
+{% elif report.graphic.kind == "bars" and report.graphic.rows %}
+<section class="sheet drawing">
+  <h2>Your yogas, by power now</h2>
+  {{ bars(report.graphic) }}
+</section>
+{% endif %}
+
+{% if charts %}
+{% set marked = report.focus|map(attribute="planet")|list %}
+<section class="sheet report-charts" aria-labelledby="{{ key }}-charts">
+  <h2 id="{{ key }}-charts">{% if report.charts|length > 1 %}The charts behind this report{% else %}The chart behind this report{% endif %}</h2>
+  {# The same switch as on the kundli page, one for each report. #}
+  <input type="radio" class="unseen pick-north" name="{{ key }}-style" id="{{ key }}-north" checked>
+  <input type="radio" class="unseen pick-south" name="{{ key }}-style" id="{{ key }}-south">
+  <div class="styles no-print">
+    <label for="{{ key }}-north">North Indian</label>
+    <label for="{{ key }}-south">South Indian</label>
+  </div>
+  <div class="chart-row{% if report.charts|length == 1 %} one{% endif %}">
+    {% for name in report.charts %}
+    {% set chart = charts[name] %}
+    {# A report may name its charts itself, such as "The bride's birth chart (D1)". #}
+    {% set chart_title = report.chart_name(name, chart.name) %}
+    <figure>
+      {# The marked planets and the free kundli belong to the buyer. #}
+      {% if name.startswith("partner-") %}
+      {{ chart_drawing(chart.drawing, chart.look, chart_title, "", chart.middle) }}
+      {% else %}
+      {{ chart_drawing(chart.drawing, chart.look, chart_title, "in the free kundli", chart.middle, marked) }}
+      {% endif %}
+      <figcaption>{{ chart_title }}. Lagna: {{ chart.lagna }}.</figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  {% if report.focus %}
+  <div class="focus">
+    <h3>Planets with a red ring matter most here</h3>
+    <ul>
+      {% for item in report.focus %}
+      <li><svg class="planet" viewBox="0 0 64 64" aria-hidden="true"><use href="#p-{{ item.planet }}"/></svg><p><strong>{{ item.planet }}</strong> {{ item.why }}</p></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+{% macro box(look, heading, lines) %}
+{% if lines %}
+<div class="{{ look }}">
+  <h4>{{ heading }}</h4>
+  <ul>
+    {% for line in lines %}
+    <li>{{ line|words }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro one_section(item) %}
+<section id="{{ key }}-{{ item.id }}">
+  {% if is_book %}<h3>{{ item.heading }}</h3>{% else %}<h2>{{ item.heading }}</h2>{% endif %}
+  {% if item.tag %}
+  <p class="tagged"><span class="tag">{{ item.tag }}</span></p>
+  {% endif %}
+  {{ box("found", "What we found", item.found) }}
+  {% for paragraph in item.paragraphs %}
+  <p>{{ paragraph|words }}</p>
+  {% endfor %}
+  {% for graphic in report.more_graphics if graphic.after == item.id %}
+  {{ scene(graphic) if graphic.kind == "scene" else rows(graphic) }}
+  {% endfor %}
+  {% if item.cards %}
+  <div class="card-grid">
+    {% for card in item.cards %}
+    <div class="leaf leaf-{{ card.look }}">
+      <div class="leaf-head">
+        {% if card.planet %}<svg class="planet" viewBox="0 0 64 64" aria-hidden="true"><use href="#p-{{ card.planet }}"/></svg>{% endif %}
+        <h4>{{ card.title }}</h4>
+        {% if card.tag %}<span class="tag">{{ card.tag }}</span>{% endif %}
+      </div>
+      {% for paragraph in card.paragraphs %}
+      <p>{{ paragraph|words }}</p>
+      {% endfor %}
+      {% if card.mantra %}
+      <p class="mantra"><span lang="sa">{{ card.mantra.script }}</span> <strong lang="sa-Latn">{{ card.mantra.latin }}</strong> <small>{{ card.mantra.meaning }}</small></p>
+      {% endif %}
+      {% for list in card.lists %}
+      <div class="card-list">
+        <h5>{{ list.name }}</h5>
+        <ul>{% for line in list["items"] %}<li>{{ line }}</li>{% endfor %}</ul>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if item.table %}
+  <table>
+    <thead><tr>{% for cell in item.table.head %}<th scope="col">{{ cell }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in item.table.rows %}
+      <tr>{% for cell in row %}{% set name = item.table.head[loop.index0] %}<td{% if name in ["Points", "For work"] %} class="corner"{% endif %}{% if name not in clear_columns %} data-label="{{ name }}"{% endif %}>{{ cell }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {{ box("when-box", "When it matters", item.when) }}
+  {{ box("helps", "What helps", item.helps) }}
+  {% if item.facts %}
+  <div class="from-chart">
+    {% set proof = item.proof or "From your chart" %}
+    {% if is_book %}<h4>{{ proof }}</h4>{% else %}<h3>{{ proof }}</h3>{% endif %}
+    <ul>
+      {% for fact in item.facts %}
+      <li>{{ fact }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</section>
+{% endmacro %}
+
+{% if is_book %}
+<div class="book">
+  {% for part in report.chapters %}
+  <article class="sheet report chapter" id="{{ key }}-chapter-{{ part.number }}" aria-labelledby="{{ key }}-title-{{ part.number }}">
+    <header class="chapter-top">
+      <p>Chapter {{ part.number }}</p>
+      <h2 id="{{ key }}-title-{{ part.number }}">{{ part.title }}</h2>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#p-{{ chapter_planets[(part.number - 1) % 9] }}"/></svg>
+    </header>
+    {% for item in part.sections %}
+    {{ one_section(item) }}
+    {% endfor %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<article class="sheet report">
+  {% for item in report.sections %}
+  {{ one_section(item) }}
+  {% endfor %}
+</article>
+{% endif %}
+
+{% if is_sample_page %}
+<div class="ai-label" id="{{ key }}-made">
+  <h2>How your own report will differ</h2>
+  <p>The dates, scores, planets and yogas are calculated from your birth details, and the text is put together from those results. {% if ai_writes %}An AI service then rewrites the sentences in warmer words.{% else %}The sentences themselves are standard wording, so two people with the same result read the same sentence.{% endif %}</p>
+  <p><a href="{{ url_for('method') }}#method-{{ key }}">How this report is scored</a></p>
+</div>
+{% else %}
+<div class="ai-label" id="{{ key }}-made">
+  <h2>How this report was made</h2>
+  <p>Calculated from your chart: {{ report.calculated }}.</p>
+  {% if report.is_sample %}
+  <p>Standard wording: the sentences around those facts come from a fixed template. No AI is used when your report is made.</p>
+  {% else %}
+  <p>AI-generated guidance: an AI service wrote the sentences that explain those facts.{% if report.standard_headings %} These parts have standard wording instead: {{ report.standard_headings|join("; ") }}.{% endif %}</p>
+  {% endif %}
+  {% if report.made_in %}
+  <p>Made in {{ report.made_in }}. "Now" in the text means that month. <a href="{{ url_for('method') }}#method-{{ key }}">How this report is scored</a></p>
+  {% endif %}
+</div>
+{% endif %}
+<p class="hint">{{ report.label }}. It describes tendencies in traditional astrology, not certain events. Please do not base major decisions on it.</p>
+{% if order is defined and not is_sample_page %}
+{# A long report on a phone: the list of chapters and the PDF stay in reach. #}
+<nav class="buy-bar phone-bar read-bar no-print" aria-label="Reading this report">
+  <a class="button quiet" href="#{{ key }}-contents">Chapters</a>
+  <span class="by-style">{{ pdf_links(order, key, "for-phone", "Open the PDF", "button", "phone", 1, false) }}</span>
+</nav>
+{% endif %}
+</div>

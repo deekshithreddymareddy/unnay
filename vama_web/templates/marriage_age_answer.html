@@ -1,0 +1,32 @@
+{# The result of "When will I get married?". Expects: answer (marriage_facts in
+   quick_checks.py), first (the checked birth values) and report. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}When will I get married? Your answer | {{ site_name }}{% endblock %}
+{% block description %}The age at which one birth chart favours marriage most.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">When will I get married?</h1>
+  <section class="window" aria-label="Your answer">
+    <p class="dates">{{ answer.ages }}</p>
+    <p><strong>{{ answer.sentence }}</strong></p>
+  </section>
+  <p>We searched the {{ answer.years }} years from {{ answer.first_month }} on.</p>
+  <h2>{{ answer.count }} of 4 signs come together {{ "at age " ~ answer.age if answer.sooner is not none else "then" }}</h2>
+  <ul class="signs-met">
+    {% for sign in answer.signs %}
+    <li><span class="tag{{ '' if sign.counts else ' plain' }}">{{ "Yes" if sign.counts else "No" }}</span> <span>{{ sign.name }}.{% if sign.why %} <small>{{ sign.why }}</small>{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  <h2>Marriage in your chart</h2>
+  <p>{{ answer.seventh.text }}</p>
+  <p class="hint">Why: {{ answer.seventh.why }} <a href="{{ url_for('learn_page', slug=answer.seventh.learn) }}">{{ answer.seventh.learn_text }}</a></p>
+  <p>This is a tendency, not a wedding date. People marry in quieter times too, and the decision belongs to you and your partner.</p>
+  <p class="hint">The planets come from Swiss Ephemeris with the Lahiri ayanamsa. The sentences are standard wording, and nothing is sent to an AI service. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('future_spouse') }}">What will my spouse be like?</a><a href="{{ url_for('marriage_delay') }}">Why does it take so long?</a><a href="{{ url_for('find_love') }}">When will I find love?</a><a href="{{ url_for('marriage_age') }}">Try other birth details</a></p>
+</article>
+{{ go_further(report, first, "my", lines=lines) }}
+{% endblock %}

@@ -1,0 +1,29 @@
+{# The result of the free "Love or arranged?" lean. Expects: lean (love_facts in
+   free_tools.py), first (the checked birth values) and report. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}Love or arranged? Your quick lean | {{ site_name }}{% endblock %}
+{% block description %}Which way one birth chart leans, and its strongest reason.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="lean-title">
+  <h1 id="lean-title">Love or arranged? Your quick lean</h1>
+  <section class="window" aria-label="Your lean">
+    <p class="dates">{{ lean.big }}</p>
+    <p><strong>{{ lean.sentence }}</strong></p>
+  </section>
+  {% if lean.reason %}
+  <h2>The strongest reason</h2>
+  <p><strong>For {{ lean.reason.side }}:</strong> {{ lean.reason.text }}</p>
+  {% endif %}
+  {% if lean.says_little %}
+  <p>Few of the eleven rules fit your chart, so it says little about this question. Please give the lean less weight than you would otherwise.</p>
+  {% endif %}
+  <p>This is a tendency, not a verdict. People with the same result marry in both ways, and many marriages in India today are a mix of the two. The decision belongs to you and your partner.</p>
+  <p class="hint">The rules and points are those of the {{ report.title }}, and they mix old rules with modern reading. The planets come from Swiss Ephemeris with the Lahiri ayanamsa. The sentences are standard wording, and nothing is sent to an AI service. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('find_love') }}">When will I find love?</a><a href="{{ url_for('parents_agree') }}">Will my parents agree?</a><a href="{{ url_for('marriage_age') }}">When will I get married?</a><a href="{{ url_for('love_match') }}">Love compatibility</a><a href="{{ url_for('love_or_arranged') }}">Try other birth details</a></p>
+</article>
+{{ go_further(report, first, "my", lines=lean.lines) }}
+{% endblock %}

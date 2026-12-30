@@ -1,0 +1,132 @@
+{# Asks for what a report needs besides the birth details: a partner, an occasion
+   or a name. Expects: order, need, users (the reports that need it), and the
+   typed values with their errors (see extras_page.py). #}
+{% extends "base.html" %}
+{% from "_macros.html" import error %}
+{% from "_star_field.html" import star_field with context %}
+{% block title %}{{ need.heading }} | {{ site_name }}{% endblock %}
+{% block description %}A private page that belongs to an order.{% endblock %}
+{% block head %}
+  {% if need.id != "numbers" %}
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  {% endif %}
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+
+{% macro wrong(name, hint) %}
+ aria-describedby="{{ name ~ '-error' if errors[name] else hint }}"{% if errors[name] %} aria-invalid="true"{% endif %}
+{% endmacro %}
+
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('save_extra', token=order.token, need=need.id) }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h1>{{ need.heading }}</h1>
+  {% if order.from_gift and need.id == "partner" %}
+  {# Someone who opened a gift confirmed that the first birth details are
+     their own, and ordered nothing themselves. #}
+  <p>This report compares two charts: yours, from the details you entered when you opened the gift, and your partner's. So it also needs your partner's birth date, time and place.</p>
+  {% else %}
+  <p>{{ need.why }}</p>
+  {% endif %}
+  <p class="hint">For: {% for kind in users %}<strong>{{ kind.title }}</strong>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  {% if must_wait %}
+  {# Nothing was saved. What was typed is still in the form below. #}
+  <p class="error" id="wait-note" role="alert">Your reports are being written right now, so this answer cannot change for a few minutes.{% if values %} Nothing was saved.{% endif %} Please send it again once the writing is over. <a href="{{ url_for('show_order', token=order.token) }}">See how far the writing is</a></p>
+  {% endif %}
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% endif %}
+
+  {% if need.id == "partner" %}
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+  <fieldset{% if errors.side %} class="has-error"{% endif %} aria-describedby="side-hint">
+    <legend>{% if order.from_gift %}Count you as the{% else %}Count the person born {{ order.birth.born }} as the{% endif %}</legend>
+    <div class="row one">
+      <div class="pair" role="radiogroup" aria-label="Groom or bride">
+        <input type="radio" id="groom" name="buyer_is" value="groom"{% if values.buyer_is == "groom" %} checked{% endif %}><label for="groom">Groom</label>
+        <input type="radio" id="bride" name="buyer_is" value="bride"{% if values.buyer_is == "bride" %} checked{% endif %}><label for="bride">Bride</label>
+      </div>
+    </div>
+    {{ error(errors, "side") }}
+    <p class="hint" id="side-hint">{% if order.from_gift %}The first chart is yours, from the details you entered when you opened the gift.{% else %}This is the first person, whose details you gave before this page: you, or your son or daughter.{% endif %} The tables of the 36 points were written for a groom and a bride, and some points depend on the side. The second person gets the other one. It says nothing else about the two people.</p>
+  </fieldset>
+  <div class="field{% if errors.permission %} has-error{% endif %}">
+    <div class="row one"><label class="choice"><input type="checkbox" name="permission" value="yes" required{{ wrong("permission", "permission-hint") }}{% if values.permission == "yes" %} checked{% endif %}>{{ permission }}</label></div>
+    {{ error(errors, "permission") }}
+    <p class="hint" id="permission-hint">These details are saved only with this order. They are used for this report and are never sent to an AI service. Both people have to be {{ minimum_age }} or older.</p>
+  </div>
+
+  {% elif need.id == "occasion" %}
+  <div class="field{% if errors.activity %} has-error{% endif %}">
+    <label for="activity">What do you want to begin?</label>
+    <div class="row one"><select id="activity" name="activity" required{{ wrong("activity", "activity-hint") }}>
+      <option value="">Choose one</option>
+      {% for id, name in activities.items() %}
+      <option value="{{ id }}"{% if values.activity == id %} selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+      <option value="{{ medical }}"{% if values.activity == medical %} selected{% endif %}>An operation or treatment</option>
+    </select></div>
+    {{ error(errors, "activity") }}
+    <p class="hint" id="activity-hint">For a wedding you get a shortlist to discuss with your family priest.</p>
+  </div>
+  <div class="field{% if errors.place %} has-error{% endif %}">
+    <label for="place-text">In which town?</label>
+    <div class="place">
+      <input id="place-text" name="place_text" autocomplete="off" placeholder="Town or city" value="{{ values.place_text }}" required{{ wrong("place", "place-hint") }}>
+      <input type="hidden" id="place-id" name="place" value="{{ values.place }}">
+      <ul id="place-list" role="listbox" aria-label="Matching places" hidden></ul>
+      <p id="place-none" role="status" hidden>Not found. Try English letters or the nearest town.</p>
+    </div>
+    {{ error(errors, "place") }}
+    {% for place in choices %}
+    <label class="choice place-choice"><input type="radio" name="place_choice" value="{{ place.id }}">{{ place.label }}</label>
+    {% endfor %}
+    <p class="hint" id="place-hint">Where it will happen, not where you were born. All hours are in the time of this town.</p>
+  </div>
+  {{ star_field("partner_star", "Only for a wedding: the other person's birth star (optional)", values.partner_star, errors, true, "Not a wedding, or not known") }}
+  <p class="hint">With it, every date suits both birth stars. The star and its pada stand at the top of a <a href="{{ url_for('home', _anchor='birth') }}" target="_blank" rel="noopener">free kundli</a>.</p>
+
+  {% else %}
+  <div class="field{% if errors.numbers_name %} has-error{% endif %}">
+    <label for="numbers-name">Name to check</label>
+    <div class="row one"><input id="numbers-name" name="numbers_name" maxlength="40" autocomplete="name" value="{{ values.numbers_name }}" required{{ wrong("numbers_name", "numbers-name-hint") }}></div>
+    {{ error(errors, "numbers_name") }}
+    <p class="hint" id="numbers-name-hint">In English letters, spelled as you use it every day.</p>
+  </div>
+  <fieldset{% if errors.name_kind %} class="has-error"{% endif %} aria-describedby="{{ 'name_kind-error' if errors.name_kind else 'name-kind-hint' }}">
+    <legend>This name is</legend>
+    {% for value, words in name_kinds.items() %}
+    <label class="choice"><input type="radio" name="name_kind" value="{{ value }}"{% if values.name_kind == value or (value == "own" and not values.name_kind) %} checked{% endif %}>{{ words }}</label>
+    {% endfor %}
+    {{ error(errors, "name_kind") }}
+    <p class="hint" id="name-kind-hint">For a business name, the report speaks of customers and a signboard instead of you.</p>
+  </fieldset>
+  <fieldset{% if errors.spellings %} class="has-error"{% endif %} aria-describedby="{{ 'spellings-error' if errors.spellings else 'spellings-hint' }}">
+    <legend>Other spellings to compare (optional)</legend>
+    {% set typed_spellings = values.spellings or [] %}
+    {% for number in range(most_spellings) %}
+    <div class="row one"><input name="spellings" maxlength="40" autocomplete="off" aria-label="Other spelling {{ number + 1 }}" value="{{ typed_spellings[number] if typed_spellings|length > number else '' }}"{% if errors.spellings %} aria-invalid="true"{% endif %}></div>
+    {% endfor %}
+    {{ error(errors, "spellings") }}
+    <p class="hint" id="spellings-hint">Up to {{ most_spellings }}, one in each box, in English letters. The report counts each one next to the name above. It does not choose one for you.</p>
+  </fieldset>
+  <div class="field{% if errors.phone %} has-error{% endif %}">
+    <label for="phone">Phone number (optional)</label>
+    <div class="row one"><input id="phone" name="phone" inputmode="tel" maxlength="30" autocomplete="off" value="{{ values.phone }}"{{ wrong("phone", "phone-hint") }}></div>
+    {{ error(errors, "phone") }}
+    <p class="hint" id="phone-hint">A mobile number with 10 digits. We do not save it: we keep the sum of its digits and the last two digits.</p>
+  </div>
+  <div class="field{% if errors.house %} has-error{% endif %}">
+    <label for="house">House or flat number (optional)</label>
+    <div class="row one"><input id="house" name="house" maxlength="30" autocomplete="off" placeholder="12-4" value="{{ values.house }}"{{ wrong("house", "house-hint") }}></div>
+    {{ error(errors, "house") }}
+    <p class="hint" id="house-hint">Only the number on the door, without street and town.</p>
+  </div>
+  {% endif %}
+
+  <button class="button" type="submit">Save and go back to the order</button>
+  <p class="hint after">You can change this until the report is written. <a href="{{ url_for('show_order', token=order.token) }}">Back without saving</a></p>
+</form>
+{% endblock %}

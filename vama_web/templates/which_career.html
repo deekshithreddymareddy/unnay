@@ -1,0 +1,51 @@
+{# The free check "Which career suits me?": the birth form. Expects: values,
+   errors, choices, clock_choices, months, report and fields (see
+   work_checks.py). #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import free_here, paid_extra with context %}
+{% block title %}Which career suits me? Free check by date of birth | {{ site_name }}{% endblock %}
+{% block description %}Free: the kind of work your birth chart speaks for, and the planet behind it. No sign-up, nothing saved.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('which_career_answer') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>Which career suits me?</h1>
+  <p>See the kind of work your birth chart speaks for, and why.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  {{ free_here("the first kind of work your chart speaks for, and why") }}
+  <button class="button" type="submit">Show my free answer</button>
+  <p class="hint after">For ages {{ minimum_age }} and over.</p>
+  {{ paid_extra(report, "the other fields, your way of working, and your best months for a new job, study or a raise") }}
+</form>
+
+<section class="sheet narrow free" aria-labelledby="how-title">
+  <h2 id="how-title">How this is worked out</h2>
+  <p>The 10th house is the house of career. We read its sign, the planet that rules it and the house where that planet sits.</p>
+  <p>Then we follow an old rule of Phaladeepika: the lords of the 10th house from your lagna, your Moon and your Sun, and the planets that rule their signs in D9. The planet that is named most speaks for your kind of work.</p>
+  <h2>The seven planets and their work</h2>
+  <table>
+    <thead><tr><th scope="col">Planet</th><th scope="col">In the old book</th><th scope="col">Today, in our reading</th></tr></thead>
+    <tbody>
+      {% for row in fields %}
+      <tr><th scope="row">{{ row.planet }}</th><td>{{ row.old }}</td><td>{{ row.today }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p>The old book is Phaladeepika, chapter 5, written centuries ago for the trades of its day. The modern roles are our own reading of them. If your present field is not among them, nothing is wrong. This is not career advice: your training, your skills and the offers you have count for more.</p>
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a><a href="{{ url_for('job_timing') }}">When will I get a job?</a><a href="{{ url_for('government_job') }}">Will I get a government job?</a><a href="{{ url_for('job_or_business') }}">Job or business?</a></p>
+</section>
+{% endblock %}

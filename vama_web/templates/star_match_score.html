@@ -1,0 +1,50 @@
+{# Guna Milan from two birth stars: the result, which can be passed on.
+   Expects: score (match_facts in star_tools.py), report, link, whatsapp and
+   stars (the two ids for the wedding dates). #}
+{% extends "base.html" %}
+{% from "_star_field.html" import matching_offer, pass_on with context %}
+{% block title %}{{ score.total }} of {{ score.most }} gunas: {{ score.pair }} | {{ site_name }}{% endblock %}
+{% block description %}The 36-guna total and the ten poruthams of two birth stars, {{ score.pair }}, koota by koota.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="score-title">
+  <h1 id="score-title">{{ score.pair }}</h1>
+  <p class="result">{{ score.total }} of {{ score.most }} gunas</p>
+  <p><strong>{{ score.reading }}</strong> {{ score.line }}</p>
+  <ul class="plain-list">
+    <li>Groom: Moon in {{ score.groom }}</li>
+    <li>Bride: Moon in {{ score.bride }}</li>
+  </ul>
+  {{ pass_on(whatsapp, link) }}
+  <h2>The eight kootas</h2>
+  <table>
+    <thead><tr><th scope="col">Koota</th><th scope="col">What it is read for</th><th scope="col">Points</th></tr></thead>
+    <tbody>
+      {% for row in score.rows %}
+      <tr><th scope="row">{{ row.name }}</th><td>{{ row.measures }}</td><td class="points">{{ row.points }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p>{{ score.zeros }}</p>
+  {% if score.rules %}
+  <ul class="plain-list">
+    {% for rule in score.rules %}
+    <li>{{ rule }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <h2>The ten poruthams: {{ score.porutham_count }} match</h2>
+  <ul class="checks">
+    {% for check in score.poruthams %}
+    <li{% if check.matches %} class="yes"{% endif %}><strong>{{ check.name }}</strong> <span>{{ "matches" if check.matches else "does not match" }}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="hint">Editions of the Tamil panchangam differ in a few of these checks, so an elder may count one or two differently.</p>
+  <p>{{ score.mark }}</p>
+  <p>{{ score.summary }} {{ score.consent }}</p>
+  <p class="more"><a href="{{ url_for('guna_meaning', score=score.total) }}">How common is {{ score.total }} of {{ score.most }}?</a><a href="{{ url_for('not_matching') }}">Kundli not matching?</a><a href="{{ url_for('papasamyam') }}">Papasamyam and Dasa Sandhi</a><a href="{{ url_for('wedding_dates_two', one=stars.one, two=stars.two) }}">Wedding dates for these two stars</a><a href="{{ url_for('compare_matches') }}">Compare several proposals</a><a href="{{ url_for('mangal_dosha') }}">Mangal dosha check</a><a href="{{ url_for('star_match') }}">Match another pair</a></p>
+</article>
+{{ matching_offer(report, "The stars are one part of a match. The report reads both full charts and starts with a clear answer.") }}
+{% endblock %}

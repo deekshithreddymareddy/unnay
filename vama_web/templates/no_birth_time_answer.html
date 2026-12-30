@@ -1,0 +1,66 @@
+{# The result of "Kundli without birth time". Nothing was saved. Expects:
+   answer (day_answer in no_birth_time.py) and year. #}
+{% extends "base.html" %}
+{% block title %}Your rashi and nakshatra without a birth time | {{ site_name }}{% endblock %}
+{% block description %}Which rashi and birth star one birth date allows, hour by hour.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">What your birth date shows</h1>
+  <section class="window" aria-label="Your answer">
+    <p class="dates">{{ answer.big }}</p>
+    <p><strong>Nakshatra: {{ answer.star_text }}. {{ answer.certain }}</strong></p>
+  </section>
+  <h2>Hour by hour</h2>
+  <table>
+    <thead><tr><th scope="col">Born from</th><th scope="col">Nakshatra</th><th scope="col">Rashi</th></tr></thead>
+    <tbody>
+      {% for row in answer.rows %}
+      <tr><th scope="row">{{ row.hours }}</th><td><a href="{{ url_for('learn_page', slug=row.slug) }}">{{ row.star }}</a> pada {{ row.pada }}</td><td>{{ row.rashi }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <h2>What you can do with it now</h2>
+  <ul class="plain-list">
+    {% for rashi in answer.rashis %}
+    <li><strong>{{ rashi.name }}:</strong> <a href="{{ url_for('rashifal', year=year, rashi=rashi.id) }}">rashifal {{ year }}</a> and <a href="{{ url_for('sade_sati_sign', rashi=rashi.id) }}">Sade Sati dates</a>.</li>
+    {% endfor %}
+    <li><strong>For a marriage:</strong> <a href="{{ url_for('star_match') }}">match two birth stars</a>, <a href="{{ url_for('compare_matches') }}">compare proposals</a> or find <a href="{{ url_for('wedding_dates_two') }}">wedding dates for two stars</a>.</li>
+    <li><strong>By date and name:</strong> <a href="{{ url_for('numerology') }}">free numerology</a>.</li>
+  </ul>
+  {% if answer.stars|length > 1 %}
+  <p>With two birth stars in question, try each of them and see whether the result differs.</p>
+  {% endif %}
+  <h2>What stays open</h2>
+  <p>In these hours {{ answer.lagna_count }} lagnas rise one after the other, and all houses are counted from the lagna. The dasha dates move by years too. That is why the kundli and every report here ask for the time.</p>
+  <details class="why">
+    <summary>The lagna, hour by hour</summary>
+    <table>
+      <thead><tr><th scope="col">Born from</th><th scope="col">Lagna</th></tr></thead>
+      <tbody>
+        {% for row in answer.lagnas %}
+        <tr><th scope="row">{{ row.hours }}</th><td>{{ row.name }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+  <details class="why">
+    <summary>The signs of the other planets</summary>
+    <table>
+      <thead><tr><th scope="col">Planet</th><th scope="col">Sign</th></tr></thead>
+      <tbody>
+        {% for row in answer.planets %}
+        <tr><th scope="row">{{ row.name }}</th><td>{{ row.text }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+  <h2>If you find the time</h2>
+  <p>A hospital record, an old janam patri or a relative may know it. A time that is right to about fifteen minutes is enough for most charts.</p>
+  <p class="actions"><a class="button" href="{{ url_for('home', _anchor='birth') }}">Make the free kundli</a></p>
+  <p class="more"><a href="{{ url_for('birth_signs') }}">Rashi, nakshatra and lagna with a time</a><a href="{{ url_for('no_birth_time') }}">Another birth date</a></p>
+  <p class="hint">The planets come from Swiss Ephemeris with the Lahiri ayanamsa. All hours are on the clock of the birth place. We have not saved your details.</p>
+</article>
+{% endblock %}

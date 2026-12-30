@@ -1,0 +1,60 @@
+{# The days of Ekadashi, Pradosh, Sankashti, Purnima or Amavasya for one city. Expects what show()
+   in fast_pages.py gives. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import paid_note with context %}
+{% block title %}{{ page.title }} {{ years }}: all dates and times in {{ city_name }} | {{ site_name }}{% endblock %}
+{% block description %}{% if page.kind == "ekadashi" %}Every Ekadashi of {{ years }} in {{ city_name }}: the day of the fast, when to break it and the hours of the tithi. For 20 cities.{% elif page.kind == "pradosh" %}Every Pradosh Vrat of {{ years }} in {{ city_name }}: the day of the fast, the hours of pradosh kaal and the tithi. For 20 cities.{% elif page.kind == "sankashti" %}Every Sankashti Chaturthi of {{ years }} in {{ city_name }}: the day of the fast, the moonrise and the hours of the tithi. For 20 cities.{% elif page.kind == "purnima" %}Every Purnima of {{ years }} in {{ city_name }}: the day of the fast, the day of the bath, moonrise and the hours of the tithi.{% else %}Every Amavasya of {{ years }} in {{ city_name }}: the day of the bath, the day for the ancestors and the hours of the tithi.{% endif %}{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="days-title">
+  <h1 id="days-title">{{ page.title }} {{ years }} in {{ city_name }}</h1>
+  <p>The next one is {{ first.name }}:</p>
+  <p class="result">{{ first.date }}</p>
+  <p>{{ first.lines|join(" ") }}</p>
+  <form class="date-city" action="{{ url_for(page.kind) }}" method="get">
+    <label><span>City</span><select name="city">{% for id, text in cities.items() %}<option value="{{ id }}"{% if id == city %} selected{% endif %}>{{ text }}</option>{% endfor %}</select></label>
+    <button class="button quiet" type="submit">Show dates</button>
+  </form>
+  <p class="actions"><a class="button quiet" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></p>
+  <p class="more"><a href="{{ url_for(page.kind + '_file', city=city) }}" download>Put all dates in my calendar</a></p>
+</article>
+
+<section class="sheet narrow free" aria-labelledby="all-title">
+  <h2 id="all-title">All dates until December {{ rows[-1].iso[:4] }}</h2>
+  <p>{{ page.about }}</p>
+  <ul class="dates-list stacked">
+    {% for row in rows %}
+    <li><strong>{{ row.name }}</strong><time datetime="{{ row.iso }}">{{ row.date }}</time>
+      <small>{{ row.lines|join(" ") }}</small></li>
+    {% endfor %}
+  </ul>
+  <p class="hint">Indian time, calculated with Swiss Ephemeris for {{ city_name }}. In another city the sunrise can move a day or an hour.</p>
+</section>
+
+<section class="sheet narrow free" aria-labelledby="own-title">
+  <h2 id="own-title">These days are the same for everybody. Your year is not.</h2>
+  {{ paid_note("This is a separate report. The free part of this page works without it.") }}
+  <p>The {{ report.title }} reads your own chart: your best months for love, work and money, the planet that leads your year, and the dates of the larger changes. It has its own file for your calendar too.</p>
+  {% if sales_on %}
+  <p><a class="button" href="{{ url_for('home', report=report.id, _anchor='birth') }}">See my year, {{ report.price|rupees }}</a></p>
+  <p class="hint">You make a free kundli first.{% if test_mode %} This site is in test mode, so no real money is taken.{% endif %}</p>
+  {% endif %}
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">See a complete sample</a></p>
+</section>
+
+<section class="sheet narrow free" aria-labelledby="rule-title">
+  <h2 id="rule-title">How the day is chosen</h2>
+  <p>A tithi can begin at any hour, so almanacs need a rule for the day. We use these:</p>
+  <ul class="plain-list">
+    {% for rule in page.rules %}
+    <li>{{ rule }}</li>
+    {% endfor %}
+  </ul>
+  {% if page.kind != "amavasya" %}
+  <p class="note-line"><strong>Fasting is a choice.</strong> Children, older people and anyone who is pregnant, ill or on medicine eat as usual or ask a doctor first.</p>
+  {% endif %}
+  <p class="more">{% for item in others %}<a href="{{ url_for(item.kind, city=city) }}">{{ item.title }} dates</a>{% endfor %}<a href="{{ url_for('festivals', city=city) }}">Festival dates</a><a href="{{ url_for('panchang_start') }}">Today's panchang</a></p>
+</section>
+{% endblock %}

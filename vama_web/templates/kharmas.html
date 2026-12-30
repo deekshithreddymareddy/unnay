@@ -1,0 +1,70 @@
+{# Kharmas: its times, what waits and the first good dates. Expects what
+   kharmas() in kharmas_page.py gives. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import paid_note with context %}
+{% block title %}Kharmas {{ years }}: start and end date, and the first good dates | {{ site_name }}{% endblock %}
+{% block description %}Kharmas {{ years }}: {{ first.days }}. What waits, what goes on, and the next good dates for a wedding, a home, a shop, property or a vehicle.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="kharmas-title">
+  <h1 id="kharmas-title">Kharmas {{ years }}: when it begins and ends</h1>
+  {% if first.now %}
+  <p class="result">Kharmas ends on {{ first.end }}</p>
+  <p>It began on {{ first.start }}, when the Sun entered {{ first.sign }}.</p>
+  {% else %}
+  <p class="result">No Kharmas now</p>
+  <p>The next one begins on <strong>{{ first.start }}</strong> and ends on {{ first.end }}.</p>
+  {% endif %}
+  <p>In these weeks many families begin nothing new. They hold no wedding, do not move home and open no shop. Kharmas comes twice a year, while the Sun is in Dhanu (Sagittarius) or Meena (Pisces).</p>
+  <p class="actions"><a class="button quiet" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></p>
+</article>
+
+<section class="sheet narrow free" aria-labelledby="after-title">
+  <h2 id="after-title">{{ "The first good dates after Kharmas" if first.now else "The next good dates" }} in {{ city_name }}</h2>
+  <ul class="dates-list">
+    {% for item in dates %}
+    <li><a href="{{ item.url }}"><strong>{{ item.title }}</strong></a><time datetime="{{ item.row.iso }}">{{ item.row.date }}</time><small>{{ item.row.weekday }}, {{ item.row.hours }}, {{ item.row.star }}</small></li>
+    {% endfor %}
+  </ul>
+  <p class="hint">More dates, also earlier ones that the books only allow, stand behind each link.</p>
+  <form class="date-city" action="{{ url_for('kharmas') }}" method="get">
+    <label><span>City</span><select name="city">{% for id, text in cities.items() %}<option value="{{ id }}"{% if id == city %} selected{% endif %}>{{ text }}</option>{% endfor %}</select></label>
+    <button class="button quiet" type="submit">Show dates</button>
+  </form>
+  {{ paid_note("This is a separate report. The free part of this page works without it.") }}
+  <p>These dates are the same for everybody in {{ city_name }}. A priest also counts from your birth star. The {{ report.title }} does this for the next 90 days and names ten dates, those outside Kharmas first.</p>
+  {% if sales_on %}
+  <p><a class="button" href="{{ url_for('home', report=report.id, _anchor='birth') }}">Check my own dates, {{ report.price|rupees }}</a></p>
+  <p class="hint">You make a free kundli first.{% if test_mode %} This site is in test mode, so no real money is taken.{% endif %}</p>
+  {% endif %}
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">See a complete sample</a></p>
+</section>
+
+<section class="sheet narrow free" aria-labelledby="times-title">
+  <h2 id="times-title">All times of the next two years</h2>
+  <ul class="dates-list one-column">
+    {% for item in rows %}
+    <li><strong>{{ item.name }}{% if item.now %} <span class="tag">Now</span>{% endif %}</strong><small>{{ item.start }} to {{ item.end }}</small></li>
+    {% endfor %}
+  </ul>
+  <p class="hint">Indian time. They are the moments when the Sun enters and leaves the sign, by the Lahiri ayanamsa. Good dates begin again on the day after the end.</p>
+</section>
+
+<section class="sheet narrow free" aria-labelledby="waits-title">
+  <h2 id="waits-title">What waits, and what goes on</h2>
+  <ul class="plain-list">
+    <li><strong>Weddings wait.</strong> The old wedding rule leaves out the same two signs (Muhurta Chintamani 6.13), so our <a href="{{ url_for('wedding_dates_start') }}">wedding dates</a> never fall in Kharmas.</li>
+    <li><strong>A new home, a shop, property and vehicles</strong> are a custom. We found no such rule for them in the two old books we use. Many families wait, and others go by a good day. Our <a href="{{ url_for('muhurat_index') }}">lists of good dates</a> mark these days, so you can decide.</li>
+    <li><strong>Daily life goes on:</strong> work, study, travel, worship and giving. A doctor, an exam or a repair never waits for Kharmas.</li>
+  </ul>
+  <h3>In the South</h3>
+  <p>The December weeks are Dhanurmasam or Margazhi there, a month of prayer. Weddings usually wait in it too.</p>
+  <h3>Is it the same as Adhik maas?</h3>
+  <p>No. Adhik maas is an extra lunar month that comes about every third year. Kharmas follows the Sun and comes twice every year. Some people call both of them Malmas.</p>
+  <h3>Where the name comes from</h3>
+  <p>Khar means donkey. In a popular story, donkeys pull the chariot of the Sun for a month while his horses rest. It is a story, and nothing in it is a reason to be afraid.</p>
+  <p class="more"><a href="{{ url_for('chaturmas') }}">Chaturmas and other waiting times</a><a href="{{ url_for('panchang_start') }}">Today's panchang</a><a href="{{ url_for('muhurat_index') }}">Good dates (muhurat)</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,188 @@
+/* The shop: the list of paid reports on the first page and on a kundli page,
+   and the drawn covers wherever a report is chosen or handed over. Every report
+   is a book with a cover of its own (_covers.svg). Beside the cover stands the
+   question it answers and an answer. The ground of a cover is its topic. */
+
+.cover { display: block; flex: none; width: 5rem; height: auto; aspect-ratio: 3 / 4; border-radius: 2px 5px 5px 2px; box-shadow: 0 1px 2px rgb(27 24 69 / .3), 0 .5rem .9rem -.45rem rgb(27 24 69 / .55); }
+#cover-numerology text { font: 700 1.0625rem var(--display); text-anchor: middle; }
+
+/* How tall the list is at each width, for the time before it is laid out
+   (content-visibility in style.css). With a wrong guess a jump to the end of
+   the page would stop too early. */
+#reports.offers { contain-intrinsic-size: auto 325rem; }
+@media (max-width: 22.49rem) { #reports.offers { contain-intrinsic-size: auto 400rem; } }
+@media (min-width: 46rem) { #reports.offers { contain-intrinsic-size: auto 192rem; } }
+@media (min-width: 70rem) { #reports.offers { contain-intrinsic-size: auto 160rem; } }
+
+/* The buttons for one topic and the way to all twelve */
+.shop-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+.topics { display: flex; flex-wrap: wrap; gap: .5rem; }
+.topics label { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border-radius: 1.375rem; background: var(--surface); box-shadow: inset 0 0 0 1px var(--field); font-weight: 600; cursor: pointer; }
+.topics input:checked + label { background: var(--ink); box-shadow: none; color: #fff; }
+.topics input:focus-visible + label { outline: 3px solid var(--ink); outline-offset: 2px; }
+/* An old browser cannot hide the other cards, so it shows no buttons. */
+@supports not selector(:has(a)) { .topics { display: none; } }
+/* A card that a link leads to is shown whatever topic is chosen. */
+#reports:has(#topic-love:checked) .books > :not(.about-love, :target),
+#reports:has(#topic-work:checked) .books > :not(.about-work, :target),
+#reports:has(#topic-dates:checked) .books > :not(.about-dates, .about-year, :target),
+#reports:has(#topic-self:checked) .books > :not(.about-self, :target) { display: none; }
+
+.to-bundle { display: flex; align-items: center; gap: .9rem; min-height: 4rem; padding: .6rem 2.5rem .6rem .9rem; border-radius: var(--round); background: var(--night); color: #fff; line-height: 1.3; text-decoration: none; position: relative; }
+.to-bundle::after { content: ""; position: absolute; right: 1.25rem; top: 50%; width: .55rem; height: .55rem; border: solid var(--marigold); border-width: 0 2.5px 2.5px 0; transform: translateY(-65%) rotate(45deg); }
+.to-bundle strong { display: block; font: 600 1.1875rem/1.2 var(--display); }
+.to-bundle small { color: var(--on-night); font-size: var(--size-small); }
+.to-bundle:hover strong { text-decoration: underline; text-underline-offset: .2em; }
+.few-books { display: flex; flex: none; }
+.few-books .cover { width: 2.1rem; box-shadow: 0 0 0 1.5px var(--night); }
+.few-books .cover + .cover { margin-left: -.8rem; }
+
+/* What all cards share. The button is stretched over the card. */
+.card { position: relative; background: var(--surface); border-radius: var(--round); box-shadow: inset 0 0 0 1px var(--line), var(--rise); transition: box-shadow .2s; }
+.card p { line-height: 1.4; }
+.card .hook { margin: 0; font: 600 1.25rem/1.15 var(--display); text-wrap: balance; }
+.card-foot strong { font: 600 1.5rem/1 var(--display); }
+.card-foot a { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+.card form { width: 100%; }
+.get { width: 100%; }
+.get::after { content: ""; position: absolute; inset: 0; border-radius: var(--round); }
+.get:focus-visible { outline: 0; }
+.get:focus-visible::after { outline: 3px solid var(--ink); outline-offset: 2px; }
+.card:target { box-shadow: 0 0 0 3px var(--marigold); }
+/* The whole card can be pressed: its edge says so. */
+@media (hover: hover) {
+  .card:hover { box-shadow: inset 0 0 0 1.5px var(--primary), 0 .5rem 1.5rem -.75rem var(--shadow); }
+}
+
+/* A book: on a phone the cover on the left, with the sample below it, and the
+   words on the right. Every card has the same things in the same places. */
+.books { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+.book { display: grid; grid-template-columns: 5.25rem minmax(0, 1fr) auto; grid-template-rows: auto auto auto 1fr auto; column-gap: .9rem; padding: 1rem 1rem .75rem; }
+.book > .cover { grid-area: 1 / 1 / 5 / 2; width: 100%; }
+.book > .hook { grid-area: 1 / 2 / 2 / -1; }
+.opens { grid-area: 2 / 2 / 3 / -1; min-width: 0; margin-top: .3rem; }
+.asks { color: var(--ink); }
+.card .answer { margin-top: .35rem; line-height: 1.25; }
+.answer small, .book .found strong { display: block; color: var(--gold-ink); font-size: var(--size-small); font-weight: 400; line-height: 1.3; }
+.answer strong, .answer-lines { font: 600 1.0625rem/1.25 var(--display); text-wrap: balance; }
+.book > .found { grid-area: 3 / 2 / 4 / -1; align-self: start; margin-top: .4rem; padding: .4rem .6rem; line-height: 1.3; }
+.card-facts { grid-area: 4 / 2 / 5 / -1; align-self: end; margin-top: .35rem; color: var(--muted); font-size: var(--size-small); line-height: 1.3; }
+.book .card-foot { display: contents; }
+.book .card-foot strong { grid-area: 5 / 2; align-self: center; margin-top: .35rem; font-size: 1.4375rem; }
+.book .card-foot a { grid-area: 5 / 1; align-self: center; margin-top: .35rem; font-size: var(--size-small); white-space: nowrap; }
+.book > form, .book > .get { grid-area: 5 / 3; align-self: center; width: auto; margin-top: .35rem; }
+/* Twelve full buttons in a list would all shout. The colour comes when a card is pointed at. */
+.book .get { min-height: 2.75rem; padding-inline: .9rem; background: var(--surface); color: var(--primary); font-size: 1rem; box-shadow: inset 0 0 0 1.5px var(--primary); }
+.book:hover .get { background: var(--primary-lit); color: var(--on-primary); box-shadow: none; }
+/* A short answer stands beside its label on a phone, a longer one below it. */
+@media (max-width: 69.99rem) {
+  .books .answer small { display: inline; margin-right: .3rem; }
+  .books .answer strong { display: inline-block; }
+}
+/* On the narrowest phones the button has a line of its own. */
+@media (max-width: 22.49rem) {
+  .book { grid-template-columns: 4.75rem minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto auto; }
+  .book .card-foot strong { justify-self: end; }
+  .book > form, .book > .get { grid-area: 6 / 1 / 7 / -1; width: 100%; }
+}
+
+/* All twelve in one order: twelve books on the one night-blue card */
+.card.bundle { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-top: 1.5rem; scroll-margin-top: 4rem; padding: 1.5rem 1.25rem; background: var(--night); box-shadow: none; }
+.card.bundle .hook { font-size: 2rem; }
+.bundle-promise { margin-top: .4rem; color: var(--on-night); }
+.bundle-books { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem .9rem; }
+.bundle-books li { display: flex; align-items: center; gap: .65rem; color: #fff; font-weight: 600; font-size: var(--size-small); line-height: 1.25; text-wrap: balance; }
+.bundle-books .cover { width: 2.6rem; box-shadow: none; }
+.bundle-buy { display: grid; gap: .75rem; align-content: start; }
+.bundle-price { display: flex; align-items: baseline; gap: .6rem; color: var(--on-night); }
+.bundle-price strong { color: #fff; font: 600 3rem/1 var(--display); }
+.card .bundle-saving { color: var(--on-night); line-height: 1.45; }
+.bundle-saving strong { color: #8fe0b4; }
+.bundle-saving span { display: block; font-size: var(--size-small); }
+.card.bundle .get { min-height: 3.25rem; background: var(--marigold); color: #201c3f; }
+.card.bundle:hover .get { background: #ffd06a; }
+.card.bundle .get:focus-visible::after { outline-color: var(--marigold); outline-offset: 4px; }
+.bundle-facts { display: flex; flex-wrap: wrap; gap: .3rem 1.25rem; color: var(--on-night); font-size: var(--size-small); line-height: 1.35; }
+.bundle-facts li { display: flex; align-items: center; gap: .5rem; }
+.bundle-facts svg { flex: none; width: 1.125rem; height: 1.125rem; fill: none; stroke: var(--marigold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Below it: three of your own choice */
+.more-offers { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; margin-top: .75rem; }
+.answer-lines { display: grid; gap: .15rem; }
+.any-three { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem .9rem; align-content: start; align-items: center; padding: 1rem; }
+.any-three > * { grid-column: 1 / -1; }
+.any-three > .hook { grid-area: 1 / 1; font-size: 1.4375rem; }
+.three-books { grid-area: 1 / 2; justify-self: end; width: 6rem; height: 4rem; fill: none; stroke: var(--primary); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.three-books path:first-child { fill: var(--primary-pale); stroke-dasharray: 5 6; }
+.any-three > .card-foot { grid-area: auto / 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5rem; color: var(--muted); }
+.any-three > .card-foot strong { color: var(--ink); }
+.any-three > .get { grid-column: 2; width: auto; padding-inline: 1.1rem; }
+
+@media (min-width: 46rem) {
+  .books { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .about-year { grid-column: 1 / -1; }
+  .bundle-books { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem .9rem; }
+  .bundle-books li { flex-direction: column; align-items: flex-start; gap: .6rem; }
+  .bundle-books .cover { width: 100%; }
+  .card.bundle { padding: 2rem; }
+}
+
+@media (min-width: 70rem) {
+  .shop-top { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  /* Four books in a row. The open book lies on the ground of its topic: the
+     cover on the left, the question with its answer on the right page. The rows
+     of the four cards share their heights, where the browser can do that. */
+  .books { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 1rem; margin-bottom: -1.25rem; }
+  .books > .book:not(.about-year) { grid-template-columns: 6.5rem minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto auto; grid-row: span 6; margin-bottom: 1.25rem; column-gap: 0; padding: 0 .85rem 1rem; }
+  @supports (grid-template-rows: subgrid) {
+    .books > .book:not(.about-year) { grid-template-rows: subgrid; }
+  }
+  .books > .book:not(.about-year)::before { content: ""; grid-area: 1 / 1 / 2 / -1; margin-inline: -.85rem; border-radius: var(--round) var(--round) 0 0; background: var(--ground); }
+  .books > .about-love { --ground: #f6e3e7; }
+  .books > .about-work { --ground: #e2e7f8; }
+  .books > .about-dates { --ground: #dcefe9; }
+  .books > .about-self { --ground: #eee4f5; }
+  .books > .book:not(.about-year) > .cover { grid-area: 1 / 1; align-self: center; margin-block: 1.1rem; z-index: 1; }
+  .books > .book:not(.about-year) > .opens { grid-area: 1 / 2; align-self: center; min-height: 8.1rem; margin: 1.1rem 0; padding: .5rem .5rem .5rem .75rem; border-radius: 0 5px 5px 0; display: grid; align-content: start; background: #fff; box-shadow: 0 1px 2px rgb(27 24 69 / .2), 0 .5rem .9rem -.6rem rgb(27 24 69 / .5); }
+  .books .asks { color: var(--muted); font-size: var(--size-small); line-height: 1.25; }
+  .books .answer strong { font-size: 1rem; line-height: 1.2; }
+  .books > .book:not(.about-year) > .hook { grid-area: 2 / 1 / 3 / -1; margin-top: .9rem; }
+  .books > .book:not(.about-year) > .found { grid-area: 3 / 1 / 4 / -1; margin-top: .5rem; }
+  .books > .book:not(.about-year) > .only-asks { align-content: center; }
+  .books .only-asks .asks { color: var(--ink); font: 600 1.125rem/1.25 var(--display); text-wrap: balance; }
+  .books > .book:not(.about-year) > .card-facts { grid-area: 4 / 1 / 5 / -1; align-self: start; margin-top: .3rem; }
+  .books > .book:not(.about-year) > .card-foot { grid-area: 5 / 1 / 6 / -1; display: flex; justify-content: space-between; align-items: center; margin-top: .4rem; }
+  .books .card-foot a { font-size: 1rem; }
+  .books > .book:not(.about-year) > form, .books > .book:not(.about-year) > .get { grid-area: 6 / 1 / 7 / -1; width: 100%; }
+  .books .card-foot :is(strong, a) { margin-top: 0; }
+
+  /* The year has a row of its own, laid out like a book on a phone. */
+  .books > .about-year { grid-template-columns: 6.75rem minmax(0, 1fr) auto; column-gap: 1.25rem; margin-bottom: 1.25rem; padding: 1.25rem; }
+  .card.bundle { grid-template-columns: 19.5rem minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 1.25rem 3rem; padding: 2.5rem; }
+  .card.bundle .hook { font-size: 2.375rem; }
+  .bundle-books { grid-area: 1 / 2 / 3 / 3; align-content: start; }
+  .more-offers { margin-top: 1rem; }
+  .any-three { padding: 1.25rem; }
+}
+@media (forced-colors: active) {
+  .bundle-facts svg, .three-books { stroke: CanvasText; }
+  .topics input:checked + label { outline: 3px solid Highlight; }
+}
+
+/* The same covers where reports are chosen, looked into and handed over */
+.choice .cover { width: 2.4rem; }
+.pick-three .choice { padding-block: .6rem; }
+.pick-three .choice > span { font-weight: 600; }
+.pick-three .choice small { font-weight: 400; }
+.inside-reports summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .1rem .8rem; padding-block: .6rem; }
+.inside-reports summary .cover { grid-row: 1 / 3; width: 2.4rem; }
+.inside-reports summary h3 { align-self: end; }
+.inside-reports summary h3:last-child { grid-row: 1 / 3; align-self: center; }
+.inside-reports summary .tag { grid-area: 2 / 2; justify-self: start; align-self: start; }
+.inside-reports summary::after { grid-area: 1 / 3 / 3 / 4; }
+/* What is about to be paid, as a row of books. Later the shelf shows them. */
+.cover-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; max-width: 24rem; margin-block: .5rem .7rem; }
+.cover-row .cover { width: 100%; }
+@media (min-width: 46rem) {
+  .cover-row { grid-template-columns: repeat(12, minmax(0, 3.5rem)); max-width: none; }
+}

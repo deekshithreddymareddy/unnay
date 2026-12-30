@@ -1,0 +1,51 @@
+{# The free page "Exam timing": the birth form.
+   Expects: values, errors, choices, clock_choices, months, report, and
+   exam_share and study_share (the shares in exam_timing.py). #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import free_here, paid_extra with context %}
+{% block title %}Exam timing by kundli: when to study, when to sit | {{ site_name }}{% endblock %}
+{% block description %}Free: the half-year your birth chart favours for an exam or interview, the one for study, and how you learn best. No sign-up, nothing saved.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('exam_timing_answer') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>When should I sit my exam?</h1>
+  <p>See the half-year your chart favours for an exam or an interview, the one for study, and the way of learning that suits you.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  {{ free_here("the half-years for an exam and for study, and how you learn best") }}
+  <button class="button" type="submit">Show my free answer</button>
+  <p class="hint after">For ages {{ minimum_age }} and over.</p>
+  {{ paid_extra(report, "the months from and to, with a score for each of 60 months") }}
+</form>
+
+<section class="sheet narrow free" aria-labelledby="how-title">
+  <h2 id="how-title">How exam timing is read in a kundli</h2>
+  <p>An exam has two sides, and each has its own houses. We look for the next time in which a planet that rules one of them leads your dasha.</p>
+  <ul class="plain-list">
+    <li><strong>The exam or the interview:</strong> the 6th house, which is read for competition, and the 10th house of career.</li>
+    <li><strong>Study:</strong> the 4th house of education, the 5th of learning and the 9th of higher learning. Jupiter in the 5th or 9th sign from your Moon counts too.</li>
+  </ul>
+  <p>The houses follow Brihat Parashara Hora Shastra. No old book knows an exam of today, so the way we use them for one is modern practice.</p>
+  <h2>For which exams?</h2>
+  <p>For every exam that adults sit: UPSC, state services, SSC, banking, railways, CA, CS, GATE, CAT, UGC NET, a university degree or a test at work. The chart does not know which one it is.</p>
+  <h2>What if my exam lies outside the window?</h2>
+  <p>Sit it all the same. The date is set for everybody, marks decide, and people pass in every month of the year. Use a window for what you can choose, such as which attempt gets your full strength, when a course begins, or when you take leave from work.</p>
+  <h2>How common is such a window?</h2>
+  <p>Very common. In 4,000 random charts of people from 19 to 60, {{ exam_share }} of 100 had a window for an exam within 12 months, and {{ study_share }} of 100 had one for study. So a window gives you no lead over others.</p>
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a><a href="{{ url_for('government_job') }}">Will I get a government job?</a><a href="{{ url_for('job_timing') }}">When will I get a job?</a></p>
+</section>
+{% endblock %}

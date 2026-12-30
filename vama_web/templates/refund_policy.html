@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Refund policy | {{ site_name }}{% endblock %}
+{% block description %}When {{ site_name }} refunds a report, when it does not, and how to ask.{% endblock %}
+{% block main %}
+<article class="sheet text">
+  <h1>Refund policy</h1>
+  <p class="hint">Last updated 26 December 2026</p>
+  {% if not sales_on %}
+  <p><strong>No reports are on sale at the moment.</strong> The policy below applies when they are.</p>
+  {% elif test_mode %}
+  <p><strong>This site is in test mode. No real money is taken, so there is nothing to refund.</strong> The policy below applies to real payments.</p>
+  {% endif %}
+
+  <h2>You get a full refund if</h2>
+  <ul>
+    <li>you paid and we could not deliver your report. Please use the "Try again" button on your order page first. It costs nothing.</li>
+    <li>your report was not ready within 24 hours of the payment, although we had all your answers, and you no longer want it.</li>
+    <li>the report has a fault, or lacks something that its page promised, and we cannot put it right within 7 days of your message.</li>
+    <li>you bought all {{ bundle.count }} reports together and we could not deliver every one of them. A report that still waits for an answer from you, such as your partner's birth details, is written as soon as you give it.</li>
+    <li>you paid more than once for the same order. We refund every extra payment.</li>
+    <li>the report was made for different birth details from those shown on your order page.</li>
+    <li>you gave a report as a gift and it has not been opened yet. Once it is refunded, the gift can no longer be opened.</li>
+    <li>you bought a report pack and none of its credits has been used yet. Once it is refunded, the pack is closed and its code stops working.</li>
+  </ul>
+
+  <h2>You get part of the money back if</h2>
+  <ul>
+    <li>we close your report pack because its rules were broken. We refund the credits not yet used, each at the price you paid for the pack divided by its number of credits. Reports already made stay available.</li>
+  </ul>
+
+  <h2>We do not refund if</h2>
+  <ul>
+    <li>the report was delivered and you changed your mind or do not agree with it. It is made for you straight after you pay. You can read a <a href="{{ url_for('sample_report') }}">sample of every report</a> before you buy.</li>
+    <li>something in the report did not happen. A report describes tendencies, not certain events.</li>
+    <li>the birth details or other answers you entered and confirmed were wrong.</li>
+    <li>a gift has been opened. From then on it is the report of the person who opened it, under the same rules as any other.</li>
+    <li>a credit of a report pack has been used. The other credits keep working and do not expire.</li>
+  </ul>
+
+  <h2>How to ask</h2>
+  {% if not config.CONTACT %}
+  <p>This site has no contact address yet. One will be added before real payments are taken.</p>
+  {% endif %}
+  <p>{% if config.CONTACT %}<a href="{{ url_for('contact') }}">Contact us</a>{% else %}Contact us{% endif %} with your order number. It starts with VA and is on your order page. For a gift, send the order number of the gift, not the gift code. For a pack, send the order number of the pack, never the pack code. We answer within 48 hours. If a refund is due, we start it within 5 working days, and it goes back to the account or card you paid with. Banks usually need another 5 to 7 working days.</p>
+  <p>{% if config.CONTACT %}Not content with our answer? See <a href="{{ url_for('contact', _anchor='complaints') }}">how we handle complaints</a>. {% endif %}This policy does not take away any right that consumer law gives you.</p>
+
+  <h2>Before you pay</h2>
+  <p>You can leave an order at any time before you pay. It costs nothing, and there is no charge for cancelling.</p>
+
+  <h2>If a payment fails</h2>
+  <p>If money left your account but the order page says the payment did not go through, wait a few minutes and reload the page before you pay again. If it stays that way, contact us.</p>
+</article>
+{% endblock %}

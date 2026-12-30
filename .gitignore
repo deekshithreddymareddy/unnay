@@ -1,0 +1,28 @@
+.venv/
+venv/
+.venv-pyjhora/
+__pycache__/
+.pytest_cache/
+# .env has the secrets. A copy such as .env.txt has them too.
+.env
+.env*
+!.env.example
+.claude/settings.local.json
+
+# Local database and scratch output
+instance/
+tmp/
+backups/
+*.db
+*.db[-.]*
+*.sqlite*
+*.log
+*.log.*
+logs/
+
+# Pictures of the site, made by scripts/take_screenshots.py
+screenshots/
+premium_screenshots/
+phase6_screenshots/
+final_screenshots/
+debug_screenshots/

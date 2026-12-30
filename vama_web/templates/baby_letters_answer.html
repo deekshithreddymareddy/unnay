@@ -1,0 +1,40 @@
+{# The first letters for a baby's name: the answer. Nothing was saved. Expects:
+   first (the checked form values), found (NameSounds of vama/baby_name.py),
+   star, star_page, rashi, sign, since, until, whatsapp, year and
+   first_city (for the page of dates). #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import kundli_button with context %}
+{% block title %}Your baby's name letters | {{ site_name }}{% endblock %}
+{% block description %}The first letters for a baby's name, worked out from the birth details and not saved.{% endblock %}
+{% block head %}
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% macro letters(items) %}
+<p class="sounds-line">{% for sound in items %}<span>{{ sound.text }} <span lang="hi">{{ sound.letter }}</span></span>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+{% endmacro %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">The name begins with</h1>
+  <p class="result">{{ found.own.text }} <span lang="hi">{{ found.own.letter }}</span></p>
+  <p>The Moon was in <a href="{{ url_for('learn_page', slug=star_page) }}">{{ star }}</a> at birth, and the rashi is {{ rashi }} ({{ sign }}).</p>
+  <p class="note-line">This holds for a birth from {{ since }} to {{ until }}. Earlier the sound is {{ found.before.text }} <span lang="hi">{{ found.before.letter }}</span>, later {{ found.after.text }} <span lang="hi">{{ found.after.letter }}</span>.</p>
+  <h2>If you want more choice</h2>
+  <p>Many families take any of the four sounds of the birth star:</p>
+  {{ letters(found.star) }}
+  <p>Some go by the rashi and take any of its nine sounds:</p>
+  {{ letters(found.sign) }}
+  <p>A few old sounds, such as Nga and Nya, begin hardly any name today. It is a custom and not a duty: a name that the family loves is a good name with any letter.</p>
+  <p class="actions"><a class="button" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send the letters on WhatsApp</a></p>
+  <p class="hint">The message has the letters and the birth star, but no birth date, time or place.</p>
+  <p class="more"><a href="{{ url_for('baby_letters') }}">Another birth</a><a href="{{ url_for('baby_letters', _anchor='letters') }}">The letters of all 27 nakshatras</a></p>
+</article>
+
+<section class="sheet narrow free further" aria-labelledby="day-title">
+  <h2 id="day-title">On which day?</h2>
+  <p>Many families hold the naming ceremony on the 11th or 12th day after the birth and need no other date. If it is later, see the good dates for your city.</p>
+  <p><a class="button" href="{{ url_for('muhurat', name='naming-ceremony', year=year, city=first_city) }}">Naming ceremony dates</a></p>
+  {{ kundli_button(first, "Make the baby's free kundli") }}
+  <p class="hint">A kundli gets a private link, and we delete it after 30 days.</p>
+</section>
+{% endblock %}

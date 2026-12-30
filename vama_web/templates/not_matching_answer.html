@@ -1,0 +1,52 @@
+{# The four usual reasons for "kundli not matching", for two people. Expects:
+   result, summary, reasons, counts, verse (a rule with a source sets a 0
+   aside), consent, stands, side, first and second (the checked values),
+   report, link and whatsapp (see not_matching.py). #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% from "_star_field.html" import pass_on with context %}
+{% block title %}Kundli not matching? {{ result }} | {{ site_name }}{% endblock %}
+{% block description %}The four usual reasons for the words "kundli not matching", looked at for two charts.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">Kundli not matching?</h1>
+  <section class="window" aria-label="Your answer">
+    <p class="dates">{{ result }}</p>
+    <p><strong>{{ summary }}</strong></p>
+  </section>
+  <h2>The four usual reasons</h2>
+  <ul class="signs-met year-sides">
+    {% for reason in reasons %}
+    <li><p><strong>{{ reason.name }}</strong> <span class="tag{% if reason.state != stands %} plain{% endif %}">{{ reason.state }}</span></p><p>{{ reason.text }}</p></li>
+    {% endfor %}
+  </ul>
+  <h2>The same pair, counted another way</h2>
+  {% if counts.same %}
+  <p>All of these counts give the same total here.</p>
+  {% else %}
+  <p>If somebody else has another total, look here for the cause.</p>
+  {% endif %}
+  <table>
+    <thead><tr><th scope="col">Count</th><th scope="col">Total</th></tr></thead>
+    <tbody>
+      {% for name, total in counts.rows %}
+      <tr{% if loop.first %} class="current"{% endif %}><th scope="row">{{ name }}</th><td class="points">{{ total }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p>{{ counts.time_line }} Mangal dosha is also counted from the lagna, which changes about every two hours.</p>
+  <h2>What to ask at home</h2>
+  <ul class="plain-list">
+    <li>Which of the four reasons is meant? The words alone do not say it.</li>
+    <li>Which birth times were used, and who was counted as the groom?</li>
+    <li>Were the exceptions looked at?</li>
+  </ul>
+  <p>{{ consent }}</p>
+  {{ pass_on(whatsapp, link) }}
+  <p class="more"><a href="{{ url_for('not_matching') }}">Check another pair</a><a href="{{ url_for('guna_meaning') }}">What does our score mean?</a><a href="{{ url_for('parents_agree') }}">Will my parents agree?</a><a href="{{ url_for('love_match') }}">Love compatibility</a><a href="{{ url_for('wedding_dates_start') }}">Wedding dates</a></p>
+</article>
+{{ go_further(report, first, "the first person's", second, side, lines=lines) }}
+{% endblock %}

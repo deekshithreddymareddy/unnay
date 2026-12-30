@@ -1,0 +1,52 @@
+{# Paying through the owner's fixed payment link (PAYMENT_MODE=manual_link, see
+   manual_pay_page.py). Shown on the page of an order, a gift or a pack after
+   Pay was pressed. The owner finds the payment by the order number in its note
+   and marks the order paid by hand. Expects: order, pay_by_link, pay_upi_id
+   and pay_upi_name (for a UPI link, which a computer cannot open),
+   pay_mail_on, and after a wrong address pay_mail_error and
+   pay_mail_address. #}
+{% set waits_for = "the link to your gift" if order.is_gift else "your pack code" if order.is_pack else "your report link" %}
+{% set shows = "the gift link and code" if order.is_gift else "the pack code" if order.is_pack else "your report" %}
+<section class="sheet stack pay-by-link" id="pay-by-link" aria-labelledby="pay-by-link-title">
+  <h2 id="pay-by-link-title">Pay {{ order.amount|rupees }} with our payment link</h2>
+  <ol class="steps pay-steps">
+    <li>{% if pay_upi_id %}Pay exactly <strong>{{ order.amount|rupees }}</strong> by UPI to <strong class="upi-id">{{ pay_upi_id }}</strong>{% if pay_upi_name %} ({{ pay_upi_name }}){% endif %}.{% else %}Open the payment link and pay exactly <strong>{{ order.amount|rupees }}</strong>.{% endif %}</li>
+    <li>Write the order number <strong class="order-code">{{ order.code }}</strong> in the payment note. It is how we find your payment.</li>
+    <li>Come back to this page. Once the payment is checked, it shows {{ shows }}.</li>
+  </ol>
+  {% if pay_upi_id %}
+  <p class="no-print"><a class="button wide" href="{{ pay_by_link }}" rel="noopener noreferrer">Open your UPI app</a></p>
+  <p class="hint">The button works on a phone with a UPI app. On a computer, open any UPI app on your phone, choose to pay a UPI ID and type <strong class="upi-id">{{ pay_upi_id }}</strong>.</p>
+  {% else %}
+  <p class="no-print"><a class="button wide" href="{{ pay_by_link }}" rel="noopener noreferrer">Open the payment link</a></p>
+  {% endif %}
+  {% if pay_mail_on %}
+  <p><strong>We check payments by hand, usually within a few hours; {{ waits_for }} comes by email.</strong></p>
+  {% if order.mail_waiting %}
+  <div class="state state-good" role="status">
+    <p>We will email the link to the address you gave, once the payment is checked. Then the address is deleted.</p>
+    <form class="no-print" method="post" action="{{ url_for('save_pay_mail', token=order.token) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="forget" value="yes">
+      <button class="button quiet">Delete my address</button>
+    </form>
+  </div>
+  {% else %}
+  <form class="stack no-print" method="post" action="{{ url_for('save_pay_mail', token=order.token) }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field{% if pay_mail_error %} has-error{% endif %}">
+      <label for="pay-mail">Your email address</label>
+      <input id="pay-mail" name="email" type="email" maxlength="254" autocomplete="email" value="{{ pay_mail_address or '' }}" aria-describedby="{{ 'pay-mail-error' if pay_mail_error else 'pay-mail-hint' }}"{% if pay_mail_error %} aria-invalid="true" autofocus{% endif %}>
+      {% if pay_mail_error %}
+      <p class="error" id="pay-mail-error">{{ pay_mail_error }}</p>
+      {% endif %}
+      <p class="hint" id="pay-mail-hint">Used for this one email. We keep it only until the email is sent, and never longer than {{ keep_days }} days.</p>
+    </div>
+    <button class="button quiet">Email me the link</button>
+  </form>
+  {% endif %}
+  {% else %}
+  <p><strong>We check payments by hand, usually within a few hours.</strong> Then this page shows {{ shows }}, so save its link now: bookmark it or copy it from the address bar.</p>
+  {% endif %}
+  <p class="hint">If you have already paid, do not pay again. A payment without the order number in its note can take longer to find.{% if config.CONTACT %} If your order still waits after a day, write to {{ config.CONTACT }} with order number {{ order.code }}.{% endif %}</p>
+</section>

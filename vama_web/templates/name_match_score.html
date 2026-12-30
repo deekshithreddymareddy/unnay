@@ -1,0 +1,38 @@
+{# Guna Milan by name: the result, which can be passed on. Expects: score
+   (name_score in name_match.py), chosen, report, link, whatsapp, reach_mark
+   and usual_mark. #}
+{% extends "base.html" %}
+{% from "_star_field.html" import matching_offer with context %}
+{% block title %}Guna Milan by name: {{ score.total }} of {{ score.most }} | {{ site_name }}{% endblock %}
+{% block description %}The 36-guna total of the two birth stars that belong to the first sounds of two names.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="score-title">
+  <h1 id="score-title">Guna Milan by name</h1>
+  <p class="result">{{ score.total }} of {{ score.most }} gunas</p>
+  <p><strong>{{ score.reading }}</strong> {{ score.line }}</p>
+  <ul class="plain-list">
+    {% for person in score.people %}
+    <li>{{ person.side }}: a name with {{ person.sound.text }} <span lang="hi">{{ person.sound.letter }}</span> stands for {{ person.star }}</li>
+    {% endfor %}
+  </ul>
+  <p class="note-line">This counts only if both names were chosen by the birth star. For other names it is the total of any two stars, and {{ reach_mark }} of such pairs reach {{ usual_mark }}. The birth details show the real stars.</p>
+  <p class="actions"><a class="button" href="{{ url_for('guna_milan') }}">Get the score from birth details</a> <a class="button quiet" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></p>
+  <p class="hint">The link holds the two sounds, but no name: <a class="long-link" href="{{ link }}">{{ link }}</a></p>
+  <h2>The eight kootas</h2>
+  <table>
+    <thead><tr><th scope="col">Koota</th><th scope="col">What it is read for</th><th scope="col">Points</th></tr></thead>
+    <tbody>
+      {% for row in score.rows %}
+      <tr><th scope="row">{{ row.name }}</th><td>{{ row.measures }}</td><td class="points">{{ row.points }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p>{{ score.zeros }}</p>
+  <p>{{ score.summary }} {{ score.consent }}</p>
+  <p class="more"><a href="{{ url_for('name_match', change=1, groom=chosen.groom, bride=chosen.bride) }}">Change a sound</a><a href="{{ url_for('name_match') }}">Match other names</a><a href="{{ url_for('star_match', groom=score.stars.groom, bride=score.stars.bride) }}">The ten poruthams of these stars</a><a href="{{ url_for('guna_meaning', score=score.total) }}">How common is {{ score.total }} of {{ score.most }}?</a></p>
+</article>
+{{ matching_offer(report, "A name can only point to a star. The report reads both full charts from the birth details and starts with a clear answer.") }}
+{% endblock %}

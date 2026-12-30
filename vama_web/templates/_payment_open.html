@@ -1,0 +1,17 @@
+{# A payment that was started and is not finished, on the page of an order, a
+   gift or a pack. With payment_waiting it reached the payment company, so the
+   buyer may have paid already. order.js looks again by itself (data-payment).
+   Expects: order, payment_state and payment_waiting (see shop.py). #}
+<div class="state state-bad" role="status" data-payment="{{ "waiting" if payment_waiting else "open" }}">
+  <p class="error">The payment is not complete yet.</p>
+  {% if payment_waiting %}
+  <p><strong>If money has left your account, do not pay again.</strong> The bank can need a few minutes to confirm it. This page then changes by itself; you can also reload it.</p>
+  <p>If you left the payment page without paying, you can pay now.</p>
+  {% else %}
+  <p>If you have already paid, wait a minute and reload this page. Otherwise you can continue.</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('pay', token=order.token) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="button wide">{{ "I have not paid yet: pay now" if payment_waiting else "Continue payment" }}</button>
+  </form>
+</div>

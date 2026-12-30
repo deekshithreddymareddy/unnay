@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Our method | {{ site_name }}{% endblock %}
+{% block description %}The tradition {{ site_name }} follows, how every free answer and report is scored, the old books behind the rules, and the known limits.{% endblock %}
+{% block main %}
+<article class="sheet text method">
+  <h1>Our method</h1>
+  <p>Everything on this site follows fixed rules. This page explains the main ones and names the old books behind them. The full list of points is in each answer, each report and its free sample, so you or your astrologer can check a result by hand.</p>
+
+  <nav class="contents" aria-labelledby="method-contents">
+    <h2 id="method-contents">On this page</h2>
+    <ul>
+      <li><a href="#tradition">The tradition we follow</a></li>
+      <li><a href="#positions">How the chart is calculated</a></li>
+      <li><a href="#free">How the free answers are made</a></li>
+      <li><a href="#books">What all paid reports share</a></li>
+      <li><a href="#reports">How the paid reports are scored</a></li>
+      <li><a href="#checks">How we check the results</a></li>
+      <li><a href="#sources">Sources</a></li>
+      <li><a href="#limits">Known limits</a></li>
+    </ul>
+  </nav>
+
+  <section id="tradition">
+    <h2>The tradition we follow</h2>
+    <p>Vedic astrology has several schools. We follow the Parashari school, named after the sage Parashara, and choose settings that are widely used in India:</p>
+    <table>
+      <tbody>
+        <tr><th scope="row">Zodiac</th><td>Sidereal, measured against the stars, with the Lahiri ayanamsa.</td></tr>
+        <tr><th scope="row">Houses</th><td>Whole sign. The sign that rises at birth is the whole 1st house, the next sign is the 2nd, and so on.</td></tr>
+        <tr><th scope="row">Sign lords</th><td>The seven planets from the Sun to Saturn. Rahu and Ketu rule no sign here: Mars rules Scorpio and Saturn rules Aquarius.</td></tr>
+        <tr><th scope="row">Aspects</th><td>Every planet aspects the 7th sign from it. Mars also aspects the 4th and 8th, Jupiter the 5th and 9th, and Saturn the 3rd and 10th. Rahu and Ketu are given no aspects.</td></tr>
+        <tr><th scope="row">Dasha</th><td>Vimshottari, counted from the Moon's birth star, with a year of 365.25 days.</td></tr>
+        <tr><th scope="row">Rahu and Ketu</th><td>The mean node.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="positions">
+    <h2>How the chart is calculated</h2>
+    <p>The birth time is first turned into world time, with the clock rules that were in force at that place on that day. Swiss Ephemeris, a precise astronomy library, then gives the position of each planet and of the rising degree.</p>
+    <ul>
+      <li><strong>D9 (Navamsa)</strong> cuts each sign into nine parts of 3°20'. The rule is in Brihat Parashara Hora Shastra 6.12. It is read for marriage (7.1-8) and, by common practice, for the inner strength of a planet.</li>
+      <li><strong>D10 (Dashamsa)</strong> cuts each sign into ten parts of 3°. Odd signs are counted from the sign itself, even signs from the 9th sign from it (6.13-14). It is read for work and position (7.1-8).</li>
+    </ul>
+  </section>
+
+  <section id="free">
+    <h2>How the free answers are made</h2>
+    <p>The free kundli and its answers use rules only.</p>
+
+    <h3>Your chart in brief</h3>
+    <p>The texts on the Moon sign, the birth star and the lagna are traits from Brihat Jataka, Phaladeepika, Jataka Parijata, Saravali and Horasara. The verse is printed under each one. We chose only calm traits of character. The books add that they hold fully only when the Moon and its sign are strong, which this short text does not test.</p>
+
+    <h3>Birth panchang</h3>
+    <p>These are the rules of Surya Siddhanta 2.64-69. The tithi counts the distance between the Moon and the Sun in steps of 12°, the karana in steps of 6°, and the yoga adds up both positions in steps of 13°20'. All are taken at the moment of birth. The Hindu weekday runs from sunrise to sunrise. Sunrise and sunset are for the upper edge of the Sun, as newspapers print them. Some almanacs use the middle of the Sun, which gives a sunrise a few minutes later.</p>
+
+    <h3>Current dasha</h3>
+    <p>A dasha lord brings up the houses it rules and the house it sits in (Brihat Parashara Hora Shastra, chapters 47 and 48). Rahu and Ketu are read through the house they sit in (34.16) and, as is common practice, through the lord of their sign. Chapter 47 also names signs of their own for them. We do not use those.</p>
+
+    <h3>Strongest planet</h3>
+    <p>Seven planets get points from this table. The conditions come from the old books. The number of points is our own choice.</p>
+    <table>
+      <tbody>
+        {% for row in strength_rules %}
+        <tr><th scope="row">{{ row.rule }}</th><td>{{ row.points }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h3>Ashtakavarga</h3>
+    <p>Each of the seven planets has its own table. In it, the seven planets and the lagna each give a point to certain signs, counted from where they stand. The tables are in Brihat Parashara Hora Shastra, chapter 66. Added up for all planets they always make 337 points, so an average sign has 28. The limits for strong and average signs are from Phaladeepika 24.37, and the same chapter reads houses 6, 8 and 12 in another way. Old books differ in a few places of the Moon and Venus tables, so another program can show a sign one to three points higher or lower.</p>
+
+    <h3>Sade Sati</h3>
+    <p>The time when Saturn passes through the sign before your Moon sign, the Moon sign itself and the sign after it. We follow Saturn through the sky and list every date on which it changes sign, also when it turns back for some months. Old books describe Saturn's passage from the Moon (Phaladeepika, chapter 26). The name Sade Sati is later tradition.</p>
+
+    <h3>Manglik</h3>
+    <p>Mars in house 1, 2, 4, 7, 8 or 12, counted from the lagna, the Moon and Venus, with three common cancellations. Traditions differ a lot here, and the kundli page shows which counting gave which answer.</p>
+
+    <h3>Kala Sarpa</h3>
+    <p>All seven planets on one side of the line between Rahu and Ketu. The old standard books do not contain this rule, and astrologers use it in different ways.</p>
+  </section>
+
+  <section id="books">
+    <h2>What all paid reports share</h2>
+    <h3>The meaning of a place</h3>
+    <p>What a planet tends to mean in a house or a sign, what a house lord brings to another house, and what the 27 birth stars stand for is written once and used in every report. The house tables follow Phaladeepika, chapter 8, and Brihat Parashara Hora Shastra, chapter 24. The sign tables follow Brihat Jataka, chapters 17 and 18, and Saravali, chapters 22 to 29. We put the old verses into calm, modern words and left out everything about health and the length of life. Rahu and Ketu in the signs follow general tradition, because these books have no verses on them.</p>
+    <h3>When: the dates</h3>
+    <p>Every date comes from your birth chart and from the sky, never from a website. We use the three running levels of the Vimshottari dasha, and the days on which Jupiter, Saturn, Rahu and Ketu enter a sign or turn. A passage of a slow planet is read from your Moon sign (Phaladeepika 26.2): Jupiter helps in places 2, 5, 7, 9 and 11, Saturn in 3, 6 and 11, Rahu and Ketu in 3, 6, 10 and 11. The life area is counted from your lagna, which is a modern habit. We leave out vedha, the old rule of obstruction, because the books do not say how it ranks beside the others.</p>
+    <p>A month gets 0 to 10 points for the topic of the report. They come from how closely the dasha planets are tied to its houses, and from Jupiter and Saturn in the sky. The ties are classical, the points are ours.</p>
+    <h3>Your year, month by month</h3>
+    <p>Each month takes its theme from the house that the Sun enters in it, counted from your lagna. This is a modern way of planning. The days listed in it are calculated.</p>
+    <h3 id="method-remedies">Traditional remedies</h3>
+    <p>Each report ends with simple remedies for up to four planets: the planet of your question, the one whose mahadasha runs now, and the one with the least Shadbala among the planets of the report. A report about two people takes the lord of the 7th house and the running mahadasha of both. The free kundli takes the mahadasha and the least Shadbala of all seven planets. Brihat Parashara Hora Shastra 84.26-27 says that the planet which troubles a person at the time can be honoured, and Phaladeepika 26.49-50 adds good deeds.</p>
+    <p>The food follows Phaladeepika 2.28 and Parashara 84.23-24, and the numbers 28 and 108 follow Parashara 84.21-22. The temples follow Phaladeepika 2.15-16 and Parashara 33.63-74, and the longer texts the dasha chapters of Parashara, 52 to 59. The mantras are the plain "I bow to" form of each name. Hanuman for Mars and Saturn is a later custom, and the kind acts are our own. We leave out stones, paid pujas and fasting. This is tradition: nobody can promise a result.</p>
+  </section>
+
+  <section id="reports">
+    <h2>How the paid reports are scored</h2>
+    <p>Each report ends with this explanation, and shows its points next to your own chart. You can read <a href="{{ url_for('sample_report') }}">a complete sample</a> of each one.</p>
+    {% for item in reports %}
+    <h3 id="method-{{ item.kind.id }}">{{ item.kind.title }}</h3>
+    <p class="hint">{{ item.kind.subtitle }}</p>
+    {% if item.kind.method_label %}
+    <p class="tagged"><span class="tag">{{ item.kind.method_label }}</span></p>
+    {% endif %}
+    {% for paragraph in item.text %}
+    <p>{{ paragraph }}</p>
+    {% endfor %}
+    {% endfor %}
+    <h3 id="method-firm">How firm a date is</h3>
+    <p>The reports that name a strongest stretch of months also test it in two ways. First, the same months are asked seven questions, each from another way of reading: the lord of the mahadasha, the lord of the antardasha, the same house counted from the Moon, the D9 or D10 chart, Jupiter and Saturn in the sky, and the ashtakavarga points of Jupiter's sign. The report says how many of the seven agree, and how many a random stretch has. Second, the whole answer is worked out again for a birth 5 and 15 minutes earlier and later. Both checks are our own method and change no date.</p>
+    <h3 id="method-shadbala">Shadbala</h3>
+    <p>Reports with a chapter on your planets show Shadbala, the classical six-fold strength, beside our own points. It follows Brihat Parashara Hora Shastra 27, counted the way of B. V. Raman. Each planet is also compared with the same planet in 8,000 random births.</p>
+  </section>
+
+  <section id="checks">
+    <h2>How we check the results</h2>
+    <ul>
+      <li>Planet positions and dasha dates are compared with charts that other people have published.</li>
+      <li>400 random charts from five time zones are compared with PyJHora: positions, D9, D10, ashtakavarga points and mahadasha dates. No difference was found.</li>
+      <li>Our Shadbala is compared, part by part, with the worked example in B. V. Raman's book.</li>
+      <li>Six test charts are compared with PyJHora in more detail. It is other software that follows the method of Jagannatha Hora and also uses Swiss Ephemeris. With the same settings we compare positions, D9, D10, dashas, panchang, ashtakavarga, Saturn's dates, the sign strength of planets and most yogas. Raja and Dhana yogas and our own points are not part of it. Where the two differ, we look up the rule and write down the reason.</li>
+      <li>What the reports say about Jupiter and Saturn is checked against the sky, month by month.</li>
+      <li>These checks are saved as automatic tests, so all of them can be run again after a change.</li>
+    </ul>
+    <p>The code and the checks are free software. The link "Source code" at the bottom of each page leads to them.</p>
+  </section>
+
+  <section id="sources">
+    <h2>Sources</h2>
+    <ul>
+      <li><strong>Brihat Parashara Hora Shastra</strong>, the main book of this school. Chapter and verse numbers follow the edition translated by R. Santhanam. Other editions count differently.</li>
+      <li><strong>Phaladeepika</strong> by Mantreswara, for transits, fields of work and several yogas.</li>
+      <li><strong>Brihat Jataka, Jataka Parijata, Saravali and Horasara</strong>, for the traits in "Your chart in brief".</li>
+      <li><strong>Surya Siddhanta</strong>, for the panchang.</li>
+      <li><strong>Muhurta Chintamani</strong> with the commentary Piyushadhara, for good dates and the 36 points of matching.</li>
+      <li><strong>Kalaprakasika</strong>, translated by N. P. Subramania Iyer (1917), for some stars, weekdays, tithis and rising signs of the activities in the Muhurat Report, and for Yamaganda and Gulika.</li>
+      <li><strong>Jaimini Sutras</strong>, for the Atmakaraka in the report on Rahu and Ketu.</li>
+      <li><strong>Graha and Bhava Balas</strong> by B. V. Raman, for Shadbala.</li>
+      <li><strong>Cheiro's Book of Numbers</strong>, for numerology. It is a modern book from another tradition.</li>
+      <li><strong>Swiss Ephemeris</strong>, for the positions of the planets.</li>
+      <li><strong>GeoNames</strong>, for places and their time zones.</li>
+    </ul>
+  </section>
+
+  <section id="limits">
+    <h2>Known limits</h2>
+    <ul>
+      <li><strong>Birth time.</strong> Four minutes move the lagna by about one degree. Near a border this changes every house. D9 and D10 are even more sensitive.</li>
+      <li><strong>Old clocks.</strong> Before 1956 some Indian cities kept their own local time. We use the national clock and show a note on those charts. For some countries outside India, our data has no exact clock times before 1970. Those charts get a note too.</li>
+      <li><strong>Other settings, other results.</strong> Another ayanamsa, the true node or a dasha year of 360 days can move a planet, a house or a date.</li>
+      <li><strong>Points are a choice.</strong> The old books give conditions, not numbers. Where we add points, the weights are ours, and another astrologer may weigh them differently.</li>
+      <li><strong>No proof.</strong> Astrology is a tradition. There is no scientific proof that it can tell what will happen, so please do not base major decisions on it.</li>
+    </ul>
+  </section>
+</article>
+{% endblock %}

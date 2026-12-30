@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_name }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}Free Vedic birth chart with planet positions, rashi, nakshatra, lagna and dasha periods.{% endblock %}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site_name }}">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:title" content="{{ self.title() }}">
+  <meta property="og:description" content="{{ self.description() }}">
+  <meta property="og:image" content="{{ share_image_url }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{% block picture %}{{ site_name }}: the nine grahas around the Sun{% endblock %}">
+  <meta name="twitter:card" content="summary_large_image">
+  {% if public_url %}
+  <meta property="og:url" content="{{ public_url }}">
+  <link rel="canonical" href="{{ public_url }}">
+  {% else %}
+  {# Kundli, order and error pages are private or of no use in a search. #}
+  <meta name="robots" content="noindex">
+  {% endif %}
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="{{ url_for('favicon') }}" sizes="32x32">
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {# Facts for search engines. The browser does not run this as a script. #}
+  {% for facts in structured_data or [] %}
+  <script type="application/ld+json">{{ facts|tojson }}</script>
+  {% endfor %}
+  {# Every page has the Pause switch, and this keeps its choice. #}
+  <script src="{{ url_for('static', filename='motion.js') }}" defer></script>
+  {# Folds long pages on a phone (data-fold). #}
+  <script src="{{ url_for('static', filename='phone.js') }}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {% include "_planets.svg" %}
+  {% include "_zodiac.svg" %}
+  <a class="skip" href="#content">Skip to the content</a>
+  <header class="top">
+    <a class="brand" href="{{ url_for('home') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 3l18 18M21 3 3 21M12 3l9 9-9 9-9-9z"/></svg>{{ site_name }}</a>
+    <nav aria-label="Main">
+      {% block top_link %}<a class="in-tabs" href="{{ url_for('home', _anchor='reports') }}">Reports</a>{% endblock %}
+      <a class="wide" href="{{ url_for('free_tool_list') }}">Free tools</a>
+      <a class="wide" href="{{ url_for('guna_milan') }}">Guna Milan</a>
+      <a class="wide" href="{{ url_for('method') }}">Method</a>
+      {% if sales_on %}
+      <a href="{{ url_for('find_report') }}">Find my report</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main id="content">{% block main %}{% endblock %}</main>
+  {# The menu at the bottom of a phone, within reach of the thumb. Pages with a
+     bar of their own, and those on which somebody pays, leave it out. #}
+  {% block tabs %}
+  <nav class="tabs no-print" aria-label="Quick menu">
+    {% for name, look, link, ends in [
+      ("Kundli", "chart", url_for("home", _anchor="birth"), ("home",)),
+      ("Matching", "match", url_for("guna_milan"), ("guna_milan", "guna_milan_score")),
+      ("Today", "sunrise", url_for("rashifal_today"), ("rashifal_today", "rashifal_today_sign")),
+      ("Free tools", "list", url_for("free_tool_list"), ("free_tool_list",)),
+      ("Reports", "page", url_for("home", _anchor="reports"), ()),
+    ] %}
+    <a href="{{ link }}"{% if request.endpoint in ends %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-{{ look }}"/></svg>{{ name }}</a>
+    {% endfor %}
+  </nav>
+  {% endblock %}
+  <footer>
+    <div class="foot">
+      <div class="how" data-fold>
+        <h2>How we calculate</h2>
+        <ul>
+          <li><strong>Planets:</strong> Swiss Ephemeris.</li>
+          <li><strong>Zodiac:</strong> sidereal, with Lahiri ayanamsa.</li>
+          <li><strong>Houses:</strong> whole sign, so the rising sign is the whole 1st house.</li>
+          <li><strong>Dasha:</strong> Vimshottari. Rahu and Ketu use the mean node.</li>
+        </ul>
+      </div>
+      <nav class="menus" aria-label="All pages">
+        <div data-fold>
+          <h2>For marriage</h2>
+          <a href="{{ url_for('guna_milan') }}">Free Guna Milan</a>
+          <a href="{{ url_for('name_match') }}">Match by name</a>
+          <a href="{{ url_for('mangal_dosha') }}">Mangal dosha check</a>
+          <a href="{{ url_for('marriage_age') }}">When will I get married?</a>
+          <a href="{{ url_for('love_or_arranged') }}">Love or arranged?</a>
+          <a href="{{ url_for('love_match') }}">Love compatibility</a>
+          <a href="{{ url_for('wedding_dates_start') }}">Wedding dates</a>
+          <a href="{{ url_for('biodata') }}">Marriage biodata</a>
+        </div>
+        <div data-fold>
+          <h2>Kundli and calendar</h2>
+          <a href="{{ url_for('home') }}">Free kundli</a>
+          <a href="{{ url_for('panchang_start') }}">Daily panchang</a>
+          <a href="{{ url_for('festivals') }}">Festival dates</a>
+          <a href="{{ url_for('ekadashi') }}">Ekadashi dates</a>
+          <a href="{{ url_for('rashifal_today') }}">Aaj ka rashifal</a>
+          <a href="{{ url_for('rashifal_start') }}">Yearly rashifal</a>
+          <a href="{{ url_for('my_year') }}">My year by date of birth</a>
+          <a href="{{ url_for('transits_start') }}">Planet transits</a>
+          <a href="{{ url_for('numerology') }}">Numerology</a>
+          <a href="{{ url_for('baby_letters') }}">Baby name letters</a>
+          <a href="{{ url_for('muhurat_index') }}">Good dates (muhurat)</a>
+          <a href="{{ url_for('free_tool_list') }}">All {{ tool_count }} free tools</a>
+        </div>
+        <div data-fold>
+          <h2>Checks of your chart</h2>
+          <a href="{{ url_for('which_career') }}">Which career suits me?</a>
+          <a href="{{ url_for('job_timing') }}">When will I get a job?</a>
+          <a href="{{ url_for('government_job') }}">Government job check</a>
+          <a href="{{ url_for('money_style') }}">Money and Dhan Yoga</a>
+          <a href="{{ url_for('life_abroad') }}">Will I settle abroad?</a>
+          <a href="{{ url_for('kaal_sarp') }}">Kaal Sarp check</a>
+          <a href="{{ url_for('pitra_dosh') }}">Pitra dosh check</a>
+          <a href="{{ url_for('sade_sati') }}">Sade Sati dates</a>
+        </div>
+        <div data-fold>
+          <h2>Reports</h2>
+          <a href="{{ url_for('sample_report') }}">Sample reports</a>
+          <a href="{{ url_for('find_report') }}">Find my report</a>
+          {% if review_rating().count %}
+          <a href="{{ url_for('all_reviews') }}">Reviews by buyers</a>
+          {% endif %}
+          {% if sales_on %}
+          <a href="{{ url_for('gift_page') }}">Give a report as a gift</a>
+          <a href="{{ url_for('packs_page') }}">For astrologers and bureaus</a>
+          {% endif %}
+        </div>
+        <div>
+          <h2>{{ site_name }}</h2>
+          <a href="{{ url_for('method') }}">Our method</a>
+          <a href="{{ url_for('learn_index') }}">Learn astrology</a>
+          <a href="{{ url_for('about') }}">About</a>
+          <a href="{{ url_for('contact') }}">Contact</a>
+          {# The AGPL licence, section 13, asks for this link on every page. #}
+          <a href="{{ config.SOURCE_URL }}" rel="noopener">Source code</a>
+        </div>
+        <div>
+          <h2>Policies</h2>
+          <a href="{{ url_for('privacy') }}">Privacy</a>
+          <a href="{{ url_for('terms') }}">Terms</a>
+          <a href="{{ url_for('refund_policy') }}">Refund policy</a>
+          {% if config.CONTACT %}<a href="{{ url_for('contact', _anchor='complaints') }}">Complaints</a>{% endif %}
+          <a href="{{ url_for('fair_selling') }}">How we sell{% if audit_is_fresh %}: self-audit certificate{% endif %}</a>
+        </div>
+      </nav>
+    </div>
+    {# Pages with a switch of their own leave this block empty: one id="still" a page. #}
+    {% from "_macros.html" import still_switch %}
+    {% block still %}{{ still_switch() }}{% endblock %}
+    <p>Astrology is a tradition, not a science. Use it for reflection, not for major decisions.</p>
+    {% if business.is_named %}
+    <p>Sold by {{ business.name }}. <a href="{{ url_for('contact', _anchor='seller') }}">Address and contact</a></p>
+    {% endif %}
+    <p>{{ site_name }} is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL licence</a>. Place data from <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  </footer>
+</body>
+</html>

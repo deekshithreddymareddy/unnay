@@ -1,0 +1,58 @@
+{# One list of the 27 birth stars with their padas. Expects star_choices (see
+   star_tools.py). optional is true where the list may stay empty, and empty
+   holds the words for that. #}
+{% macro star_field(name, label, chosen, errors, optional=false, empty="No proposal") %}
+<div class="field{% if errors[name] %} has-error{% endif %}">
+  <label for="star-{{ name }}">{{ label }}</label>
+  <select id="star-{{ name }}" name="{{ name }}"{% if not optional %} required{% endif %}{% if errors[name] %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+    <option value="">{{ empty if optional else "Birth star and pada" }}</option>
+    {% for star in star_choices() %}
+    <optgroup label="{{ star.name }}">
+      {% for pada in star.padas %}
+      <option value="{{ pada.id }}"{% if chosen == pada.id %} selected{% endif %}>{{ pada.text }}</option>
+      {% endfor %}
+    </optgroup>
+    {% endfor %}
+  </select>
+  {% if errors[name] %}
+  <p class="error" id="{{ name }}-error">{{ errors[name] }}</p>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{# For someone who does not know the star. #}
+{% macro star_help() %}
+<p class="hint">Not sure of the star or pada? <a href="{{ url_for('home', _anchor='birth') }}">Make a free kundli</a>: it shows both at the top.</p>
+{% endmacro %}
+
+{% from "_free_tools.html" import paid_note with context %}
+{# The paid report about two people. It asks for both birth details, so it
+   starts with the kundli of one of them. #}
+{% macro matching_offer(report, line) %}
+<section class="sheet narrow free further" aria-labelledby="offer-title">
+  {{ paid_note("This is a separate report. The free part of this page works without it.") }}
+  <h2 id="offer-title">{{ report.title }}{% if sales_on %}, {{ report.price|rupees }}{% endif %}</h2>
+  <p>{{ line }}</p>
+  <ul class="plain-list">
+    {% for part in report.inside %}
+    <li>{{ part }}</li>
+    {% endfor %}
+  </ul>
+  {% if sales_on %}
+  <p><a class="button" href="{{ url_for('home', report=report.id, _anchor='birth') }}">Get the {{ report.title }}, {{ report.price|rupees }}</a></p>
+  <p class="hint">You pay once. There is no subscription and no autopay.</p>
+  <p class="hint">You make a free kundli first, then add the second person. Both have to be {{ minimum_age }} or older.{% if test_mode %} This site is in test mode, so no real money is taken.{% endif %}</p>
+  {% else %}
+  <p class="hint">Reports cannot be bought at the moment.</p>
+  {% endif %}
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">Read a complete sample report</a></p>
+</section>
+{% endmacro %}
+
+{# A row of buttons to pass a result on. The link holds no birth details. #}
+{% macro pass_on(whatsapp, link) %}
+<div class="pass-on">
+  <p class="actions"><a class="button" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></p>
+  <p class="hint">The link holds the two birth stars, but no name, birth date, time or place: <a class="long-link" href="{{ link }}">{{ link }}</a></p>
+</div>
+{% endmacro %}

@@ -1,0 +1,49 @@
+{# The free page "Which mahadasha am I in?": the birth form. Expects: values,
+   errors, choices, clock_choices, months, report and periods (see
+   dasha_page.py). #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import free_here, paid_extra with context %}
+{% block title %}Mahadasha calculator: which dasha am I in? | {{ site_name }}{% endblock %}
+{% block description %}Free Vimshottari dasha calculator: your running mahadasha and antardasha with dates, what they tend to bring, and your periods for life. No sign-up.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('mahadasha_answer') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>Which mahadasha am I in?</h1>
+  <p>See the dasha that runs now, what it tends to bring in your own chart, and when the next one begins.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  {{ free_here("your mahadasha now, and all others with their dates") }}
+  <button class="button" type="submit">Show my free answer</button>
+  <p class="hint after">For ages {{ minimum_age }} and over.</p>
+  {{ paid_extra(report, "your next twelve months one by one, with the best ones for love, work and money") }}
+</form>
+
+<section class="sheet narrow free" aria-labelledby="how-title">
+  <h2 id="how-title">What a mahadasha is</h2>
+  <p>In the Vimshottari dasha, nine planets take turns over 120 years. The turn of one planet is its mahadasha. Inside it, all nine take shorter turns, the antardashas.</p>
+  <p>You are born into the mahadasha of the planet that rules your birth star. How far the Moon has moved through that star decides how much of it is left.</p>
+  <h2>The nine mahadashas</h2>
+  <ul class="plain-list">
+    {% for period in periods %}
+    <li><strong><a href="{{ url_for('learn_page', slug=period.slug) }}">{{ period.lord }} mahadasha</a>.</strong> {{ period.themes }}</li>
+    {% endfor %}
+  </ul>
+  <h2>Is one of them bad?</h2>
+  <p>No planet is good or bad for everybody. The same Saturn period can bring one person a post for life and another one a slow stretch. Its house and its sign in your chart make the difference, and the check looks at both.</p>
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a><a href="{{ url_for('birth_signs') }}">Find my rashi and nakshatra</a><a href="{{ url_for('sade_sati') }}">Sade Sati dates</a></p>
+</section>
+{% endblock %}

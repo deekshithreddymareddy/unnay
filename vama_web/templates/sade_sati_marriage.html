@@ -1,0 +1,50 @@
+{# The free page "Can I marry during Sade Sati?": the answer in short and the
+   birth form. Expects: values, errors, choices, clock_choices, months,
+   report, and best_inside, months_inside, higher_inside and years (see
+   sade_sati_marriage.py). #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import free_here, paid_extra with context %}
+{% block title %}Can I marry during Sade Sati? Free kundli check | {{ site_name }}{% endblock %}
+{% block description %}Marriage during Sade Sati: what the rules ask, what 16,000 charts show, and free from your birth details whether your best months lie in it.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('sade_sati_marriage_answer') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>Can I marry during Sade Sati?</h1>
+  <p>Yes. See when yours runs, and whether your strongest months for marriage lie in it.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  {{ free_here("when your Sade Sati runs, and if your best months lie in it") }}
+  <button class="button" type="submit">Show my free answer</button>
+  <p class="hint after">For ages {{ minimum_age }} and over.</p>
+  {{ paid_extra(report, "your strongest six months by name, and the reasons") }}
+</form>
+
+<section class="sheet narrow free" aria-labelledby="why-title">
+  <h2 id="why-title">Why nobody has to wait</h2>
+  <p>Sade Sati is Saturn in the sign before your Moon sign, in it and in the sign after it. It takes about seven and a half years. At any time three of the twelve Moon signs are in it, so in about four of ten couples at least one of the two is in it on the wedding day.</p>
+  <p>The rules for wedding dates look at the Moon's star, the tithi, the Sun, Jupiter and Venus. The ones we use do not ask about Sade Sati.</p>
+  <h2>What 16,000 charts show</h2>
+  <ul class="plain-list">
+    <li><strong>The strongest six months for marriage lie in Sade Sati in {{ best_inside }} of 100 charts.</strong> About {{ months_inside }} of 100 months lie in it anyway, so that is what chance gives.</li>
+    <li><strong>Where a chart has months of both kinds,</strong> those in Sade Sati score higher in {{ higher_inside }} of 100 charts.</li>
+  </ul>
+  <p>We counted with the scores of our {{ report.title }}, in random charts for the next {{ years }} years. The scores are a modern method after old rules.</p>
+  <h2>What Sade Sati is read as</h2>
+  <p>As a time of duty, patience and slower results. For a couple we read that as a careful budget and plans that may need a second try. It says nothing about whether two people suit each other.</p>
+  <p class="more"><a href="{{ url_for('sade_sati') }}">Sade Sati dates of all 12 rashis</a><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a><a href="{{ url_for('wedding_dates_start') }}">Wedding dates</a></p>
+</section>
+{% endblock %}

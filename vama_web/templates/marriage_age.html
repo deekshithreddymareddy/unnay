@@ -1,0 +1,42 @@
+{# The free check "When will I get married?": the birth form. Expects: values,
+   errors, choices, clock_choices, months, report and years (see
+   quick_checks.py). #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import free_here, paid_extra with context %}
+{% block title %}When will I get married? Free check by date of birth | {{ site_name }}{% endblock %}
+{% block description %}Free: the age at which your birth chart favours marriage most in the next {{ years }} years, and the signs behind it. No sign-up, nothing saved.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('marriage_age_answer') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>When will I get married?</h1>
+  <p>See at which age your birth chart favours marriage most in the next {{ years }} years, and why.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  {{ free_here("the age your chart favours most, and four signs behind it") }}
+  <button class="button" type="submit">Show my free answer</button>
+  <p class="hint after">For ages {{ minimum_age }} and over.</p>
+  {{ paid_extra(report, "the months from and to, with a score for each month of the next seven years") }}
+</form>
+
+<section class="sheet narrow free" aria-labelledby="how-title">
+  <h2 id="how-title">How this is worked out</h2>
+  <p>We go through the next {{ years }} years month by month. A month gains points from the dasha periods of planets that are linked to your 7th house, the house of marriage, and from Jupiter and Saturn when they reach that house, the sign of its lord or the 7th from your Moon.</p>
+  <p>Then we look for the half-year with the most support. It is a tendency of your chart. It is not a wedding date, and nobody can promise one.</p>
+  <p>These are the rules of our {{ report.title }}, so the free answer and the report always agree.</p>
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a><a href="{{ url_for('future_spouse') }}">What will my spouse be like?</a><a href="{{ url_for('marriage_delay') }}">Why is my marriage delayed?</a><a href="{{ url_for('love_or_arranged') }}">Love or arranged?</a><a href="{{ url_for('mangal_dosha') }}">Mangal dosha check</a></p>
+</section>
+{% endblock %}

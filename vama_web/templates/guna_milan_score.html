@@ -1,0 +1,50 @@
+{# The result of the free Guna Milan score. Expects: score (guna_facts in
+   free_tools.py), first (the first person's checked values) and report. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% from "_star_field.html" import pass_on with context %}
+{% block title %}Guna Milan score: {{ score.total }} of {{ score.most }} | {{ site_name }}{% endblock %}
+{% block description %}The 36-guna total of two people, koota by koota.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="score-title">
+  <h1 id="score-title">Guna Milan score</h1>
+  <p class="result">{{ score.total }} of {{ score.most }} gunas</p>
+  <p><strong>{{ score.reading }}</strong> {{ score.line }}</p>
+  {{ pass_on(whatsapp, link) }}
+  <p>{{ score.summary }}</p>
+  <table>
+    <thead><tr><th scope="col">Koota</th><th scope="col">What it is read for</th><th scope="col">Points</th>{% if score.differs %}<th scope="col">Some apps</th>{% endif %}</tr></thead>
+    <tbody>
+      {% for row in score.rows %}
+      <tr><th scope="row">{{ row.name }}</th><td>{{ row.measures }}</td><td class="points">{{ row.points }}</td>{% if score.differs %}<td class="points">{{ row.other }}</td>{% endif %}</tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><th scope="row">Total</th><td></td><td class="points"><strong>{{ score.total }} of {{ score.most }}</strong></td>{% if score.differs %}<td class="points">{{ score.website_total }}</td>{% endif %}</tr></tfoot>
+  </table>
+  <p>{{ score.zeros }}</p>
+  {% if score.rules %}
+  <ul class="plain-list">
+    {% for rule in score.rules %}
+    <li>{{ rule }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <p>{{ score.mark }}</p>
+  <p>{{ score.website_note }}</p>
+  <div class="why">
+    <h2>How this was counted</h2>
+    <ul class="plain-list">
+      <li>First person, counted as the {{ score.side }}: Moon in {{ score.first_moon }}</li>
+      <li>Second person, counted as the {{ score.other_side }}: Moon in {{ score.second_moon }}</li>
+      <li>The kootas and their most points follow Muhurta Chintamani 6.21, the points inside each koota Daivajna Manohara. The Kundli Matching report counts in exactly the same way.</li>
+    </ul>
+    <p class="hint">The points are calculated from the two charts with Swiss Ephemeris and the Lahiri ayanamsa. The sentences are standard wording, and nothing is sent to an AI service. We have not saved either person's details.</p>
+  </div>
+  <p>{{ score.consent }}</p>
+  <p class="more"><a href="{{ url_for('guna_meaning', score=score.total) }}">How common is {{ score.total }} of {{ score.most }}?</a><a href="{{ url_for('not_matching') }}">Kundli not matching?</a><a href="{{ url_for('guna_milan') }}">Check another pair</a><a href="{{ url_for('star_match') }}">Match by birth star</a><a href="{{ url_for('love_match') }}">Love compatibility</a><a href="{{ url_for('mangal_dosha') }}">Mangal dosha check</a><a href="{{ url_for('papasamyam') }}">Papasamyam and Dasa Sandhi</a><a href="{{ url_for('compare_matches') }}">Compare several proposals</a><a href="{{ url_for('wedding_dates_start') }}">Wedding dates</a></p>
+</article>
+{{ go_further(report, first, "the first person's", second, score.side, lines=lines) }}
+{% endblock %}

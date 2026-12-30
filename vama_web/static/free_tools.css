@@ -1,0 +1,205 @@
+/* The two free tools (vama_web/free_tools.py): the Guna Milan score and the
+   "Love or arranged?" lean. Colours come from the :root values in style.css,
+   so print work as on every other page. */
+
+/* One column, also on wide screens, where .question would make two. */
+.free { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; align-content: start; }
+.narrow.free { max-width: 40rem; }
+.free > h2 { font-size: 1.375rem; margin: .3rem 0 0; }
+.free > h4 { margin: .3rem 0 -.3rem; }
+.free p { max-width: 70ch; }
+.free .result { justify-self: start; }
+.free form { margin: 0; }
+
+/* "How this was counted": a quiet box. */
+.free .why { display: grid; gap: .6rem; }
+.free .why h2 { margin: 0; font-size: 1.1875rem; }
+
+/* "1.5 of 3" stays on one line, so the table reads well on a phone. */
+.free .points { white-space: nowrap; }
+.free tfoot th, .free tfoot td { border-top-width: 2px; }
+
+/* The first person, shown above the second step. */
+.first-person p { margin: 0; }
+
+/* Pages for birth stars and wedding dates (vama_web/star_tools.py). */
+.free .note-line { padding: .7rem .9rem; border-radius: var(--round-small); background: var(--marigold-pale); }
+.free .more, .birth .more { display: flex; flex-wrap: wrap; gap: .2rem 1.25rem; }
+.free .more a, .birth .more a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.long-link { overflow-wrap: anywhere; }
+.pass-on { display: grid; gap: .6rem; }
+
+/* City and year in one row, the button below them on a phone. */
+.free .date-city { display: grid; grid-template-columns: 2fr 1fr; gap: .6rem; align-items: end; }
+.date-city label > span { display: block; font-size: .875rem; color: var(--muted); }
+.date-city .button { grid-column: 1 / -1; }
+
+.month { display: grid; gap: .5rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.dates-list li { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: .55rem 0; line-height: 1.35; }
+.dates-list li + li { border-top: 1px solid var(--line); }
+.dates-list span { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dates-list small { grid-column: 1 / -1; color: var(--muted); font-size: var(--size-small); }
+
+/* The ten poruthams. The words say the result, the colour only repeats it. */
+.checks { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.checks li { padding: .5rem .7rem; border-radius: var(--round-small); background: var(--plain); line-height: 1.3; }
+.checks li.yes { background: var(--green-pale); }
+.checks span { display: block; color: var(--muted); font-size: var(--size-small); }
+
+/* Several proposals, the most points first. */
+.proposals { display: grid; gap: .7rem; }
+.proposals li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1rem; align-items: center; padding: .8rem; border-radius: var(--round-small); background: var(--plain); }
+.proposals div span { display: block; color: var(--muted); font-size: var(--size-small); line-height: 1.35; }
+.proposals .score { font: 600 1.75rem/1 var(--display); text-align: right; }
+.proposals .score small { display: block; font: 400 .875rem/1.3 var(--body); color: var(--muted); }
+.proposals a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+/* Guna Milan by name (name_match.html): the sounds of the birth stars. */
+.star-letters th { padding-right: .7rem; }
+.star-letters td { width: 100%; }
+.star-letters td > span { display: inline-block; min-width: 4.2rem; margin-right: .4rem; white-space: nowrap; }
+.star-letters th a { display: inline-flex; align-items: center; min-height: 2.5rem; }
+.sounds { display: grid; gap: .5rem; }
+/* On a wide screen the form and the first text share a row (style.css). What
+   comes below them stands in the middle. */
+@media (min-width: 60rem) {
+  .birth ~ .free.further, .birth ~ #letters { grid-column: 1 / span 2; width: 100%; justify-self: center; }
+}
+.sounds small { color: var(--muted); font-size: var(--size-small); }
+
+/* The marriage biodata maker (biodata.html). */
+.biodata textarea { width: 100%; min-height: 4.5rem; padding: .5rem .7rem; border: 1px solid var(--field); border-radius: var(--round-small); background: var(--input); color: var(--ink); font: 400 1.0625rem/1.4 var(--body); resize: vertical; }
+.biodata .has-error textarea { border-color: var(--red); }
+.biodata-part { padding-top: 1rem; border-top: 1px solid var(--line); }
+.biodata-part legend { float: left; width: 100%; font: 600 1.2rem/1.2 var(--display); margin-bottom: .7rem; }
+.biodata-part legend + * { clear: both; }
+.biodata-part > * + * { margin-top: .9rem; }
+.biodata-colours { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .5rem; }
+.swatch { flex: none; width: 1.1rem; height: 1.1rem; border: 1px solid var(--ink); border-radius: 50%; }
+.swatch.maroon { background: #8a1538; }
+.swatch.blue { background: #1f3c88; }
+.swatch.green { background: #1d6144; }
+
+/* The daily panchang (daily_panchang.html). */
+.hours-list li { align-items: baseline; }
+.hours-list span { text-align: right; }
+.hours-list .flow { white-space: normal; }
+.one-column { grid-template-columns: minmax(0, 1fr); }
+.parts-list { display: grid; gap: .4rem; }
+.parts-list li { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0 .8rem; padding: .5rem .7rem; border-radius: var(--round-small); background: var(--plain); line-height: 1.35; }
+.parts-list span { font-variant-numeric: tabular-nums; }
+.parts-list small { grid-column: 2; color: var(--muted); font-size: var(--size-small); }
+.parts-list .good { background: var(--green-pale); }
+.parts-list .fair { background: var(--marigold-pale); }
+.parts-list [aria-current] { outline: 2px solid var(--marigold); }
+.parts-list em { font: 600 .8rem/1 var(--body); color: var(--gold-ink); }
+.date-city input[type="date"] { width: 100%; min-height: 3rem; padding: 0 .6rem; border: 1px solid var(--field); border-radius: var(--round-small); background: var(--input); color: var(--ink); font: 400 1.0625rem/1.4 var(--body); }
+.star-form { display: grid; gap: .9rem; justify-items: start; }
+.star-form .field { width: 100%; }
+
+/* The good dates of a year (muhurat.html). */
+.book-lists { display: grid; gap: .8rem; }
+.book-lists dt { font-weight: 700; }
+.book-lists dd { margin: 0; line-height: 1.4; }
+.book-lists dd + dd { color: var(--muted); }
+
+/* The rashifal (rashifal.html and rashifal_index.html). */
+.support li { display: grid; grid-template-columns: 6.5rem auto 1fr; gap: .2rem .8rem; align-items: center; padding: .45rem 0; border-top: 1px solid var(--line); line-height: 1.3; }
+.support small { color: var(--muted); font-size: var(--size-small); }
+.dots { display: inline-flex; gap: .25rem; }
+.dots i { width: .8rem; height: .8rem; border: 1px solid var(--field); border-radius: 50%; }
+.dots .on { background: var(--marigold); border-color: var(--marigold); }
+.with-planet { display: flex; align-items: center; gap: .6rem; }
+.with-planet .planet { width: 2.2rem; height: 2.2rem; }
+.visit { display: grid; gap: .5rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+/* What counts and what does not (marriage_age_answer.html, mangal_dosha_answer.html). */
+.signs-met li { display: grid; grid-template-columns: 3rem 1fr; gap: .8rem; align-items: start; padding: .6rem 0; border-top: 1px solid var(--line); line-height: 1.4; }
+.signs-met .tag { justify-self: start; }
+.year-sides li { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+.year-sides .dots { vertical-align: middle; margin-right: .6rem; }
+.year-sides .count { white-space: nowrap; }
+.signs-met small { display: block; color: var(--muted); font-size: var(--size-small); }
+/* Also the Sade Sati pages (sade_sati_sign.html). */
+.spans { display: grid; gap: .2rem; }
+.spans .now-date { font-weight: 600; }
+.rashi-list li { display: grid; padding: .5rem 0; border-top: 1px solid var(--line); line-height: 1.35; }
+.rashi-list a { display: inline-flex; gap: .5rem; align-items: center; min-height: 2.75rem; font-size: 1.125rem; }
+.rashi-list a span, .rashi-list small { color: var(--muted); font-size: var(--size-small); }
+/* The table of all scores (guna_meaning.html). */
+.free tr.current > * { background: var(--marigold-pale); }
+.free tr.current .tag { white-space: nowrap; }
+
+/* All free tools on one page (tool_list.html). */
+.free-list .note-line { margin-top: 1rem; padding: .9rem 1rem; border-radius: var(--round-small); background: var(--marigold-pale); }
+.free-list .note-line .actions { margin-top: .6rem; }
+.free-list .tool-list { list-style: none; padding: 0; gap: 0 2rem; }
+.tool-list li { padding: .5rem 0 .7rem; }
+.tool-list h3 { margin: 0; }
+.tool-list h3 a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.tool-list p + p { margin-top: .1rem; }
+@media (min-width: 45rem) {
+  .free-list .tool-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* A list whose left side is long: one below the other (eclipses.html). */
+.dates-list.stacked li { grid-template-columns: minmax(0, 1fr); }
+.dates-list.stacked span { white-space: normal; }
+/* Two rashis (rashi_pair.html): a total for each pair of stars, and the links
+   to the other pairs. */
+.pair-table { table-layout: fixed; }
+.pair-table + .pair-table { margin-top: 1.5rem; }
+.pair-table th:first-child { width: 31%; }
+.pair-table caption { padding-bottom: .3rem; font-weight: 700; text-align: left; }
+.pair-table :is(td, thead th:not(:first-child)) { text-align: center; }
+.pair-table td { padding: .2rem; vertical-align: middle; }
+.pair-table td a { display: grid; place-items: center; min-height: 2.75rem; border-radius: var(--round-small); background: var(--plain); color: var(--ink); font-weight: 700; text-decoration: none; }
+.partners th:first-child { width: 46%; }
+.partners th small { display: block; color: var(--muted); font-size: var(--size-small); font-weight: 400; }
+.all-stars { margin-top: .6rem; }
+.all-stars summary { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; font-weight: 700; }
+.all-stars summary::after { content: ""; width: .55rem; height: .55rem; border: solid var(--marigold); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.all-stars[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.pair-table td a.best { background: var(--green-pale); box-shadow: inset 0 0 0 2px var(--green); }
+.pair-table td a:hover { text-decoration: underline; }
+.free .pair-links { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .4rem; }
+.pair-links :is(a, strong) { display: flex; align-items: center; min-height: 2.75rem; padding: .2rem .7rem; border-radius: var(--round-small); background: var(--plain); }
+.pair-links strong { box-shadow: inset 0 0 0 1px var(--marigold); }
+@media (max-width: 21rem) { .free :is(th, td):not(:last-child) { padding-right: .4rem; } }
+
+/* The four times of the next eclipse (eclipses.html). */
+.grahan-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin: 0; }
+.grahan-times div { padding: .5rem .7rem; border-radius: var(--round-small); background: var(--plain); }
+.grahan-times dt { color: var(--muted); font-size: var(--size-small); }
+.grahan-times dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* What is free, above the button of a form, and the paid extra below it
+   (free_here and paid_extra in _free_tools.html). */
+.birth .free-here { line-height: 1.4; }
+.free-here .tag { margin-right: .3rem; }
+.birth .paid-extra { margin-top: .9rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+
+/* What the paid report has worked out for the chart of a free answer. */
+.in-report { padding: .9rem 1rem; border-radius: var(--round-small); background: var(--plain); }
+.in-report h3 { margin: 0; }
+.in-report .plain-list { margin: .5rem 0 0; }
+@media print { .in-report { display: none; } }
+
+/* A phone: the list of all free tools is closer together, and a whole entry can
+   be tapped. A folded group is one row. */
+@media screen and (max-width: 39.99rem) {
+  .tool-list li { position: relative; padding: .55rem 0 .6rem; border-top: 1px solid var(--line); }
+  .free-list .tool-list { gap: 0; margin-top: .4rem; }
+  .tool-list h3 a { min-height: 1.6rem; text-decoration: none; }
+  .tool-list h3 a::after { content: ""; position: absolute; inset: 0; }
+  .tool-list p { line-height: 1.35; }
+  .tool-list .hint { font-size: .875rem; }
+  .free-list section[data-fold] > h2 { margin-top: 0; padding-top: 0; font-size: var(--size-h3); }
+  .free-list section[data-fold]:not(.folded) { padding-bottom: 1rem; }
+  .free-list section[data-fold] .fold-button { min-height: 3.75rem; }
+  .free-list section + .hint { margin-top: 1rem; }
+  .dates-list li > a:first-child { padding-block: .6rem; margin-block: -.6rem; }
+}
+
+/* Lists of links: the colour says what can be pressed, so no line under every name. */
+.tool-list h3 a, .rashi-list a { color: var(--primary); text-decoration: none; }
+:is(.tool-list h3, .rashi-list) a:hover { text-decoration: underline; }

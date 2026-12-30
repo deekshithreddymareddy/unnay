@@ -1,0 +1,69 @@
+{# Report packs for astrologers and marriage bureaus: what they are, the rules
+   and the form to buy one. Nothing is chosen or ticked in advance and it works
+   without JavaScript. Expects: packs (offers.PACKS), errors ("pack", "accept"),
+   chosen, accepted, accept_text, public_url and matching (the Kundli Matching
+   Report), see packs_page.py. #}
+{% extends "base.html" %}
+{% block title %}Report packs for astrologers and marriage bureaus | {{ site_name }}{% endblock %}
+{% block description %}Prepaid report credits for astrologers and marriage bureaus: 25 reports for ₹999, 100 for ₹2,999, or 50 Kundli Matching reports for ₹2,499.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='packs.css') }}">
+{% endblock %}
+{% block main %}
+<section class="sheet narrow stack pack-intro" aria-labelledby="packs-title">
+  <h1 id="packs-title">Report packs for astrologers and marriage bureaus</h1>
+  <p>Prepaid credits for people who make reports for their clients. One credit pays for one report, made for one client's birth details, with the client's written permission.</p>
+  <p class="hint">Looking for a report for yourself? Start with the <a href="{{ url_for('home') }}">free kundli</a> and choose a report there.</p>
+</section>
+
+<section class="sheet narrow stack" aria-labelledby="how-title">
+  <h2 id="how-title">How a pack works</h2>
+  <ol class="pack-steps">
+    <li>Choose a pack below, accept the rules and pay. Your pack's private page then shows the pack code.</li>
+    <li>For each client, make a free kundli with their birth details and choose a report on the kundli page.</li>
+    <li>On the order page of that report, open "Pay with a pack code", enter the code and tick the permission box. One credit pays for the order, and the report is made straight away.</li>
+    <li>Share the report's private link or its PDF with your client. Your pack's page lists every report made with its credits.</li>
+  </ol>
+</section>
+
+<section class="sheet narrow stack" id="rules" aria-labelledby="rules-title">
+  <h2 id="rules-title">The pack rules</h2>
+  <ul class="pack-rules">
+    <li><strong>Written permission.</strong> Enter a person's birth details only with their written permission. For every report you confirm it with a tick: "{{ pack_permission }}" For a report about two people, such as the {{ matching.title }}, that means both of them.</li>
+    <li><strong>Many people.</strong> A pack is for reports about many different people. One pack pays for at most {{ per_person }} reports about the same person.</li>
+    <li><strong>Adults only.</strong> Every person whose details you enter must be {{ minimum_age }} or over.</li>
+    <li><strong>The label stays.</strong> Every report keeps its honest label and says that it was prepared with {{ site_name }}. You may say that you provided it, for example "provided by" with your name, but do not remove the label or present the report as your own writing.</li>
+    <li><strong>No paid remedies.</strong> The reports name a few simple, free remedies. Do not sell or offer the reports together with paid remedies, gemstones, pujas or any other paid fix, and do not add claims that the report does not make.</li>
+    <li><strong>Not for hiring.</strong> Do not use the reports to judge job applicants or staff.</li>
+    <li><strong>Keep the code private.</strong> Anyone who has the pack code can use its credits. Do not print it on reports or send it to clients. The order pages paid with it do not show it.</li>
+    <li><strong>Closing a pack.</strong> If these rules are broken, we may close the pack, so that its code stops working. Reports already made stay available. We then refund the credits not yet used, each at the price you paid divided by the pack's credits: for example, 10 unused credits of the {{ packs[0].title }} come to {{ example_refund }}.</li>
+    <li><strong>No end date.</strong> Credits do not expire. A pack with no credit used yet can be refunded under the <a href="{{ url_for('refund_policy') }}">refund policy</a>.</li>
+  </ul>
+  <p class="hint">The same rules are part of the <a href="{{ url_for('terms') }}">terms</a>.</p>
+</section>
+
+<form class="sheet narrow stack pack-buy" id="buy" method="post" action="{{ url_for('new_pack') }}" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h2>Choose a pack</h2>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked parts below.</p>
+  {% endif %}
+  <fieldset class="pack-list{% if errors.pack %} has-error{% endif %}" aria-describedby="pack-error">
+    <legend>Packs</legend>
+    {% for pack in packs %}
+    <label class="choice pack-choice"><input type="radio" name="pack" value="{{ pack.id }}"{% if chosen == pack.id %} checked{% endif %}><span>{{ pack.title }} <small>{{ pack.for_whom }} {{ pack.each }} a report.</small></span><strong>{{ pack.price|rupees }}</strong></label>
+    {% endfor %}
+  </fieldset>
+  <p class="error" id="pack-error">{{ errors.pack }}</p>
+  <div class="field{% if errors.accept %} has-error{% endif %}">
+    <div class="row one"><label class="choice"><input type="checkbox" name="accept" value="yes" required aria-describedby="{{ 'accept-error' if errors.accept else 'accept-hint' }}"{% if errors.accept %} aria-invalid="true"{% endif %}{% if accepted == "yes" %} checked{% endif %}>{{ accept_text }}</label></div>
+    <p class="error" id="accept-error">{{ errors.accept }}</p>
+    <p class="hint" id="accept-hint">The rules are <a href="#rules">above</a>.</p>
+  </div>
+  <button class="button wide">Continue to payment</button>
+  <p class="hint">Nothing is paid yet. The next page shows the pack and its price before you pay. The price shown is the whole price, and nothing is added later.{% if test_mode %} This site is in test mode, so no real money is taken.{% endif %}</p>
+</form>
+
+<p class="hint narrow pack-foot">The reports are the same as those sold one by one: the facts are calculated from each person's chart, and {% if ai_writes %}the sentences are AI-generated guidance{% else %}the sentences are standard wording{% endif %}, not a certain prediction. <a href="{{ url_for('sample_report') }}">Read a sample of every report</a>.</p>
+{% endblock %}

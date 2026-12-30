@@ -1,0 +1,57 @@
+{# The free Pitra dosh check: the birth form. Expects: values, errors, choices,
+   clock_choices, months, report, signs and softer (vama/pitra.py), any_share,
+   narrow_share and fortnight (see pitra_page.py). #}
+{% extends "base.html" %}
+{% block title %}Pitra dosh check by date of birth, in calm words | {{ site_name }}{% endblock %}
+{% block description %}Free Pitra dosh check: six signs in your birth chart, how common each of them is, and what the old book really says. No fear, nothing saved.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('pitra_dosh_answer') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>Pitra dosh check</h1>
+  <p>See which of the six signs that websites call Pitra dosh stand in your chart, and how many people have them too.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  <button class="button" type="submit">Show my free answer</button>
+  <p class="hint after">For ages {{ minimum_age }} and over.</p>
+</form>
+
+<section class="sheet narrow free" aria-labelledby="how-title">
+  <h2 id="how-title">What people call Pitra dosh</h2>
+  <p>Pitra means the fathers, that is, the ancestors. The Sun and the 9th house stand for the father, so astrologers look there. But they do not agree on the signs.</p>
+  <p>We compared the lists of six Indian sites. Only the first sign below is on all of them.</p>
+  <table>
+    <thead><tr><th scope="col">Sign</th><th scope="col">Of 100 charts</th></tr></thead>
+    <tbody>
+      {% for sign in signs %}
+      <tr><th scope="row">{{ sign[0] }}</th><td>{{ sign[1] }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p>Put all six on one list, and {{ any_share }} of 100 people have Pitra dosh. The narrow form, the Sun with Rahu or Ketu in the 9th house itself, is in about {{ narrow_share }} of 100 charts. We counted this in 16,000 random birth times in India.</p>
+  <h2>What the old book says</h2>
+  <p>We found no Pitra dosh of this kind in Brihat Parashara Hora Shastra. It speaks of the father in chapter 83, which is about couples without a child. Each of its verses there asks for several things at once, and none of the six signs is enough alone. We do not check those verses, because no chart can know such a thing.</p>
+  <h2>What makes the signs milder</h2>
+  <ul class="plain-list">
+    {% for sign in softer %}
+    <li>{{ sign[0] }} ({{ sign[1] }} of 100 charts)</li>
+    {% endfor %}
+  </ul>
+  <h2>You do not need to buy a ritual</h2>
+  <p>A pattern of planets says nothing about what your ancestors did or felt. If you like to remember them, Pitru Paksha is the time for it, and every family can keep it, with or without a sign in a chart. In Delhi it runs from {{ fortnight.first }} to {{ fortnight.last }}.</p>
+  <p class="more"><a href="{{ url_for('amavasya') }}">Amavasya dates</a><a href="{{ url_for('kaal_sarp') }}">Kaal Sarp check</a><a href="{{ url_for('mangal_dosha') }}">Mangal dosha check</a><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a></p>
+</section>
+{% endblock %}

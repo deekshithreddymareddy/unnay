@@ -1,0 +1,25 @@
+{# One report of a bundle on a page of its own. Expects: order, report, charts and
+   following, the next report or none. #}
+{% extends "base.html" %}
+{% block title %}{{ report.title }} | {{ site_name }}{% endblock %}
+{% block description %}A private page with one report of an order.{% endblock %}
+{% block head %}
+{% include "_report_files.html" %}
+<script src="{{ url_for('static', filename='deliver.js') }}" defer></script>
+{% endblock %}
+{# As on the order page, nothing covers the text or its buttons. #}
+{% block tabs %}{% endblock %}
+{% block main %}
+<div class="reading">
+  {% include "_delivery.html" %}
+  {% include "_report.html" %}
+  {% include "_words.html" %}
+  {% include "_review_form.html" %}
+  <p class="actions no-print">
+    {% if following %}
+    <a class="button" href="{{ url_for('read_report', token=order.token, report_id=following.report_id) }}">Next: {{ following.title }}</a>
+    {% endif %}
+    <a class="button quiet" href="{{ url_for('show_order', token=order.token) }}">All my reports</a>
+  </p>
+</div>
+{% endblock %}

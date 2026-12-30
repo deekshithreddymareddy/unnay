@@ -1,0 +1,60 @@
+{# Opening a gift: the receiver confirms the age and enters their own birth
+   details. Nothing is ticked in advance. Expects: gift (its order), title,
+   reports, months, and the form's values, errors, choices and clock_choices
+   (see gifts_page.py). #}
+{% extends "base.html" %}
+{% from "_macros.html" import error %}
+{% block title %}A gift for you: {{ title }} | {{ site_name }}{% endblock %}
+{% block description %}Open a gift of a personal astrology report with your own birth details.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='gifts.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+
+{% macro wrong(name, hint) %}
+ aria-describedby="{{ name ~ '-error' if errors[name] else hint }}"{% if errors[name] %} aria-invalid="true"{% endif %}
+{% endmacro %}
+
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('open_gift', code=gift.gift_code) }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h1>A gift for you: {{ title }}</h1>
+  <p>Someone has given you {{ "these reports" if reports|length > 1 else "this report" }} from {{ site_name }}. Enter your own birth details, and {{ "they are" if reports|length > 1 else "it is" }} written for your chart on a private page of your own. The person who gave the gift does not see your details or your reports.</p>
+  {% if reports|length > 1 %}
+  <ul class="order-lines gift-list">
+    {% for kind in reports %}
+    <li><span>{{ kind.title }} <small>{{ kind.subtitle }}</small></span></li>
+    {% endfor %}
+  </ul>
+  {% elif reports %}
+  <p class="hint">{{ reports[0].subtitle }}. <a href="{{ url_for('sample_report', report_id=reports[0].id) }}">See a sample</a></p>
+  {% endif %}
+  {% if reports|selectattr("needs")|list %}
+  <p class="hint">After this, your order page also asks for what {{ "some of these reports need" if reports|length > 1 else "this report needs" }}, such as the birth details of a partner.</p>
+  {% endif %}
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  <div class="field{% if errors.name %} has-error{% endif %}">
+    <label for="name">Report for (optional)</label>
+    <input id="name" name="name" maxlength="40" autocomplete="name" value="{{ values.name }}"{{ wrong("name", "name-hint") }}>
+    {{ error(errors, "name") }}
+    <p class="hint" id="name-hint">A name to show at the top of the report, in English letters. It cannot be changed later.</p>
+  </div>
+
+  <div class="field{% if errors.adult %} has-error{% endif %}">
+    <div class="row one"><label class="choice"><input type="checkbox" name="adult" value="yes" required{{ wrong("adult", "adult-hint") }}{% if values.adult == "yes" %} checked{% endif %}>I am {{ minimum_age }} or over, and these are my own birth details.</label></div>
+    {{ error(errors, "adult") }}
+    <p class="hint" id="adult-hint">Reports are for ages {{ minimum_age }} and over. Your birth details and the name, if you enter one, are stored with your order, as the <a href="{{ url_for('privacy') }}">privacy page</a> explains. They are never sent to an AI service.</p>
+  </div>
+
+  <button class="button wide" type="submit">Open my gift</button>
+  <p class="hint after">The gift opens once. After this you get your own private link; save it. The facts are calculated from your chart. {% if ai_writes %}The sentences are AI-generated guidance{% else %}The sentences are standard wording{% endif %}, not a certain prediction.</p>
+</form>
+{% endblock %}

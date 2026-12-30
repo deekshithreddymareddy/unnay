@@ -1,0 +1,81 @@
+{# The result of "Which mahadasha am I in?". Expects: answer (dasha_answer in
+   dasha_page.py), first (the checked birth values) and report. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}Your mahadasha and antardasha now | {{ site_name }}{% endblock %}
+{% block description %}The dasha periods of one birth chart: the ones that run now and all mahadashas of the life with dates.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">Your dasha now</h1>
+  <section class="window" aria-label="Your answer">
+    <p class="dates">{{ answer.maha.lord }} mahadasha, {{ answer.antar.lord }} antardasha</p>
+    <p><strong>The mahadasha runs until {{ answer.maha.end }}, the antardasha until {{ answer.antar.end }}.</strong></p>
+  </section>
+  <h2>What it is about for you</h2>
+  {% for sentence in answer.sentences %}
+  <p>{{ sentence }}</p>
+  {% endfor %}
+  <h2>Does it go well?</h2>
+  <p>An old book, Brihat Parashara Hora Shastra, judges a mahadasha by the sign, the house and the company of its planet. {{ answer.marks_text }}</p>
+  {% if answer.marks.helps %}
+  <h3>What helps</h3>
+  <ul class="plain-list">
+    {% for line in answer.marks.helps %}
+    <li>{{ line }}.</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if answer.marks.care %}
+  <h3>What asks for care</h3>
+  <ul class="plain-list">
+    {% for line in answer.marks.care %}
+    <li>{{ line }}.</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if answer.meaning.course %}
+  <p>{{ answer.meaning.course }}</p>
+  {% endif %}
+  <p><strong>What tends to help:</strong> {{ answer.meaning.helps }}</p>
+  <p class="more"><a href="{{ url_for('learn_page', slug=answer.slug) }}">All about the {{ answer.maha.lord }} mahadasha</a></p>
+  <h2>What comes next</h2>
+  <ul class="plain-list">
+    {% if answer.part %}
+    <li><strong>Right now:</strong> the {{ answer.part.lord }} pratyantardasha, the third level, until {{ answer.part.end }}.</li>
+    {% endif %}
+    {% if answer.next_antar %}
+    <li><strong>{{ answer.next_antar.start }}:</strong> the {{ answer.next_antar.lord }} antardasha begins{% if answer.next_antar.mahadasha != answer.maha.lord %}, the first one of the {{ answer.next_antar.mahadasha }} mahadasha{% endif %}.</li>
+    {% endif %}
+    {% if answer.next_maha %}
+    <li><strong>{{ answer.next_maha.start }}:</strong> the {{ answer.next_maha.lord }} mahadasha begins, at age {{ answer.next_maha.age_from }}.</li>
+    {% endif %}
+  </ul>
+  <h2>All your mahadashas</h2>
+  <table>
+    <thead><tr><th scope="col">Planet</th><th scope="col">From</th><th scope="col">Until</th><th scope="col">Age</th></tr></thead>
+    <tbody>
+      {% for row in answer.rows %}
+      <tr{% if row.current %} class="current"{% endif %}><th scope="row">{{ row.lord }}</th><td>{{ "Birth" if loop.first else row.start }}</td><td>{{ row.end }}</td><td>{{ row.age_from }} to {{ row.age_to }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <details class="why">
+    <summary>The antardashas of your {{ answer.maha.lord }} mahadasha</summary>
+    <table>
+      <thead><tr><th scope="col">Planet</th><th scope="col">From</th><th scope="col">Until</th></tr></thead>
+      <tbody>
+        {% for row in answer.antars %}
+        <tr{% if row.current %} class="current"{% endif %}><th scope="row">{{ row.lord }}</th><td>{{ row.start }}</td><td>{{ row.end }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+  <p><strong>How exact are these dates?</strong> {{ answer.exact }} So take the time from the birth certificate if you can.</p>
+  <p class="hint">Vimshottari dasha from the exact place of the Moon (Swiss Ephemeris, Lahiri ayanamsa). The sentences are standard wording, and nothing is sent to an AI service. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('varshphal') }}">Free Varshphal</a><a href="{{ url_for('sade_sati') }}">Sade Sati dates</a><a href="{{ url_for('mahadasha') }}">Try other birth details</a></p>
+</article>
+{{ go_further(report, first, "my", lines=lines) }}
+{% endblock %}

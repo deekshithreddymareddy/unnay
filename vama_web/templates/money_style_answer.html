@@ -1,0 +1,37 @@
+{# The result of the free money check. Expects: answer (money_facts in
+   money_abroad.py), first (the checked birth values), report and
+   not_advice. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}How your chart tends to earn | {{ site_name }}{% endblock %}
+{% block description %}The money style of one birth chart, its best way to earn and its Dhana yogas.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">How will you earn best?</h1>
+  <section class="window" aria-label="Your answer">
+    <p>Your money style is</p>
+    <p class="dates">{{ answer.style }}</p>
+    <p><strong>{{ answer.sentence }}</strong></p>
+  </section>
+  <p>{{ answer.text }}</p>
+  <h2>Your best way to earn</h2>
+  <p><strong>{{ answer.ways }}.</strong> Of seven ways to earn, this has the most points in your chart.</p>
+  <h2>{{ answer.dhana_title }}</h2>
+  {% if answer.dhana %}
+  <ul class="plain-list">
+    {% for how in answer.dhana %}
+    <li>{{ how }}</li>
+    {% endfor %}
+  </ul>
+  <p>A Dhan Yoga ties good fortune to income. It may show as several ways to earn, or as savings that grow through steady habits.</p>
+  {% else %}
+  <p>A Dhan Yoga ties the houses of money together. About {{ 100 - answer.dhana_share }} of 100 charts have none, and that takes nothing away: regular work, clear prices and good contacts carry more of the load.</p>
+  {% endif %}
+  <p class="hint">{{ not_advice }} The names of the styles and the points are our own modern method. The planets come from Swiss Ephemeris with the Lahiri ayanamsa, and nothing is sent to an AI service. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('job_or_business') }}">Job or business?</a><a href="{{ url_for('money_style') }}">Try other birth details</a></p>
+</article>
+{{ go_further(report, first, "my", lines=lines) }}
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, still_switch %}
+{% from "_reviews.html" import newest with context %}
+{% block title %}{{ kind.title }}: sample | {{ site_name }}{% endblock %}
+{% block description %}{{ report.title }}: {{ kind.subtitle }}. Read a complete sample.{% endblock %}
+{% block picture %}{{ site_name }}: {{ kind.title }}. {{ kind.promise }}{% endblock %}
+{% block head %}
+  {% include "_report_files.html" %}
+  <script src="{{ url_for('static', filename='way-back.js') }}" defer></script>
+{% endblock %}
+{% block still %}{% endblock %}
+{% block tabs %}{% endblock %}
+{% block main %}
+<section class="intro short beside">
+  <p><span class="tag">Sample report</span></p>
+  <h1 class="hook">{{ report.title }}</h1>
+  <p class="hook-line">{{ kind.subtitle }}</p>
+  <p>For {{ person }}.{% if details_note %} {{ details_note }}{% endif %} This is a complete report, free to read. Yours is worked out from your own birth details.</p>
+  {{ still_switch() }}
+</section>
+<div class="reading">
+  <section class="sheet you-get">
+    <h2>You get</h2>
+    <ul class="inside-parts">
+      {% for line in kind.inside %}
+      <li>{{ line }}</li>
+      {% endfor %}
+      {% include "_remedies_line.html" %}
+    </ul>
+    <p class="hint">The answer is in the box at the top, and the reasons follow. This sample has {{ sample_pages(kind) }} pages as a PDF; {{ length_note }}</p>
+  </section>
+  {{ newest(kind.id, "What buyers say") }}
+  {% include "_report.html" %}
+  {% include "_words.html" %}
+  <p class="actions no-print">
+    <a class="button quiet" href="{{ url_for('sample_pdf', report_id=kind.id) }}">{{ icon("download") }}Download this sample (PDF)</a>
+    <a class="button quiet" href="{{ url_for('sample_pdf', report_id=kind.id, size='phone') }}">{{ icon("download") }}PDF for phones</a>
+    {% if kind.id == "year" %}
+    <a class="button quiet" href="{{ url_for('sample_calendar') }}">{{ icon("calendar") }}Calendar file of this sample</a>
+    {% elif kind.id == "milan" %}
+    <a class="button quiet" href="{{ url_for('sample_family_page') }}">{{ icon("download") }}One page for the families (PDF)</a>
+    {% endif %}
+  </p>
+  <section class="notes no-print">
+    <h2>Other samples</h2>
+    <ul>
+      {% for other in paid_reports if other.id != kind.id %}
+      <li><a href="{{ url_for('sample_report', report_id=other.id) }}">{{ other.title }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {# Stays at the bottom of the screen while the sample is read. #}
+  <aside class="buy-bar no-print" aria-label="Get this report">
+    {% if sales_on %}
+    <p><strong>{{ kind.price|rupees }}</strong> <span data-first-time>for your own chart. The free kundli comes first.</span></p>
+    <a class="button" data-way-back="{{ kind.id }}" href="{{ url_for('home', report=kind.id, _anchor='birth') }}">Get this report</a>
+    {% else %}
+    <p>Not on sale at the moment.</p>
+    <a class="button" data-way-back href="{{ url_for('home') }}">Make my free kundli</a>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

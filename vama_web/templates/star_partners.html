@@ -1,0 +1,52 @@
+{# One birth star and its 36 gunas with all others. Expects: facts
+   (star_facts in star_partners.py), star_pages, this_id, report, public_url
+   and whatsapp. #}
+{% extends "base.html" %}
+{% from "_star_field.html" import matching_offer with context %}
+{% block title %}{{ facts.name }} nakshatra marriage match: the best stars | {{ site_name }}{% endblock %}
+{% block description %}Which birth stars match {{ facts.name }} for marriage? The 36-guna total with all 27 nakshatras, for a groom and for a bride, with Nadi and Bhakoot.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% macro star_rows(rows, own) %}
+{% for row in rows %}
+<tr><th scope="row">{{ row.star }}<small>{{ row.rashi }}{% if row.zeros %}, {{ row.zeros }}{% endif %}</small></th><td><a href="{{ url_for('star_match', groom=own, bride=row.id) }}" aria-label="{{ facts.name }} as groom, {{ row.star }} as bride: {{ row.groom_text }}">{{ row.groom_text }}</a></td><td><a href="{{ url_for('star_match', groom=row.id, bride=own) }}" aria-label="{{ facts.name }} as bride, {{ row.star }} as groom: {{ row.bride_text }}">{{ row.bride_text }}</a></td></tr>
+{% endfor %}
+{% endmacro %}
+{% macro star_table(rows, own, label) %}
+<table class="pair-table partners" aria-label="{{ label }}">
+  <thead><tr><th scope="col">Other star</th><th scope="col">{{ facts.name }} groom</th><th scope="col">{{ facts.name }} bride</th></tr></thead>
+  <tbody>
+    {{ star_rows(rows, own) }}
+  </tbody>
+</table>
+{% endmacro %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="star-title">
+  <h1 id="star-title">{{ facts.name }} and marriage</h1>
+  <p class="result">Most points with {{ facts.best }}: {{ facts.best_total }} of {{ facts.most }}</p>
+  <p>This is the highest total a {{ facts.side }} with {{ facts.name }} can get. The star lies in {{ facts.signs }}. In Guna Milan it counts as {{ facts.nadi }} nadi, {{ facts.gana }} gana and the {{ facts.yoni }} yoni.</p>
+
+  {% for table in facts.tables %}
+  <h2>{% if facts.tables|length > 1 %}{{ table.name }}, in {{ table.sign }}{% else %}The ten stars with the most points{% endif %}</h2>
+  <p>{% if facts.tables|length > 1 and loop.first %}The number after a star is its pada, and your pada decides which table is yours. {% endif %}{{ table.reach }} of {{ table.count }} rows reach {{ facts.mark }} points on both sides, the mark many families look for.{% if facts.tables|length == 1 %} A star that lies in two signs has two rows, with its padas.{% endif %}</p>
+  {{ star_table(table.first, table.id, "The ten stars with the most points") }}
+  <details class="all-stars">
+    <summary>Show the other {{ table.others|length }}</summary>
+    {{ star_table(table.others, table.id, "The other stars") }}
+  </details>
+  {% endfor %}
+  <p>Tap a total to see all eight kootas. Stars of the same nadi get 0 for Nadi, and some of these zeros are set aside by an old rule. The <a href="{{ url_for('nadi_dosha') }}">Nadi dosha check</a> says which.</p>
+  <p>{{ facts.consent }}</p>
+  <p class="actions"><a class="button" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></p>
+  <p class="more"><a href="{{ url_for('learn_page', slug=facts.learn) }}">About {{ facts.name }}</a><a href="{{ url_for('birth_signs') }}">Find a birth star by birth date</a><a href="{{ url_for('compare_matches') }}">Compare several proposals</a><a href="{{ url_for('rashi_match') }}">Match two rashis</a></p>
+
+  <h2>All 27 birth stars</h2>
+  <ul class="pair-links">
+    {% for star in star_pages %}
+    <li>{% if star.id == this_id %}<strong aria-current="page">{{ star.name }}</strong>{% else %}<a href="{{ url_for('star_partners', star=star.id) }}">{{ star.name }}</a>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</article>
+{{ matching_offer(report, "The stars are one part of a match. The report reads both full charts and starts with a clear answer.") }}
+{% endblock %}

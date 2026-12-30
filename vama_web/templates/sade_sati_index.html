@@ -1,0 +1,38 @@
+{# Sade Sati for all twelve Moon signs. Expects what sade_sati() in
+   sade_sati_pages.py gives. #}
+{% extends "base.html" %}
+{% block title %}Sade Sati {{ year }}: dates for all 12 rashis | {{ site_name }}{% endblock %}
+{% block description %}Which rashis have Sade Sati or Dhaiya now, and which come next. Exact dates on which Shani changes its sign, for every Moon sign. Free, without birth details.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="all-title">
+  <h1 id="all-title">Sade Sati dates for every rashi</h1>
+  <p class="result">Saturn is in {{ moves[0].sign }} until {{ moves[0].until }}.</p>
+  <p>Sade Sati is the time when Saturn, or Shani, passes through the sign before your Moon sign, the Moon sign itself and the sign after it. Choose your rashi, the sign of your Moon at birth. <a href="{{ url_for('home', _anchor='birth') }}">Not sure? Make a free kundli</a>, or see the <a href="{{ url_for('name_rashi') }}">rashi of your name</a>.</p>
+  <ul class="rashi-list">
+    {% for item in signs %}
+    <li><a href="{{ url_for('sade_sati_sign', rashi=item.id) }}"><strong>{{ item.rashi }}</strong> <span>{{ item.sign }}</span></a><small>{{ item.short }}</small></li>
+    {% endfor %}
+  </ul>
+</article>
+
+<section class="sheet narrow free" aria-labelledby="moves-title">
+  <h2 id="moves-title">Saturn now and its next moves</h2>
+  <p>Saturn sometimes turns back for a few months. Then the old places count again for that time.</p>
+  {% for move in moves %}
+  <div class="visit">
+    <h3>In {{ move.sign }}{% if move.now %} <span class="tag">Now</span>{% endif %}</h3>
+    <p class="hint">{{ move.dates }}</p>
+    <p><strong>Sade Sati:</strong> {{ move.sade_sati|join(", ") }}. <strong>Dhaiya:</strong> {{ move.dhaiya|join(" and ") }}.</p>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="sheet narrow free further" aria-labelledby="own-title">
+  <h2 id="own-title">Saturn is one part of a year</h2>
+  <p>Your free kundli lists the Sade Sati of your whole life. The <a href="{{ url_for('sample_report', report_id=report.id) }}">{{ report.title }}</a>{% if sales_on %}, {{ report.price|rupees }},{% endif %} reads Saturn together with your lagna, your dasha and your own months.</p>
+  <p class="more"><a href="{{ url_for('sade_sati_marriage') }}">Can I marry during Sade Sati?</a><a href="{{ url_for('rashifal_start') }}">Rashifal {{ year }}</a><a href="{{ url_for('transits', year=year) }}">Saturn's and Jupiter's dates in {{ year }}</a><a href="{{ url_for('panchang_start') }}">Today's panchang</a></p>
+</section>
+{% endblock %}

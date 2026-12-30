@@ -1,0 +1,79 @@
+{# What's inside, before paying. Everything here comes from the sample reports.
+   Expects: inside (see previews in order_page.py), found (what the free kundli
+   says about this chart, by report id), product and is_bundle. #}
+{% from "_graphics.html" import timeline, scale, months, bars, scene %}
+{% from "_macros.html" import cover %}
+
+{# What one report gives, one drawing from its sample, and all its parts. #}
+{% macro contents(item, details) %}
+<ul class="inside-parts">
+  {% for line in item.kind.inside %}
+  <li>{{ line }}</li>
+  {% endfor %}
+  {% include "_remedies_line.html" %}
+</ul>
+<p class="hint">The drawing below is from the sample for a made-up person. Your dates and results will be different.</p>
+<figure class="sample-graphic drawing">
+  <figcaption class="tag">{{ "Part of a sample drawing" if item.graphic.is_part else "Sample drawing" }}</figcaption>
+  {% if item.graphic.kind == "timeline" %}
+  {{ timeline(item.graphic) }}
+  {% elif item.graphic.kind == "scale" %}
+  {{ scale(item.graphic) }}
+  {% elif item.graphic.kind == "months" %}
+  {{ months(item.graphic) }}
+  {% elif item.graphic.kind == "bars" %}
+  {{ bars(item.graphic) }}
+  {% elif item.graphic.kind == "scene" %}
+  {{ scene(item.graphic) }}
+  {% endif %}
+</figure>
+<details class="as-list all-parts">
+  <summary>Everything in it, with the {{ item.parts|length }} chapters of the sample</summary>
+  <p>{{ details }}</p>
+  <ol>
+    {% for part in item.parts %}
+    <li>{{ part }}</li>
+    {% endfor %}
+  </ol>
+</details>
+{% endmacro %}
+
+<section class="sheet stack inside">
+  <h2>What's inside</h2>
+  {% if is_bundle %}
+  <p>{{ product.details }} Each one starts with a clear answer, then shows the reasons.</p>
+  {% else %}
+  {% if inside[0].kind.id in found %}
+  <p class="found"><strong>Your chart</strong> {{ found[inside[0].kind.id] }}</p>
+  {% endif %}
+  <p>It starts with a clear answer, then shows the reasons. You can read it here and as a PDF.</p>
+  {% endif %}
+  {% if is_bundle %}
+  <div class="inside-reports">
+    {% for item in inside %}
+    <details class="as-list">
+      <summary>{{ cover(item.kind.id) }}<h3>{{ item.kind.title }}</h3>{% if item.kind.method_label %} <span class="tag">{{ item.kind.method_label }}</span>{% endif %}</summary>
+      <div class="stack">
+        <p>{{ item.kind.subtitle }}.</p>
+        {% if item.kind.id in found %}
+        <p class="found"><strong>Your chart</strong> {{ found[item.kind.id] }}</p>
+        {% endif %}
+        <ul class="inside-parts">
+          {% for line in item.kind.inside %}
+          <li>{{ line }}</li>
+          {% endfor %}
+        </ul>
+        <p><a href="{{ url_for('sample_report', report_id=item.kind.id) }}" aria-label="See sample: {{ item.kind.title }}">See sample</a></p>
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+  {% else %}
+  {{ contents(inside[0], product.details) }}
+  <p><a href="{{ url_for('sample_report', report_id=inside[0].kind.id) }}" aria-label="See sample: {{ inside[0].kind.title }}">See sample</a></p>
+  {% endif %}
+  {# Always in view, also when the report's own box is closed. #}
+  {% for item in inside if item.kind.method_label %}
+  <div class="ai-label"><strong>{{ item.kind.method_label }}{% if is_bundle %}: {{ item.kind.title }}{% endif %}</strong><p>{{ item.kind.method_note }}</p></div>
+  {% endfor %}
+</section>

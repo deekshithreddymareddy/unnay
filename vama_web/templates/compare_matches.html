@@ -1,0 +1,56 @@
+{# Several proposals beside each other: the form, and the result above it.
+   Expects: errors, chosen, side, names, rows (Proposal in star_tools.py),
+   own, most, report, usual_mark, number_text, moon_text and match_path. #}
+{% extends "base.html" %}
+{% from "_star_field.html" import matching_offer, star_field, star_help with context %}
+{% block title %}Compare marriage proposals by birth star | {{ site_name }}{% endblock %}
+{% block description %}Compare up to five marriage proposals by nakshatra: 36-guna totals side by side, with Nadi and Bhakoot. Free, no names, no birth dates.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+{% if rows %}
+<article class="sheet narrow free" aria-labelledby="rows-title">
+  <h1 id="rows-title">Your proposals side by side</h1>
+  <p>Compared with {{ moon_text(own) }}, counted as the {{ side }}.</p>
+  <ol class="proposals">
+    {% for row in rows %}
+    <li>
+      <div><strong>Proposal {{ row.number }}</strong><span>{{ moon_text(row.moon) }}</span><span>{{ row.zeros }}</span></div>
+      <p class="score">{{ number_text(row.match.total) }}<small>of {{ most }}</small></p>
+      <a href="{{ match_path(row.groom, row.bride) }}" aria-label="All kootas of proposal {{ row.number }}">All kootas</a>
+    </li>
+    {% endfor %}
+  </ol>
+  <p>More points mean that the two Moons agree in more of the old questions. They do not say who is the better person or the happier choice, so please do not turn anyone down for a number alone.</p>
+</article>
+{{ matching_offer(report, "Narrowed it down? The report reads the two full charts together, not only the stars.") }}
+{% endif %}
+<form class="sheet narrow birth alone" action="{{ url_for('compare_matches') }}" method="get" novalidate>
+  {% if rows %}
+  <h2>Change the stars</h2>
+  {% else %}
+  <h1>Compare marriage proposals</h1>
+  <p>Put up to five proposals side by side. You need only the birth star and pada from each biodata.</p>
+  {% endif %}
+  {% if errors %}
+  <p class="error" role="alert">Please fix the marked fields below.</p>
+  {% elif not rows %}
+  <p class="hint">Free, no sign-up. We ask for no names or birth dates, and save nothing.</p>
+  {% endif %}
+  <fieldset{% if errors.side %} class="has-error"{% endif %}>
+    <legend>Whose family is choosing?</legend>
+    <div class="row one"><div class="pair" role="radiogroup" aria-label="Groom's or bride's side">
+      <input type="radio" id="side-groom" name="side" value="groom"{% if side == "groom" %} checked{% endif %}><label for="side-groom">The groom's</label>
+      <input type="radio" id="side-bride" name="side" value="bride"{% if side == "bride" %} checked{% endif %}><label for="side-bride">The bride's</label>
+    </div></div>
+    {% if errors.side %}<p class="error">{{ errors.side }}</p>{% endif %}
+  </fieldset>
+  {{ star_field("own", "Their own birth star", chosen.own, errors) }}
+  {% for name in names %}
+  {{ star_field(name, "Proposal " ~ loop.index, chosen[name], errors, true) }}
+  {% endfor %}
+  {{ star_help() }}
+  <button class="button" type="submit">Compare them</button>
+</form>
+{% endblock %}

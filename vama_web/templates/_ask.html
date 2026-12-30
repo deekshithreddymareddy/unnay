@@ -1,0 +1,35 @@
+{# "Ask your chart": seven questions with free answers. Expects asked (answers in
+   ask_chart.py), kinds (the paid reports by id) and offer. Each question opens
+   with a tap, by keyboard too, and works without JavaScript. #}
+<section class="sheet ask" id="ask" aria-labelledby="ask-title">
+  <h2 id="ask-title">Ask your chart</h2>
+  <p>Tap a question. The answer comes from your own planets, free, with its reason.</p>
+  <div class="asked">
+    {% for item in asked %}
+    {% set kind = kinds[item.report] %}
+    <details id="ask-{{ item.id }}"{% if loop.first %} open{% endif %}>
+      <summary>{{ item.question }}</summary>
+      <div class="answer">
+        {% if item.number and item.number_first %}
+        <p><strong>{{ item.number }}</strong></p>
+        {% endif %}
+        <p>{{ item.text }}</p>
+        {% if item.number and not item.number_first %}
+        <p><strong>{{ item.number }}</strong></p>
+        {% endif %}
+        {% if item.why %}
+        <p class="hint">Why: {{ item.why }}{% if item.learn %} <a href="{{ url_for('learn_page', slug=item.learn) }}">{{ item.learn_text }}</a>{% endif %}</p>
+        {% endif %}
+        <p class="deeper"><span>Optional, paid: the report adds {{ item.more }}.</span>
+          {% if offer %}
+          <a href="#report-{{ kind.id }}">{{ kind.title }}, {{ kind.price|rupees }}</a>
+          {% else %}
+          <a href="{{ url_for('sample_report', report_id=kind.id) }}">{{ kind.title }}: read a sample</a>
+          {% endif %}
+        </p>
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+  <p class="hint">These answers follow fixed rules. They are tendencies, not promises.</p>
+</section>

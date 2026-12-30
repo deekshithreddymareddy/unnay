@@ -1,0 +1,50 @@
+{# The result of the free Raj Yoga check. Expects: answer (raja_facts in
+   chart_checks.py), first (the checked birth values) and report. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}Raj Yoga check: your result | {{ site_name }}{% endblock %}
+{% block description %}Whether one birth chart has a Raja yoga, and which planets form it.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">Your Raj Yoga result</h1>
+  <p class="result">{{ answer.headline }}</p>
+  {% if answer.rows %}
+  <p>In our own count, about {{ answer.share }} of 100 birth charts have at least one. What sets people apart is how strong it is, when it wakes up and what they do with it.</p>
+  <h2>{{ "Who forms it" if answer.rows|length == 1 else "Who forms them" }}</h2>
+  <ul class="plain-list">
+    {% for row in answer.rows %}
+    <li><strong>{{ row.form }}, by {{ row.planets }}.</strong> {{ row.how }}</li>
+    {% endfor %}
+  </ul>
+  {% if answer.has_weaker %}
+  <p>In the weaker form, one of the two planets also rules the 6th, 8th or 12th house. Parashara says that this reduces the yoga. It may still bring responsibility, on a less direct road.</p>
+  {% endif %}
+  {% else %}
+  <p>About {{ 100 - answer.share }} of 100 birth charts have none, by our own count. That says nothing about success. It means that a rise in standing, if you want one, is more likely to come through something else in your chart.</p>
+  {% endif %}
+  {% if answer.karaka %}
+  <h2>Your Yogakaraka planet: {{ answer.karaka.planet }}</h2>
+  <p>{{ answer.karaka.how }} A Yogakaraka is one planet that rules both an angle and a trine, and it does alone what two planets do in a Raja yoga. Every {{ answer.karaka.lagna }} lagna has it, so we do not count it as a Raja yoga of your own.{% if not answer.rows %} "No Raja yoga" above means that no two planets of your chart form one.{% endif %}</p>
+  {% endif %}
+  {% if answer.others %}
+  <h2>{{ "Your other yogas" if answer.rows else "The yogas you do have" }}</h2>
+  <ul class="yoga-names">
+    {% for item in answer.others %}
+    <li class="tag">{{ item.name }}{% if item.count > 1 %} ({{ item.count }} times){% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% elif not answer.rows %}
+  <p>None of the other yogas we check for is fully formed either. Yogas are only one part of a chart: its planets, houses and dasha periods still describe you.</p>
+  {% endif %}
+  {% if answer.rows or answer.others or answer.karaka %}
+  <h2>When is it felt?</h2>
+  <p>A yoga is read as a talent or a theme, and it is felt most in the dasha of its planets. The free <a href="{{ url_for('mahadasha') }}">mahadasha check</a> shows whose dasha runs now, and all others with their dates.</p>
+  {% endif %}
+  <p class="hint">The rule is from Brihat Parashara Hora Shastra 34.11-15. The planets come from Swiss Ephemeris with the Lahiri ayanamsa, and nothing is sent to an AI service. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('kaal_sarp') }}">Kaal Sarp check</a><a href="{{ url_for('raj_yoga') }}">Try other birth details</a></p>
+</article>
+{{ go_further(report, first, "my", lines=lines) }}
+{% endblock %}

@@ -1,0 +1,15 @@
+# Only for tests/pyjhora/make_reference.py, in its own environment .venv-pyjhora.
+# Never install this in .venv or on the server.
+#
+# PyJHora itself is not listed. It must be installed afterwards with --no-deps,
+# because two of its packages need a C compiler on Python 3.13:
+#     python -m pip install --no-deps PyJHora==5.0.6
+pysweph==2.10.3.6
+tzdata==2026.6
+numpy==2.5.5
+pytz==2026.6
+python-dateutil==4.0.0
+requests==2.34.2
+geopy==2.5.0
+geocoder==1.38.1
+setuptools==84.2.1

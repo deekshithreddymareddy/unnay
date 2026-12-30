@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+{% from "_macros.html" import all_reports, chart_drawing, icon, planet, points_drawing, still_switch with context %}
+{# The signs tell apart the tabs of several people. #}
+{% block title %}Kundli: {{ moon.rashi }} rashi, {{ lagna.rashi }} lagna | {{ site_name }}{% endblock %}
+{% block description %}A private kundli page with the birth chart, planet positions and dasha periods.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='shop.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='remedies.css') }}">
+  <script src="{{ url_for('static', filename='chart.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='share.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='way-back.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='kept.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='fold.js') }}" defer></script>
+{% endblock %}
+{% block still %}{% endblock %}
+{% block top_link %}<a href="{{ url_for('home') }}">New kundli</a>{% endblock %}
+{% block tabs %}{% endblock %}
+{% block main %}
+<section class="intro">
+  <h1>Your kundli</h1>
+  <p>{{ birth.born }}<br>{{ birth.place }}</p>
+  <p><a href="#keep">Keep this kundli for later</a></p>
+  {% if birth.nearest_town %}
+  <p>Time zone taken from a nearby town, {{ birth.nearest_town }}.</p>
+  {% endif %}
+  {{ still_switch() }}
+</section>
+
+<nav class="sections" aria-label="Parts of your kundli">
+  <a href="#overview">Overview</a>
+  {% if asked %}
+  <a href="#ask">Ask</a>
+  {% endif %}
+  <a href="#charts">Charts</a>
+  <a href="#planets">Planets</a>
+  <a href="#dasha">Dasha</a>
+  <a href="#sade-sati">Sade Sati</a>
+  {% if remedies %}
+  <a href="#remedies">Remedies</a>
+  {% endif %}
+  <a href="#questions">Answers</a>
+  {% if offer %}
+  <a href="#reports">Reports</a>
+  {% endif %}
+</nav>
+
+<section id="overview" class="overview" aria-label="Overview">
+  <dl class="facts">
+    <div><dt>Rashi <span>Moon sign</span></dt><dd>{{ moon.rashi }}<small>{{ moon.sign }}</small></dd></div>
+    <div><dt>Nakshatra <span>Birth star</span></dt><dd>{{ moon.nakshatra }}<small>Pada {{ moon.pada }}</small></dd></div>
+    <div><dt>Lagna <span>Rising sign</span></dt><dd>{{ lagna.rashi }}<small>{{ lagna.sign }} {{ lagna.degree }}</small></dd></div>
+  </dl>
+
+  {% if warnings %}
+  <aside class="notes">
+    <h2>Check your birth time</h2>
+    {% for warning in warnings %}
+    <p>{{ warning }}</p>
+    {% endfor %}
+  </aside>
+  {% endif %}
+</section>
+
+{% if asked %}
+{% include "_ask.html" %}
+{% endif %}
+
+{# Both styles are here. style.css shows the one that is chosen below. #}
+<div class="take-away">
+  <a class="button for-north" href="{{ url_for('kundli_pdf', token=token) }}">{{ icon("download") }}Download my kundli (PDF)</a>
+  <a class="button for-south" href="{{ url_for('kundli_pdf', token=token, style='south') }}">{{ icon("download") }}Download my kundli (PDF)</a>
+  <a class="button quiet for-north" href="{{ url_for('kundli_image', token=token) }}" data-share>{{ icon("share") }}Share my chart</a>
+  <a class="button quiet for-south" href="{{ url_for('kundli_image', token=token, style='south') }}" data-share>{{ icon("share") }}Share my chart</a>
+  <p class="hint">The picture has your chart, but no birth date or place.</p>
+</div>
+
+<div class="chart" id="charts">
+  {# One switch for all charts. The inputs must stay before the sections. #}
+  <input type="radio" name="style" id="style-north" checked>
+  <input type="radio" name="style" id="style-south">
+  <div class="styles">
+    <label for="style-north">North Indian</label>
+    <label for="style-south">South Indian</label>
+  </div>
+
+  <section class="sheet chart-sheet" id="d1" aria-labelledby="d1-title">
+    <h2 id="d1-title">Birth chart (D1 Rashi)</h2>
+    {{ chart_drawing(d1, "", "Birth chart", "under Planet positions", [moon.rashi ~ " rashi", moon.nakshatra, "pada " ~ moon.pada, lagna.rashi ~ " lagna"]) }}
+    <div class="chart-notes">
+      <p><strong>Lagna: {{ lagna.rashi }} ({{ lagna.sign }}) {{ lagna.degree }}</strong></p>
+      <p class="hint for-north">The shaded house is the 1st house, your lagna. Houses run anticlockwise. Numbers are signs: 1 is Aries, 12 is Pisces.</p>
+      <p class="hint for-south">The shaded square with the red corner is the 1st house, your lagna. Houses run clockwise from it.</p>
+      <p class="hint"><span class="retro">R</span> marks a retrograde planet, one that appears to move backwards.</p>
+    </div>
+  </section>
+
+  <section class="sheet chart-sheet" id="d9" data-fold="For marriage and the partner" aria-labelledby="d9-title">
+    <h2 id="d9-title">Navamsa chart (D9)</h2>
+    {{ chart_drawing(d9.drawing, "d9", "Navamsa chart", "in the list below the chart", ["Navamsa", d9.lagna_rashi ~ " lagna"]) }}
+    <div class="chart-notes">
+      <p><strong>D9 lagna: {{ d9.lagna_rashi }} ({{ d9.lagna_sign }})</strong></p>
+      <p>D9 divides each sign into nine parts. Astrologers read it to judge how strong each planet really is, and for marriage and the partner. It is read together with D1, not instead of it.</p>
+      <p class="hint">The D9 lagna changes about every 13 minutes, so it is only as good as the birth time.</p>
+      <details class="as-list">
+        <summary>D9 positions as a list</summary>
+        <ul>
+          {% for row in d9.rows %}
+          <li><strong>{{ row.name }}</strong><span>{{ row.sign }}, house {{ row.house }}</span></li>
+          {% endfor %}
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="sheet chart-sheet" id="d10" data-fold="For work and public life" aria-labelledby="d10-title">
+    <h2 id="d10-title">Dashamsa chart (D10)</h2>
+    {{ chart_drawing(d10.drawing, "d10", "Dashamsa chart", "in the list below the chart", ["Dashamsa", d10.lagna_rashi ~ " lagna"]) }}
+    <div class="chart-notes">
+      <p><strong>D10 lagna: {{ d10.lagna_rashi }} ({{ d10.lagna_sign }})</strong></p>
+      <p>D10 divides each sign into ten parts. Astrologers read it for work and public life, again together with D1.</p>
+      <p class="hint">The D10 lagna changes about every 12 minutes.</p>
+      <details class="as-list">
+        <summary>D10 positions as a list</summary>
+        <ul>
+          {% for row in d10.rows %}
+          <li><strong>{{ row.name }}</strong><span>{{ row.sign }}, house {{ row.house }}</span></li>
+          {% endfor %}
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="sheet chart-sheet" id="ashtakavarga" data-fold="The strength of each sign" aria-labelledby="ashtakavarga-title">
+    <h2 id="ashtakavarga-title">Ashtakavarga points</h2>
+    {{ points_drawing(ashtakavarga) }}
+    <div class="chart-notes">
+      <p>{{ ashtakavarga.note }}</p>
+      <ul class="key">
+        <li><svg viewBox="0 0 10 10" aria-hidden="true"><rect class="points-strong" width="10" height="10"/></svg>30 or more: strong</li>
+        <li><svg viewBox="0 0 10 10" aria-hidden="true"><rect class="points-average" x=".5" y=".5" width="9" height="9"/></svg>25 to 29: average</li>
+        <li><svg viewBox="0 0 10 10" aria-hidden="true"><rect class="points-low" x=".5" y=".5" width="9" height="9"/></svg>Under 25: needs more effort</li>
+      </ul>
+      <p class="hint">This total of the seven tables is called sarvashtakavarga. {{ ashtakavarga.levels_note }}</p>
+      <details class="as-list">
+        <summary>The seven tables, one for each planet</summary>
+        <p class="hint">{{ ashtakavarga.tables_note }}</p>
+        <table class="points-table">
+          <thead><tr><th scope="col">Sign</th>{% for short in ashtakavarga.planets %}<th scope="col" class="number"><abbr title="{{ ashtakavarga.planet_names[loop.index0] }}">{{ short }}</abbr></th>{% endfor %}<th scope="col" class="number">All</th></tr></thead>
+          <tbody>
+            {% for square in ashtakavarga.squares %}
+            <tr><th scope="row">{{ square.sign }}</th>{% for points in square.by_planet %}<td class="number">{{ points }}</td>{% endfor %}<td class="number"><strong>{{ square.points }}</strong></td></tr>
+            {% endfor %}
+            <tr><th scope="row">All signs</th>{% for points in ashtakavarga.planet_totals %}<td class="number">{{ points }}</td>{% endfor %}<td class="number"><strong>{{ ashtakavarga.total }}</strong></td></tr>
+          </tbody>
+        </table>
+      </details>
+    </div>
+  </section>
+</div>
+
+<section class="sheet" id="brief" aria-labelledby="brief-title">
+  <h2 id="brief-title">Your chart in brief</h2>
+  <dl class="brief">
+    {% for item in brief %}
+    <div><dt>{{ item.title }}</dt><dd>{{ item.text }} <small>{{ item.source }}</small></dd></div>
+    {% endfor %}
+  </dl>
+  <p class="hint">These are tendencies from the old books, not facts about you.{% if not adult %} Love and partner periods are meant for adult life.{% endif %}</p>
+</section>
+
+<section class="sheet" id="planets" data-fold="Sign, star and house of all nine" aria-labelledby="planets-title">
+  <h2 id="planets-title">Planet positions</h2>
+  <ul class="planets">
+    {% for p in planets %}
+    <li>
+      {{ planet(p.name) }}
+      <div><strong>{{ p.name }}</strong>{% if p.retrograde %} <abbr class="retro" title="Retrograde">R</abbr>{% endif %}<span>{% if p.indian_name != p.name %}{{ p.indian_name }}{% endif %}</span></div>
+      <div class="where"><p><strong>{{ p.sign }}</strong> {{ p.degree }}</p><span>{{ p.nakshatra }}, pada {{ p.pada }}</span></div>
+      <div class="house-no"><strong>{{ p.house }}</strong><span>house</span></div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="sheet" id="panchang" data-fold="Tithi, yoga, karana and sunrise" aria-labelledby="panchang-title">
+  <h2 id="panchang-title">Birth panchang</h2>
+  <dl class="panchang">
+    {% for part in panchang %}
+    <div><dt>{{ part.name }}</dt><dd>{{ part.value }}<small>{{ part.note }}</small></dd></div>
+    {% endfor %}
+  </dl>
+  <p class="hint">The Hindu calendar at the moment of birth. Its day runs from sunrise to sunrise.</p>
+</section>
+
+{# Yoga names are free; their meanings and dates are in the paid report. #}
+<section class="sheet" id="chart-yogas" aria-labelledby="chart-yogas-title">
+  <h2 id="chart-yogas-title">Yogas in your chart</h2>
+  {% if chart_yogas.count %}
+  <p>Yogas are combinations of planets that the old books name. Your chart has {{ chart_yogas.count }} of the yogas we check for:</p>
+  <ul class="yoga-names">
+    {% for item in chart_yogas.names %}
+    <li class="tag">{{ item.name }}{% if item.count > 1 %} ({{ item.count }} times){% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Yogas are combinations of planets that the old books name. None of the yogas we check for is fully formed in your chart. Yogas are only one part of a chart: the planets, houses and dasha periods on this page still describe it.</p>
+  {% endif %}
+  <p class="hint">Meanings and dates are in the {% if offer %}<a href="#report-{{ chart_yogas.report.id }}">{{ chart_yogas.report.title }}</a>{% else %}<a href="{{ url_for('sample_report', report_id=chart_yogas.report.id) }}">{{ chart_yogas.report.title }}</a>{% endif %}. The "Yoga" in the birth panchang above is a different thing: the yoga of the birth day.</p>
+</section>
+
+<section class="sheet" id="dasha" aria-labelledby="dasha-title">
+  <h2 id="dasha-title">Dasha periods</h2>
+  {% if dasha.maha %}
+  <div class="now">
+    <div>{{ planet(dasha.maha.lord) }}<p><span>Mahadasha now</span><strong>{{ dasha.maha.lord }}</strong>until {{ dasha.maha.end }}</p></div>
+    <div>{{ planet(dasha.antar.lord) }}<p><span>Antardasha now</span><strong>{{ dasha.antar.lord }}</strong>until {{ dasha.antar.end }}</p></div>
+  </div>
+  <p class="more"><a href="{{ url_for('learn_page', slug=dasha.maha.lord|lower ~ '-mahadasha') }}">What a {{ dasha.maha.lord }} mahadasha tends to bring</a></p>
+  {% endif %}
+  {% if dasha.pratyantars %}
+  <div class="third-level" data-fold="{{ dasha.pratyantars[0].start }} to {{ dasha.pratyantars[-1].end }}">
+    <h3>Inside the {{ dasha.antar.lord }} antardasha</h3>
+    <p class="hint">The pratyantardashas, the third level, of the antardasha that runs now.</p>
+    <ol class="parts">
+      {% for part in dasha.pratyantars %}
+      <li {% if part.current %}class="current" aria-current="true"{% endif %}><strong>{{ part.lord }}{% if part.current %} <span class="tag">Now</span>{% endif %}</strong><span>{{ part.start }} to {{ part.end }}</span></li>
+      {% endfor %}
+    </ol>
+  </div>
+  {% endif %}
+  <div class="whole-life" data-fold>
+  <h3>Your whole life</h3>
+  <p class="hint">Vimshottari dasha. Tap a period to see its antardashas.</p>
+  <div class="dashas">
+    {% for maha in dasha.rows %}
+    <details {% if maha.current %}class="current"{% endif %}>
+      <summary>{{ planet(maha.lord) }}<strong>{{ maha.lord }}</strong><small>age {{ maha.age_from }} to {{ maha.age_to }}</small><span>{{ maha.start }} to {{ maha.end }}</span></summary>
+      <ul>
+        {% for antar in maha.antardashas %}
+        <li {% if antar.current %}class="current"{% endif %}><strong>{{ antar.lord }}</strong><span>{{ antar.start }} to {{ antar.end }}</span></li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endfor %}
+  </div>
+  </div>
+</section>
+
+{% include "_sade_sati.html" %}
+
+{% if remedies %}
+<section class="sheet" id="remedies" data-fold="{{ "Two small acts" if remedies|length > 1 else "One small act" }}, free to do" aria-labelledby="remedies-title">
+  <h2 id="remedies-title">Simple remedies</h2>
+  <p>Old astrology books answer a difficult time with small acts: the name of the planet, and some food given away.</p>
+  <div class="remedies">
+    {% for item in remedies %}
+    <article>
+      {{ planet(item.planet) }}
+      <div>
+        <h3>{{ item.planet }}</h3>
+        <p>{{ item.on_page }}</p>
+        {% if item.beside %}
+        <p class="hint">{{ item.beside }}</p>
+        {% endif %}
+        <p class="mantra"><span lang="sa">{{ item.mantra.script }}</span> <strong lang="sa-Latn">{{ item.mantra.latin }}</strong> <small>{{ item.mantra.meaning }}</small></p>
+        <p><strong>Say</strong> {{ item.say }}</p>
+        <p><strong>Give</strong> {{ item.give }}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="hint">This is tradition and optional, and nobody can promise a result. There is nothing to buy: no stone and no puja. <a href="{{ url_for('method', _anchor='method-remedies') }}">Where this comes from</a></p>
+</section>
+{% endif %}
+
+{% include "_questions.html" %}
+
+{% if offer %}
+<section id="reports" class="offers" aria-labelledby="reports-title">
+  <h2 id="reports-title">Pick the question that matters to you</h2>
+  <p class="lead">{{ report_cards|length + separate_cards|length }} paid reports from this chart. Each one opens with a clear answer, then shows the reasons. {% if found %}The yellow notes say what they have already found.{% else %}The answers below are from the samples for a made-up person.{% endif %} Choose one to see what is inside. You pay on the next page.{% if test_mode %} This site is in test mode, so no real money is taken.{% endif %}</p>
+  {{ all_reports(true, token, csrf_token()) }}
+  <p class="hint">The facts are calculated from your chart. {% if ai_writes %}The sentences are AI-generated guidance{% else %}The sentences are standard wording{% endif %}, not a certain prediction.</p>
+  <p class="hint">For someone else? <a href="{{ url_for('gift_page') }}">Give a report as a gift</a>: they enter their own birth details.</p>
+</section>
+{% elif sales_on %}
+<p class="hint">Paid reports are only for people aged {{ minimum_age }} or over.</p>
+{% endif %}
+
+<section class="sheet" id="time-check" data-fold aria-labelledby="time-check-title">
+  <h2 id="time-check-title">How exact must your birth time be?</h2>
+  <p><strong>{{ time_check.answer }}</strong></p>
+  <dl class="panchang">
+    {% for row in time_check.rows %}
+    <div><dt>{{ row.name }}</dt><dd>{{ row.value }}<small>{{ row.hours }}</small></dd></div>
+    {% endfor %}
+  </dl>
+  <p class="hint">Each part stays the same for a birth between these two times. {{ time_check.dasha }}</p>
+</section>
+
+{% if adult %}
+<section class="sheet" id="star-links" aria-labelledby="star-links-title">
+  <h2 id="star-links-title">Use this birth star</h2>
+  <p>With {{ moon.nakshatra }} pada {{ moon.pada }} you can check a match without giving anyone's birth details.</p>
+  <p class="more"><a href="{{ url_for('compare_matches', star=own_star) }}">Compare marriage proposals</a> <a href="{{ url_for('wedding_dates_two', star=own_star) }}">Find wedding dates for two</a> <a href="{{ url_for('biodata_from_kundli', token=token) }}">Make a marriage biodata</a> <a href="{{ url_for('panchang_today', city='delhi', star=own_star, _anchor='your-star') }}">How today suits your star</a> <a href="{{ url_for('rashifal_today_sign', rashi=moon.rashi|lower) }}">{{ moon.rashi }} rashifal today</a> <a href="{{ rashifal_link(moon.rashi) }}">{{ moon.rashi }} rashifal for the year</a></p>
+</section>
+{% endif %}
+
+<section class="notes" id="keep">
+  <h2>Keep this page</h2>
+  <p>Save this page's link to come back to your kundli, or download the PDF. It works for {{ keep_days }} days, or longer if you order a report. Anyone who has the link can see the birth details on it.</p>
+  {# Shown by kept.js. It keeps the name and the link in this browser only. #}
+  <div class="keep-here" id="keep-here" data-path="{{ url_for('show_kundli', token=token) }}" data-name="{{ moon.nakshatra }}, pada {{ moon.pada }}" hidden>
+    <label for="keep-name">Keep it on this device, under any name</label>
+    <input id="keep-name" maxlength="30" placeholder="Such as Amma" autocomplete="off">
+    <p class="actions"><button class="button quiet" type="button">Keep on this device</button><button class="button quiet" type="button" hidden>Remove</button></p>
+    <p role="status"></p>
+    <p class="hint">Good for a whole family. Only this browser has the list, and we never see it. Do not use it on a shared phone or computer.</p>
+  </div>
+</section>
+{% endblock %}

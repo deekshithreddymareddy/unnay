@@ -1,0 +1,35 @@
+{# A gift of Any 3 Reports: tick three of the twelve. Nothing is ticked in
+   advance and it works without JavaScript. Expects: groups, picked (the ticked
+   ids) and error (see gifts_page.py). #}
+{% extends "base.html" %}
+{% from "_macros.html" import cover %}
+{% block title %}Give {{ any_three.title }} | {{ site_name }}{% endblock %}
+{% block description %}Choose any three reports to give as a gift.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='shop.css') }}">
+{% endblock %}
+{% block main %}
+{% include "_covers.svg" %}
+<form class="sheet narrow pick-three" method="post" action="{{ url_for('new_gift') }}" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <input type="hidden" name="report" value="{{ any_three.id }}">
+  <h1>Give {{ any_three.title }} for {{ any_three.price|rupees }}</h1>
+  <p>Tick the {{ any_three.count }} reports you want to give. The person who opens the gift enters their own birth details and reads all three behind one private link.</p>
+  <p class="price"><span>{{ any_three.title }} <small>If your three cost less than {{ any_three.price|rupees }} one by one, you pay only their sum.</small></span><strong>{{ any_three.price|rupees }}</strong></p>
+  {% if error %}
+  <p class="error" id="pick-error" role="alert">{{ error }}</p>
+  {% endif %}
+  {% for group in groups %}
+  <fieldset class="pick-group{% if error %} has-error{% endif %}"{% if error %} aria-describedby="pick-error"{% endif %}>
+    <legend>{{ group.title }}</legend>
+    {% for kind in group.reports %}
+    <label class="choice"><input type="checkbox" name="pick" value="{{ kind.id }}"{% if kind.id in picked %} checked{% endif %}>{{ cover(kind.id) }}<span>{{ kind.title }} <small>{{ kind.subtitle }}. {{ kind.price|rupees }} alone.</small></span></label>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  <button class="button wide">Continue with these 3</button>
+  <p class="hint">Nothing is paid yet. The next page shows the three, their sum one by one and the price before you pay.{% if test_mode %} This site is in test mode, so no real money is taken.{% endif %}</p>
+  <p><a href="{{ url_for('gift_page') }}">Back to gifts</a></p>
+</form>
+{% endblock %}

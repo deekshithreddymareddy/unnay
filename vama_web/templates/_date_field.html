@@ -1,0 +1,22 @@
+{# The date of birth. Expects: values, errors, months and for_partner (see
+   _birth_fields.html). Also used alone, on the page of numerology. #}
+{% from "_macros.html" import error %}
+{% set wrong_date = ' aria-invalid="true" aria-describedby="date-error"'|safe if errors.date else "" %}
+{% set focus_date = " autofocus" if errors.date else "" %}
+<fieldset{% if errors.date %} class="has-error"{% endif %}>
+  <legend>Date of birth</legend>
+  <div class="row date">
+    <label><span>Day</span>
+      <input name="day" inputmode="numeric"{% if not for_partner %} autocomplete="bday-day"{% endif %} maxlength="2" placeholder="15" value="{{ values.day }}" required{{ wrong_date }}{{ focus_date }}></label>
+    <label><span>Month</span>
+      <select name="month"{% if not for_partner %} autocomplete="bday-month"{% endif %} required{{ wrong_date }}>
+        <option value="">Month</option>
+        {% for name in months %}
+        <option value="{{ loop.index }}" {% if values.month == loop.index|string %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select></label>
+    <label><span>Year</span>
+      <input name="year" inputmode="numeric"{% if not for_partner %} autocomplete="bday-year"{% endif %} maxlength="4" placeholder="1998" value="{{ values.year }}" required{{ wrong_date }}></label>
+  </div>
+  {{ error(errors, "date") }}
+</fieldset>

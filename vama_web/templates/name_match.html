@@ -1,0 +1,66 @@
+{# Guna Milan by name: the form for two names. Expects: names, errors, longest,
+   letters, report, reach_mark and usual_mark (see name_match.py). #}
+{% extends "base.html" %}
+{% from "_star_field.html" import matching_offer with context %}
+{% block title %}Kundli matching by name: 36 gunas from two names | {{ site_name }}{% endblock %}
+{% block description %}Match a kundli by name: the first sound of two names leads to the birth stars and the 36 gunas. Free, no sign-up, no phone number.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% macro name_field(side, label) %}
+  <div class="field{% if errors[side] %} has-error{% endif %}">
+    <label for="name-{{ side }}">{{ label }}</label>
+    <input id="name-{{ side }}" name="{{ side }}" value="{{ names[side] }}" maxlength="{{ longest }}" autocomplete="off" autocapitalize="words" spellcheck="false" required{% if errors[side] %} aria-invalid="true" aria-describedby="{{ side }}-error"{% endif %}>
+    {% if errors[side] %}
+    <p class="error" id="{{ side }}-error">{{ errors[side] }}</p>
+    {% endif %}
+  </div>
+{% endmacro %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('name_match_read') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h1>Match kundli by name</h1>
+  <p>You know two names, but no birth details. The first sound of a name leads to a birth star, and two birth stars give the 36 gunas.</p>
+  {% if errors %}
+  <p class="error" role="alert">Please fix the marked fields below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, no phone number. We do not save the names.</p>
+  {% endif %}
+  {{ name_field("groom", "Groom's first name") }}
+  {{ name_field("bride", "Bride's first name") }}
+  <p class="hint">In English letters or in an Indian script. Take the name given at the naming ceremony, if there was one.</p>
+  <button class="button" type="submit">Show the match</button>
+</form>
+
+<section class="sheet narrow free" aria-labelledby="when-title">
+  <h2 id="when-title">When does a name say something?</h2>
+  <p>In many families a child gets a name that begins with the sound of its birth star. For two such names this works, because the sound leads back to the star.</p>
+  <p>Many names are chosen for their meaning or their sound. Then the first letter says nothing about the star. The total is that of any two stars, and {{ reach_mark }} of such pairs reach the usual mark of {{ usual_mark }}.</p>
+  <p>The birth date, time and place show where the Moon really stood. If you can ask for them, use them.</p>
+  <p class="more"><a href="{{ url_for('guna_milan') }}">Guna Milan from birth details</a><a href="{{ url_for('star_match') }}">I know the birth stars</a><a href="{{ url_for('guna_meaning') }}">What does a score mean?</a></p>
+</section>
+
+{{ matching_offer(report, "A name can only point to a star. The report reads both full charts from the birth details and starts with a clear answer.") }}
+
+<section class="sheet narrow free" id="letters" aria-labelledby="letters-title">
+  <h2 id="letters-title">The letters of the 27 birth stars</h2>
+  <p>Each star has four padas, and each pada has one sound. Panchangs print this list as the Avakahada chakra.</p>
+  <table class="star-letters">
+    <thead><tr><th scope="col">Birth star</th><th scope="col">Pada 1 to 4</th></tr></thead>
+    <tbody>
+      {% for star in letters %}
+      <tr><th scope="row"><a href="{{ url_for('learn_page', slug=star.slug) }}">{{ star.name }}</a></th><td>{% for sound in star.sounds %}<span>{{ sound.text }} <span lang="hi">{{ sound.letter }}</span></span>{% endfor %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <h2>How we read a name</h2>
+  <ul>
+    <li>Long and short vowels count as one, ai as e and au as o.</li>
+    <li>Of two consonants together only the first counts, so Priya is read as Pa.</li>
+    <li>B counts as V.</li>
+    <li>Sh is the letter of Hasta in some lists and counts as S in others, so we ask you.</li>
+    <li>Ju, Je, Jo and Kha belong to Abhijit, a 28th star of the old list. Here they count as Shravana.</li>
+  </ul>
+  <p class="hint">These are customs of today. Lists differ in a few letters, so a priest may read a name in another way.</p>
+</section>
+{% endblock %}

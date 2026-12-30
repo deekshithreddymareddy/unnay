@@ -1,0 +1,36 @@
+{# Paying an unpaid order of one report with a credit of a pack (see packs.py).
+   Closed by default, so it does not get in the way of other buyers. Nothing is
+   ticked in advance. Expects: order, asked, pack_errors and pack_typed (after
+   a failed try), pack_permission. #}
+{% set pack_errors = pack_errors or {} %}
+{% set pack_typed = pack_typed or {} %}
+<section class="sheet stack pack-pay no-print" id="pack-pay" aria-labelledby="pack-pay-title">
+  <details class="as-list"{% if pack_errors %} open{% endif %}>
+    <summary><h2 id="pack-pay-title">Pay with a pack code</h2></summary>
+    <form class="stack" method="post" action="{{ url_for('use_pack', token=order.token) }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <p>For astrologers and marriage bureaus with a <a href="{{ url_for('packs_page') }}">report pack</a>. One credit of the pack pays for this order instead of a payment.</p>
+      {% if order.open_needs %}
+      <p class="hint">Please add this first: <a href="#asked-{{ order.open_needs[0] }}">{{ asked[0].need.heading }}</a>.</p>
+      {% endif %}
+      <div class="field{% if pack_errors.code %} has-error{% endif %}">
+        <label for="pack-code">Pack code</label>
+        <input id="pack-code" name="code" maxlength="60" autocomplete="off" autocapitalize="characters" placeholder="PACK-XXXX-XXXX-XXXX" value="{{ pack_typed.code }}" aria-describedby="{{ 'pack-code-error' if pack_errors.code else 'pack-code-hint' }}"{% if pack_errors.code %} aria-invalid="true" autofocus{% endif %}>
+        <p class="error" id="pack-code-error" role="alert">{{ pack_errors.code }}</p>
+        <p class="hint" id="pack-code-hint">Small letters are fine, and the hyphens can be left out. The code is not shown on this order or on the report.</p>
+      </div>
+      <div class="field{% if pack_errors.name %} has-error{% endif %}">
+        <label for="pack-name">Report for (optional)</label>
+        <input id="pack-name" name="name" maxlength="40" autocomplete="off" value="{{ pack_typed.name if pack_errors else order.name }}" aria-describedby="{{ 'pack-name-error' if pack_errors.name else 'pack-name-hint' }}"{% if pack_errors.name %} aria-invalid="true"{% endif %}>
+        <p class="error" id="pack-name-error">{{ pack_errors.name }}</p>
+        <p class="hint" id="pack-name-hint">The client's name for the top of the report, in English letters, or leave it empty.</p>
+      </div>
+      <div class="field{% if pack_errors.permission %} has-error{% endif %}">
+        <div class="row one"><label class="choice"><input type="checkbox" name="permission" value="yes" required aria-describedby="{{ 'pack-permission-error' if pack_errors.permission else 'pack-permission-hint' }}"{% if pack_errors.permission %} aria-invalid="true"{% endif %}{% if pack_typed.permission == "yes" %} checked{% endif %}>{{ pack_permission }}</label></div>
+        <p class="error" id="pack-permission-error">{{ pack_errors.permission }}</p>
+        <p class="hint" id="pack-permission-hint">Needed for every report made with a pack (<a href="{{ url_for('packs_page', _anchor='rules') }}">pack rules</a>).</p>
+      </div>
+      <button class="button quiet">Use one credit</button>
+    </form>
+  </details>
+</section>

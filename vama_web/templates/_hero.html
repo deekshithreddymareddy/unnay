@@ -1,0 +1,31 @@
+{# The animated sky. Expects: wheel (12 sign positions around 200, 200).
+   Every moving part is its own small drawing, and only whole drawings turn. So
+   the graphics chip does the work, and the page stays quick on a phone. The
+   places of the planets are in style.css (.at-Moon and so on). #}
+{% set planets = [
+  ("Moon", 24), ("Mercury", 22), ("Venus", 26), ("Mars", 26),
+  ("Jupiter", 36), ("Rahu", 26), ("Saturn", 40), ("Ketu", 26),
+] %}
+<div class="sky" aria-hidden="true">
+  <svg class="turn" viewBox="0 0 400 400">
+    <defs><path id="n-star" d="M0-5.5C.5-1.1 1.1-.5 5.5 0 1.1.5.5 1.1 0 5.5-.5 1.1-1.1.5-5.5 0-1.1-.5-.5-1.1 0-5.5z"/></defs>
+    <circle class="ring-edge" cx="200" cy="200" r="196"/>
+    <circle class="ring-edge" cx="200" cy="200" r="164"/>
+    {% for point in wheel %}
+    <use class="sign" href="#z-{{ point.sign }}" x="{{ point.x - 11 }}" y="{{ point.y - 11 }}" width="22" height="22"/>
+    {% endfor %}
+    {# The 27 nakshatras on the rim, in the order of the signs: 2 1/4 to a sign. #}
+    {% for star in range(27) %}
+    <use class="nak" href="#n-star" transform="rotate({{ (8.333 - star * 13.3333)|round(2) }} 200 200) translate(200 4)"/>
+    {% endfor %}
+  </svg>
+  <svg viewBox="0 0 400 400">
+    {% for radius in (50, 75, 107, 145) %}
+    <circle class="orbit-line" cx="200" cy="200" r="{{ radius }}"/>
+    {% endfor %}
+  </svg>
+  <svg class="sun" viewBox="0 0 72 72"><use href="#p-Sun"/></svg>
+  {% for name, size in planets %}
+  <svg class="orbit at-{{ name }}" viewBox="0 0 {{ size }} {{ size }}"><use href="#p-{{ name }}"/></svg>
+  {% endfor %}
+</div>

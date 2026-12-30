@@ -1,0 +1,27 @@
+{# The result of the free varshphal. Expects: answer (varshphal_view in
+   varshphal_page.py), first (the checked birth values) and report. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}Your varshphal: the ruler of your year | {{ site_name }}{% endblock %}
+{% block description %}The ruler of the year for one birth, and when the next year begins.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">Your varshphal</h1>
+  <section class="window" aria-label="Your answer">
+    <p>The ruler of your year</p>
+    <p class="dates">{{ answer.ruler_name }}</p>
+    <p><strong>A year of {{ answer.ruler.theme }}.</strong></p>
+  </section>
+  <p>{{ answer.ruler.long }}</p>
+  <h2>When your next year begins</h2>
+  <p><strong>{{ answer.start }}, {{ answer.clock }}.</strong> At this moment the Sun is back where it stood at your birth, and you are {{ answer.age }}. The time is that of the clocks at your birth place.</p>
+  <h2>Good to know</h2>
+  <p>These are themes of a tradition, not events.</p>
+  <p class="hint">The rules follow the Hayanaratna, a book on annual charts from the 17th century. Programs differ about the ruler of the year, so another one may name another planet. The planets come from Swiss Ephemeris with the Lahiri ayanamsa. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('varshphal') }}">Check another person</a><a href="{{ url_for('rashifal_start') }}">Yearly rashifal</a></p>
+</article>
+{{ go_further(report, first, "my", lines=answer.lines) }}
+{% endblock %}

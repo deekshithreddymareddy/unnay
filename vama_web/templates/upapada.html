@@ -1,0 +1,61 @@
+{# The free page "Upapada lagna calculator": the birth form. Expects: values,
+   errors, choices, clock_choices, months, report, tones (sign and words),
+   modern and six_houses (vama/reports/spouse_upapada.py). #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import free_here, paid_extra with context %}
+{% block title %}Upapada lagna calculator: the marriage point of your chart | {{ site_name }}{% endblock %}
+{% block description %}Free: find your Upapada lagna with the count step by step, and how a marriage may look by its sign. No sign-up, nothing saved.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('upapada_answer') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>Upapada lagna calculator</h1>
+  <p>Find the marriage point of your chart, see how it was counted, and read how a marriage may look by its sign.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  {{ free_here("your Upapada, the count step by step, and how a marriage may look by its sign") }}
+  <button class="button" type="submit">Show my free answer</button>
+  <p class="hint after">For ages {{ minimum_age }} and over.</p>
+  {{ paid_extra(report, "what the planets around it and its lord add, and your best months for marriage") }}
+</form>
+
+<section class="sheet narrow free" aria-labelledby="how-title">
+  <h2 id="how-title">How the Upapada is counted</h2>
+  <ol class="plain-list">
+    <li>Find the sign on your 12th house and its lord.</li>
+    <li>Count the signs from that house to its lord, with both of them included.</li>
+    <li>Count as many signs on from the lord. Where you arrive is the Upapada.</li>
+    <li>If that is the 12th house itself or the 7th sign from it, take the 10th sign from there instead.</li>
+  </ol>
+  <p>The rule is from Brihat Parashara Hora Shastra 29.2-5 and 30.1. {{ six_houses }}</p>
+  <p>For example, with Gemini rising the 12th house is Taurus. If its lord, Venus, sits in Cancer, that is the 3rd sign. The 3rd sign from Cancer is Virgo, so Virgo is the Upapada.</p>
+  <h2>What is read from it</h2>
+  <ul class="plain-list">
+    <li><strong>Its own sign.</strong> A friendly planet that sits in it or aspects it is a good sign for marriage (30.3).</li>
+    <li><strong>The sign after it.</strong> Friendly planets help here as well (30.7 and 30.15).</li>
+    <li><strong>Its lord.</strong> Exalted, it stands for a partner from a well-regarded family (30.14).</li>
+  </ul>
+  <p>{{ modern }}</p>
+  <h2>How a marriage may look, by the sign of the Upapada</h2>
+  <ul class="plain-list">
+    {% for name, words in tones %}
+    <li><strong>{{ name }}:</strong> {{ words }}.</li>
+    {% endfor %}
+  </ul>
+  <p class="note-line"><strong>Did a planet after your Upapada worry you?</strong> 36 of 100 charts have the Sun, Mars, Saturn, Rahu or Ketu there. No chart can show that a marriage will end, and nobody should refuse a person because of it.</p>
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a><a href="{{ url_for('future_spouse') }}">What may my spouse be like?</a><a href="{{ url_for('marriage_age') }}">When will I get married?</a></p>
+</section>
+{% endblock %}

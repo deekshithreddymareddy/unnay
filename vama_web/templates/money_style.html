@@ -1,0 +1,44 @@
+{# The free money check: the birth form. Expects: values, errors, choices,
+   clock_choices, months, report, not_advice and share (see money_abroad.py). #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import free_here, paid_extra with context %}
+{% block title %}Money and Dhan Yoga by date of birth: how will I earn? Free | {{ site_name }}{% endblock %}
+{% block description %}Free: how your birth chart tends to earn, whether it has a Dhan Yoga, and your strongest age for income. No sign-up, nothing saved.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('money_style_answer') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>How will I earn best?</h1>
+  <p>See the money style of your birth chart, and whether it has a Dhan Yoga.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  {{ free_here("your best way to earn") }}
+  <button class="button" type="submit">Show my free answer</button>
+  <p class="hint after">For ages {{ minimum_age }} and over.</p>
+  {{ paid_extra(report, "all seven ways ranked, and your best months for income") }}
+</form>
+
+<section class="sheet narrow free" aria-labelledby="how-title">
+  <h2 id="how-title">What we look at</h2>
+  <p>The 2nd house is the house of savings and the 11th the house of income. We read their signs and the planets that rule them, and the D2 chart, called Hora, which the old books use for wealth.</p>
+  <p>Seven ways to earn are then compared, from a steady salary to trade and craft, and the one with the most points comes first. The names of the styles and these points are our own modern method.</p>
+  <h2>What a Dhan Yoga is</h2>
+  <p>A Dhan Yoga, or Dhana yoga, connects the houses of money. It forms when the lord of the 5th or 9th house shares a sign with the lord of the 2nd or 11th, or when the lords of the 2nd and 11th sit in each other's signs.</p>
+  <p>In our own count, about {{ share }} of 100 birth charts have one. A chart without it can earn just as well: regular work, clear prices and good contacts then carry more of the load.</p>
+  <p class="hint">{{ not_advice }}</p>
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a><a href="{{ url_for('job_or_business') }}">Job or business?</a><a href="{{ url_for('raj_yoga') }}">Raj Yoga check</a></p>
+</section>
+{% endblock %}

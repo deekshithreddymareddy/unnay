@@ -1,0 +1,40 @@
+{# Reviews by buyers (reviews.py): the stars and one review in a list. #}
+
+{% macro stars(number) %}
+<span class="stars" role="img" aria-label="{{ number }} of {{ most_stars }} stars">{% for place in range(most_stars) %}<span{% if place >= number %} class="empty"{% endif %}>★</span>{% endfor %}</span>
+{% endmacro %}
+
+{# with_report names the report, on the page that has the reviews of all. #}
+{% macro one_review(review, with_report=false) %}
+<li class="review">
+  <p>{{ stars(review.stars) }} <strong>{{ review.name or "A buyer" }}</strong></p>
+  {% if review.words %}
+  <p>{{ review.words }}</p>
+  {% endif %}
+  <p class="hint">{% if with_report %}{{ review.report_id|report_title }}, {% endif %}{{ review.written_at|review_day }}, from a paid order</p>
+  {% if review.answer %}
+  <p class="review-answer"><strong>Our answer:</strong> {{ review.answer }}</p>
+  {% endif %}
+</li>
+{% endmacro %}
+
+{# The newest reviews of one report, or of all with report_id "". Nothing at
+   all if there are none yet. #}
+{% macro newest(report_id, title) %}
+{% set found = newest_reviews(report_id) %}
+{% if found %}
+{% set rating = review_rating(report_id) %}
+<section class="sheet stack no-print" aria-label="{{ title }}">
+  <h2>{{ title }}</h2>
+  {% if rating.average %}
+  <p><strong>{{ rating.average }} of {{ most_stars }} stars</strong> from {{ rating.count }} buyers. The newest stand first.</p>
+  {% endif %}
+  <ul class="reviews">
+    {% for review in found %}
+    {{ one_review(review, not report_id) }}
+    {% endfor %}
+  </ul>
+  <p class="more"><a href="{{ url_for('all_reviews', report=report_id or none) }}">All reviews and our rules for them</a></p>
+</section>
+{% endif %}
+{% endmacro %}

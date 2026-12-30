@@ -1,0 +1,32 @@
+{# The answer of the Nadi and the Bhakoot dosha check, which can be passed
+   on. Expects: check, other (the second check), answer (dosha_facts in
+   star_doshas.py), report, link and whatsapp. #}
+{% extends "base.html" %}
+{% from "_star_field.html" import matching_offer, pass_on with context %}
+{% block title %}{{ check.name }}: {{ answer.pair }} | {{ site_name }}{% endblock %}
+{% block description %}The {{ check.name }} check of two birth stars, {{ answer.pair }}, with the points and the old exceptions.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">{{ answer.pair }}</h1>
+  <p class="result">{{ answer.result }}</p>
+  <p>{{ answer.text }}</p>
+  {% if answer.rule %}
+  <p class="note-line"><strong>The exception:</strong> {{ answer.rule.condition }} ({{ answer.rule.source.split(";")[0] }}).</p>
+  {% endif %}
+  {% if answer.meaning %}
+  <p>{{ answer.meaning }}</p>
+  {% endif %}
+  <h2>The rest of the match</h2>
+  <p>The other seven kootas give this pair {{ answer.others }} of {{ answer.rest }} points. All eight together make {{ answer.total }} of {{ answer.most }}.</p>
+  <ul class="plain-list">
+    <li>Groom: Moon in {{ answer.groom }}</li>
+    <li>Bride: Moon in {{ answer.bride }}</li>
+  </ul>
+  <p class="more"><a href="{{ url_for('not_matching') }}">Kundli not matching?</a><a href="{{ url_for('star_match', groom=answer.stars.groom, bride=answer.stars.bride) }}">All eight kootas for these two</a><a href="{{ url_for(other.endpoint, groom=answer.stars.groom, bride=answer.stars.bride) }}">{{ other.name }} for these two</a><a href="{{ url_for('mangal_dosha') }}">Mangal dosha check</a><a href="{{ url_for(check.endpoint) }}">Check another pair</a></p>
+  {{ pass_on(whatsapp, link) }}
+</article>
+{{ matching_offer(report, "One koota is a small part of a match. The report reads both full charts and starts with a clear answer.") }}
+{% endblock %}

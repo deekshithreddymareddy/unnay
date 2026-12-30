@@ -1,0 +1,170 @@
+{# The owner's page /owner/orders (owner_orders.py): what waits for the owner,
+   and one order with the buttons to help its buyer. Only the owner, with the
+   key, sees it. It shows no birth details, names or answers. Expects:
+   owner_key, typed, money, stuck, paid_twice, time_label; for an order facts,
+   order, title, state, refund and can_erase; after a button done or error. #}
+{% extends "base.html" %}
+{% block title %}Help a buyer | {{ site_name }}{% endblock %}
+{% block description %}One order, for the owner of the site.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='owner.css') }}">
+{% endblock %}
+{% block tabs %}{% endblock %}
+
+{# A form of one button. What stands between "call" and "endcall" is inside. #}
+{% macro help(action) %}
+<form method="post" action="{{ url_for('help_order', key=owner_key) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="action" value="{{ action }}">
+  {% if facts %}<input type="hidden" name="order" value="{{ facts.code }}">{% endif %}
+  {{ caller() }}
+</form>
+{% endmacro %}
+
+{% macro sure(text) %}
+<div class="row one"><label class="choice"><input type="checkbox" name="sure" value="yes" required>{{ text }}</label></div>
+{% endmacro %}
+
+{% block main %}
+<section class="sheet owner stack" aria-labelledby="owner-title">
+  <h1 id="owner-title">Help a buyer</h1>
+  <p>Ask the buyer for the order number. It starts with VA and stands on their order page.</p>
+  {% if done %}
+  <div class="state state-good" role="status"><p>{{ done }}</p></div>
+  {% endif %}
+  {% if error %}
+  <div class="state state-bad" role="alert"><p class="error">{{ error }}</p></div>
+  {% endif %}
+  <form class="stack" method="get" action="{{ url_for('owner_orders') }}">
+    <input type="hidden" name="key" value="{{ owner_key }}">
+    <div class="field">
+      <label for="order">Order number</label>
+      <input id="order" name="order" value="{{ typed }}" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+    </div>
+    <button class="button">Find the order</button>
+  </form>
+  <p class="hint">No number? The payment company's dashboard shows it: every payment carries the order number.</p>
+  <p><a class="button quiet" href="{{ url_for('owner_stats', key=owner_key) }}">Owner stats</a></p>
+</section>
+
+{% if facts %}
+<section class="sheet owner stack" aria-labelledby="order-title">
+  <h2 id="order-title">Order <span class="order-code">{{ facts.code }}</span></h2>
+  <p><strong>{{ state }}</strong></p>
+  <div class="owner-table">
+    <table>
+      <tbody>
+        <tr><th scope="row">Bought</th><td>{{ title }}</td></tr>
+        <tr><th scope="row">Price</th><td>{{ facts.amount|rupees }}</td></tr>
+        <tr><th scope="row">Order made</th><td>{{ time_label(facts.created_at) }}</td></tr>
+        <tr><th scope="row">Paid</th><td>{{ time_label(facts.paid_at) or "No" }}</td></tr>
+        {% if facts.refunded_at %}
+        <tr><th scope="row">Refunded</th><td>{{ time_label(facts.refunded_at) }}</td></tr>
+        {% endif %}
+        {% if facts.erased_at %}
+        <tr><th scope="row">Details deleted</th><td>{{ time_label(facts.erased_at) }}</td></tr>
+        {% endif %}
+        {% if order and order.has_birth and order.paid %}
+        <tr><th scope="row">Reports ready</th><td>{{ order.reports|length }} of {{ order.report_ids|length }}</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+  {% if order %}
+  <p><a class="button quiet" href="{{ url_for('show_order', token=order.token) }}">Open the buyer's page</a></p>
+  <p class="hint">Its address is the buyer's private link. Send it only to the person who paid.</p>
+  {% endif %}
+
+  {% if facts.payments %}
+  <h3>Payments that were started</h3>
+  <ul>
+    {% for payment in facts.payments %}
+    <li><code>{{ payment.id }}</code><br><small>{{ time_label(payment.started_at) }}{% if payment.takes %}, {{ payment.takes|rupees }}{% endif %}{% if payment.failed_why is not none %}. Did not go through{% if payment.failed_why %}: “{{ payment.failed_why }}”{% endif %}{% endif %}</small></li>
+    {% endfor %}
+  </ul>
+  {% elif not facts.paid_at %}
+  <p>No payment was started for this order. If the buyer says that they paid, look for their payment in the payment company's dashboard: it may belong to another order.</p>
+  {% endif %}
+</section>
+
+{% if order %}
+<section class="sheet owner stack" aria-labelledby="help-title">
+  <h2 id="help-title">What you can do</h2>
+  <ul class="owner-checks">
+    {% if not order.paid and facts.payments %}
+    <li class="owner-check">
+      <h3>The buyer says that they paid</h3>
+      {% call help("check") %}
+        <button class="button">Ask the payment company now</button>
+      {% endcall %}
+    </li>
+    {% endif %}
+    {% if order.paid and order.ready_to_write and not order.writing %}
+    <li class="owner-check">
+      <h3>The report is missing</h3>
+      {% call help("write") %}
+        <button class="button">Write it now</button>
+      {% endcall %}
+    </li>
+    {% endif %}
+    {% if refund.possible %}
+    <li class="owner-check">
+      <h3>Refund</h3>
+      <p>First refund the payment in the payment company's dashboard. This button moves no money. It only writes the refund down: the order stops counting as sold and the buyer's page says that it was refunded.{% if order.is_gift %} The gift can no longer be opened.{% elif order.is_pack %} The pack's code stops working.{% elif not order.is_done %} Missing reports are no longer written.{% endif %}</p>
+      {% call help("refund") %}
+        {{ sure("I have refunded " ~ facts.code ~ " in the payment company's dashboard") }}
+        <button class="button quiet">Write down the refund</button>
+      {% endcall %}
+    </li>
+    {% elif refund.why %}
+    <li class="owner-check">
+      <h3>Refund</h3>
+      <p>{{ refund.why }}</p>
+    </li>
+    {% endif %}
+    {% if can_erase %}
+    <li class="owner-check">
+      <h3>The person asks you to delete their details</h3>
+      <p>This deletes the birth details, the name, the answers, the reports, a review and the files of this order, and unpaid orders and the free kundli with the same birth details. The private link stops working. Only the order number, the product, the amount and the times stay, as the record of the payment. <strong>It cannot be undone.</strong></p>
+      {% if facts.same_person %}
+      <p>Other paid orders have the same birth details and stay: {{ facts.same_person|join(", ") }}. Find each of them here too, if they belong to the same person.</p>
+      {% endif %}
+      {% call help("erase") %}
+        {{ sure("Delete the details of " ~ facts.code ~ " for good") }}
+        <button class="button quiet">Delete the details</button>
+      {% endcall %}
+    </li>
+    {% endif %}
+  </ul>
+</section>
+{% endif %}
+{% endif %}
+
+<section class="sheet owner stack" aria-labelledby="waiting-title">
+  <h2 id="waiting-title">Waiting for you ({{ money|length + stuck|length }})</h2>
+  {% if money or stuck %}
+  <ul class="owner-checks">
+    {% for code in stuck %}
+    <li class="owner-check">
+      <p><strong class="order-code">{{ code }}</strong><br>Paid, but the report could not be written.</p>
+      <p><a class="button quiet" href="{{ url_for('owner_orders', key=owner_key, order=code) }}">Open {{ code }}</a></p>
+    </li>
+    {% endfor %}
+    {% for line in money %}
+    <li class="owner-check">
+      <p><strong class="order-code">{{ line.code }}</strong> {% if line.amount is not none %}<span class="owner-amount">{{ line.amount|rupees }}</span>{% endif %}<br>{{ "Paid twice. Refund this second payment." if line.reason == paid_twice else "Paid with a wrong amount, so it does not count. Refund it." }}<br><small><code>{{ line.payment_id }}</code>, seen {{ time_label(line.noted_at) }}</small></p>
+      <form method="post" action="{{ url_for('help_order', key=owner_key) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="returned">
+        <input type="hidden" name="payment" value="{{ line.payment_id }}">
+        {{ sure("I have refunded this payment in the payment company's dashboard") }}
+        <button class="button quiet">Done</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Nothing. Every paid report is written, and no payment has to go back.</p>
+  {% endif %}
+</section>
+{% endblock %}

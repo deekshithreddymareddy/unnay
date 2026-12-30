@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Find my report | {{ site_name }}{% endblock %}
+{% block description %}Lost the link to a report you bought? Open it again with your order number and the birth date.{% endblock %}
+{% block main %}
+<form class="sheet narrow find" action="{{ url_for('check_find_report') }}" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h1>Find my report</h1>
+  <p>Did you lose the link to a report you bought? Enter your order number and the birth date it was made for.</p>
+  {# One message for every reason, so nobody can find out which numbers exist. #}
+  {% if failed %}
+  <div class="state state-bad" id="find-error" role="alert">
+    <p class="error">We could not find a paid order with these details.</p>
+    <p>Check the order number and the birth date. After {{ most_tries }} wrong tries a number stays closed for an hour, even for the right date. If you have just paid, the bank may need a few minutes: then try again, and do not pay twice.</p>
+  </div>
+  {% endif %}
+
+  <div class="field">
+    <label for="order-number">Order number</label>
+    <input id="order-number" name="order_number" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="VA-XXXX-XXXX" value="{{ values.order_number }}" required aria-describedby="{{ 'find-error ' if failed }}number-hint">
+    <p class="hint" id="number-hint">It starts with VA and is on your order page. Small letters are fine, and you can leave out the hyphens.</p>
+  </div>
+
+  <fieldset>
+    <legend>Date of birth in the report</legend>
+    <div class="row date">
+      <label><span>Day</span>
+        <input name="day" inputmode="numeric" maxlength="2" placeholder="15" value="{{ values.day }}" required></label>
+      <label><span>Month</span>
+        <select name="month" required>
+          <option value="">Month</option>
+          {% for name in months %}
+          <option value="{{ loop.index }}" {% if values.month == loop.index|string %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select></label>
+      <label><span>Year</span>
+        <input name="year" inputmode="numeric" maxlength="4" placeholder="1998" value="{{ values.year }}" required></label>
+    </div>
+  </fieldset>
+
+  <button class="button">Open my report</button>
+  <p class="hint">No order number either? {% if config.CONTACT %}<a href="{{ url_for('contact') }}">Write to us</a> with what you remember about the payment.{% else %}Look for the link in your browser history, or in the message you sent yourself.{% endif %}</p>
+</form>
+{% endblock %}

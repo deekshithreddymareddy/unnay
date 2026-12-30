@@ -1,0 +1,20 @@
+/* Gifts (vama_web/gifts_page.py): choosing a gift, the giver's page and opening
+   one. Colours come from the :root values in style.css, so print
+   works as on every other page. */
+
+/* The four steps: numbered, close together. */
+.gift-steps { display: grid; gap: .5rem; padding-left: 1.4rem; margin: 0; list-style: decimal; }
+.gift-steps li::marker { color: var(--primary); font-weight: 800; }
+
+/* A long code must wrap on a 360 px phone instead of pushing the page wider. */
+.gift-code .order-code, .gift-pass input { overflow-wrap: anywhere; }
+.gift-code strong { font-size: 1.25rem; letter-spacing: .04em; }
+
+/* The reports inside a gift, without prices. */
+.gift-list li { justify-content: flex-start; }
+
+/* The note under the gift choices, as wide as the boxes above it. */
+.gift-foot { max-width: 36rem; margin: 1rem auto 0; }
+
+/* The note on the order of someone who opened a gift. */
+.gift-note { margin: 0; }

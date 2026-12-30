@@ -1,0 +1,27 @@
+{# Under the ways to read a Kundli Matching Report: one page about the match for
+   both families (family_page.py). Expects: order and report. #}
+<section class="notes no-print" id="family-page" aria-labelledby="family-page-title">
+  <h2 id="family-page-title">One page for both families</h2>
+  <p>The points, the old checks and the good months on one A4 page, to print or to send on WhatsApp. It names the two rashis and birth stars, but no date, time or place of birth.</p>
+  <details class="as-list">
+    <summary>Make the page</summary>
+    <form class="stack" method="post" action="{{ url_for('family_page', token=order.token) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% set names = family_page_names(order) %}
+      {% for side in ("Groom", "Bride") %}
+      <div class="field">
+        <label for="family-{{ side|lower }}">{{ side }}'s name (optional)</label>
+        <input id="family-{{ side|lower }}" name="{{ side|lower }}" maxlength="40" autocomplete="off" value="{{ names[side|lower] }}">
+      </div>
+      {% endfor %}
+      <fieldset class="field">
+        <legend>Show on the page</legend>
+        {% for value, name in FAMILY_PAGE_PARTS %}
+        <label class="choice"><input type="checkbox" name="show" value="{{ value }}" checked>{{ name }}</label>
+        {% endfor %}
+      </fieldset>
+      <button class="button">Download the page (PDF)</button>
+      <p class="hint">We do not save the names. The page goes only where you send it, so ask the other person first.</p>
+    </form>
+  </details>
+</section>

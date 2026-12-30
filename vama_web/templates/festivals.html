@@ -1,0 +1,62 @@
+{# The larger Hindu festivals for one city. Expects what show() in
+   festival_page.py gives. #}
+{% extends "base.html" %}
+{% block title %}Hindu festivals {{ years }}: dates and puja times in {{ city_name }} | {{ site_name }}{% endblock %}
+{% block description %}Hindu festivals {{ years }} in {{ city_name }}: Holi, Raksha Bandhan, Navratri, Karwa Chauth, Diwali and more, each with its date and the hours that matter.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="festivals-title">
+  <h1 id="festivals-title">Hindu festivals {{ years }} in {{ city_name }}</h1>
+  <p>The next one is {{ first.name }}:</p>
+  <p class="result">{{ first.date }}</p>
+  {% if first.lines %}
+  <p>{{ first.lines|join(" ") }}</p>
+  {% endif %}
+  <form class="date-city" action="{{ url_for('festivals') }}" method="get">
+    <label><span>City</span><select name="city">{% for id, text in cities.items() %}<option value="{{ id }}"{% if id == city %} selected{% endif %}>{{ text }}</option>{% endfor %}</select></label>
+    <button class="button quiet" type="submit">Show dates</button>
+  </form>
+  <p class="actions"><a class="button quiet" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></p>
+  <p class="more"><a href="{{ url_for('festivals_file', city=city) }}" download>Put all dates in my calendar</a></p>
+</article>
+
+<section class="sheet narrow free" aria-labelledby="all-title">
+  <h2 id="all-title">All festivals until December {{ rows[-1].iso[:4] }}</h2>
+  <ul class="dates-list stacked">
+    {% for row in rows %}
+    <li><strong>{{ row.name }}</strong><time datetime="{{ row.iso }}">{{ row.date }}</time>
+      {% if row.lines %}<small>{{ row.lines|join(" ") }}</small>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  <p class="hint">Indian time, calculated with Swiss Ephemeris for {{ city_name }}. Almanacs do not agree on every festival. Your family or temple has the last word.</p>
+</section>
+
+{% if sales_on %}
+<section class="sheet narrow free" aria-labelledby="gift-title">
+  <h2 id="gift-title">A gift that is about one person</h2>
+  <p>For {{ gift_days }} you can give a report about their own chart. You pay, and send a link or print a gift card with a greeting. They enter their own birth details, and you never see them. A gift has no end date.</p>
+  <p><a class="button" href="{{ url_for('gift_page') }}">Give a report</a></p>
+  {% if test_mode %}
+  <p class="hint">This site is in test mode, so no real money is taken.</p>
+  {% endif %}
+  <p class="more"><a href="{{ url_for('sample_report') }}">See a complete sample</a></p>
+</section>
+{% endif %}
+
+<section class="sheet narrow free" aria-labelledby="rule-title">
+  <h2 id="rule-title">How the day is chosen</h2>
+  <p>Each festival belongs to one tithi, and to one part of the day. A tithi can begin at any hour. So the festival is on the day that has the tithi in the right part:</p>
+  <ul class="plain-list">
+    <li><strong>At midday:</strong> Ram Navami and Ganesh Chaturthi.</li>
+    <li><strong>In the afternoon:</strong> Dussehra and Bhai Dooj.</li>
+    <li><strong>In the evening:</strong> Holika Dahan, Dhanteras and Diwali.</li>
+    <li><strong>At midnight:</strong> Maha Shivaratri and Janmashtami.</li>
+    <li><strong>At moonrise:</strong> Karwa Chauth.</li>
+    <li><strong>At sunrise:</strong> most of the others.</li>
+  </ul>
+  <p>A rakhi is tied when Bhadra, the first half of the Purnima tithi, is over. Because sunrise and moonrise differ between cities, a festival can even fall on another day in another city.</p>
+  <p class="more"><a href="{{ url_for('ekadashi', city=city) }}">Ekadashi dates</a><a href="{{ url_for('pradosh', city=city) }}">Pradosh dates</a><a href="{{ url_for('sankashti', city=city) }}">Sankashti dates</a><a href="{{ url_for('purnima', city=city) }}">Purnima dates</a><a href="{{ url_for('amavasya', city=city) }}">Amavasya dates</a><a href="{{ url_for('muhurat_index') }}">Good dates (muhurat)</a></p>
+</section>
+{% endblock %}

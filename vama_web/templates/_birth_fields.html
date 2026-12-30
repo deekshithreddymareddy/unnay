@@ -1,0 +1,73 @@
+{# Date, time and place of a birth, for places.js and form.js. Expects: values,
+   errors, choices, clock_choices and months (see birth_form.py). for_partner is
+   true on the page that asks for another person. On the page without a birth
+   time parts_of_day holds the parts of the day and part the chosen one. #}
+{% from "_macros.html" import error %}
+{# The first wrong part gets the keyboard, so that nobody has to look for it. #}
+{% set first_wrong = "date" if errors.date else "time" if errors.time else "place" if errors.place else "coordinates" if errors.coordinates else "" %}
+{# "Choose AM or PM" is about the two buttons and not about the numbers. #}
+{% set no_ampm = errors.time == "Choose AM or PM." %}
+
+{# What a field needs if its part of the form is wrong. Takes the part's name and
+   whether this is the first field in it. #}
+{% macro wrong(part, first=false) %}
+{% if errors[part] %} aria-invalid="true" aria-describedby="{{ part }}-error"{% if first and first_wrong == part %} autofocus{% endif %}{% endif %}
+{% endmacro %}
+{% include "_date_field.html" %}
+
+{% if parts_of_day %}
+{# Only on the page without a birth time (no_birth_time.py). #}
+<div class="field">
+  <label for="part">Do you know the part of the day?</label>
+  <select id="part" name="part">
+    {% for id, words in parts_of_day %}
+    <option value="{{ id }}"{% if part == id %} selected{% endif %}>{{ words }}</option>
+    {% endfor %}
+  </select>
+</div>
+{% else %}
+<fieldset{% if errors.time %} class="has-error{% if no_ampm %} no-ampm{% endif %}"{% else %} aria-describedby="time-hint"{% endif %}>
+  <legend>Time of birth</legend>
+  <div class="row time">
+    <label><span>Hour</span>
+      <input name="hour" inputmode="numeric" maxlength="2" placeholder="6" value="{{ values.hour }}" required{% if not no_ampm %}{{ wrong("time", true) }}{% endif %}></label>
+    <label><span>Minutes</span>
+      <input name="minute" inputmode="numeric" maxlength="2" placeholder="30" value="{{ values.minute }}" required{% if not no_ampm %}{{ wrong("time") }}{% endif %}></label>
+    <div class="pair" role="radiogroup" aria-label="AM or PM"{% if no_ampm %}{{ wrong("time") }}{% endif %}>
+      <input type="radio" id="am" name="ampm" value="AM"{% if values.ampm == "AM" %} checked{% endif %}{% if no_ampm and first_wrong == "time" %} autofocus{% endif %}><label for="am">AM</label>
+      <input type="radio" id="pm" name="ampm" value="PM" {% if values.ampm == "PM" %}checked{% endif %}><label for="pm">PM</label>
+    </div>
+  </div>
+  {{ error(errors, "time") }}
+  <p class="hint" id="time-hint">As on the birth certificate, if you can. Midnight is 12 AM. <a href="{{ url_for('no_birth_time') }}">Not sure of the time?</a></p>
+</fieldset>
+{% endif %}
+
+<div class="field {% if errors.place %}has-error{% endif %}">
+  <label for="place-text">Place of birth</label>
+  <div class="place">
+    <input id="place-text" name="place_text" autocomplete="off" placeholder="Town or city" value="{{ values.place_text }}" required{% if errors.place %}{{ wrong("place", true) }}{% else %} aria-describedby="place-hint"{% endif %}>
+    <input type="hidden" id="place-id" name="place" value="{{ values.place }}">
+    <ul id="place-list" role="listbox" aria-label="Matching places" hidden></ul>
+    <p id="place-none" role="status" hidden>Not found. Try English letters or the nearest town.</p>
+  </div>
+  {{ error(errors, "place") }}
+  {% for place in choices %}
+  <label class="choice place-choice"><input type="radio" name="place_choice" value="{{ place.id }}">{{ place.label }}</label>
+  {% endfor %}
+  <p class="hint" id="place-hint">Village not listed? Pick the nearest town.</p>
+  <details class="coordinates{% if errors.coordinates %} has-error{% endif %}" {% if values.latitude or values.longitude or (errors.place and not choices and values.place_text) %}open{% endif %}>
+    <summary>Or enter latitude and longitude</summary>
+    <div class="row two">
+      <label><span>Latitude</span>
+        <input id="latitude" name="latitude" autocomplete="off" maxlength="15" placeholder="26.8467" value="{{ values.latitude }}"{% if errors.coordinates %}{{ wrong("coordinates", true) }}{% else %} aria-describedby="coordinates-hint"{% endif %}></label>
+      <label><span>Longitude</span>
+        <input id="longitude" name="longitude" autocomplete="off" maxlength="15" placeholder="80.9462" value="{{ values.longitude }}"{% if errors.coordinates %}{{ wrong("coordinates") }}{% else %} aria-describedby="coordinates-hint"{% endif %}></label>
+    </div>
+    {{ error(errors, "coordinates") }}
+    {% for town in clock_choices %}
+    <label class="choice clock-choice"><input type="radio" name="clock_town" value="{{ town.id }}">{{ town.label }}</label>
+    {% endfor %}
+    <p class="hint" id="coordinates-hint">A map app shows both numbers when you press and hold on the place. Put a minus sign before south and west. Use these or a town, not both.</p>
+  </details>
+</div>

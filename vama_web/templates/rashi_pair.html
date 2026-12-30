@@ -1,0 +1,59 @@
+{# Two Moon signs and the 36 gunas. Expects: facts (pair_facts in
+   rashi_pairs.py), report, public_url and whatsapp. #}
+{% extends "base.html" %}
+{% from "_star_field.html" import matching_offer with context %}
+{% set one = facts.names[0] %}
+{% set two = facts.names[-1] %}
+{% block title %}{{ facts.title }} rashi match: {{ facts.low }} to {{ facts.high }} of {{ facts.most }} gunas | {{ site_name }}{% endblock %}
+{% block description %}{{ one.hindi }} and {{ two.hindi }} rashi match for marriage ({{ one.sign }} and {{ two.sign }}): the 36-guna total for every pair of birth stars, with Bhakoot and Nadi.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="pair-title">
+  <h1 id="pair-title">{{ facts.title }}</h1>
+  <p class="result">{{ facts.average }} of {{ facts.most }} gunas on average</p>
+  <p>{% if facts.same %}Two people with the Moon in {{ one.rashi }} ({{ one.hindi }}, {{ one.sign }}){% else %}Two people with the Moon in {{ one.rashi }} ({{ one.hindi }}, {{ one.sign }}) and {{ two.rashi }} ({{ two.hindi }}, {{ two.sign }}){% endif %} get {{ facts.low }} to {{ facts.high }} points. The birth stars make the difference. {{ facts.reach }} {{ facts.mark }}, the mark many families look for.</p>
+
+  <h2>The total for your birth stars</h2>
+  <p>Tap a total to see all eight kootas. A number after a star is its pada.</p>
+  {% for table in facts.tables %}
+  <table class="pair-table">
+    <caption>{% if facts.same %}Groom on the left, bride at the top{% else %}Groom {{ table.groom }}, bride {{ table.bride }}{% endif %}</caption>
+    <thead><tr><th scope="col">{{ "Groom" if facts.same else table.groom }}</th>{% for star in table.stars %}<th scope="col">{{ star }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in table.rows %}
+      <tr><th scope="row">{{ row.star }}</th>{% for cell in row.cells %}<td><a{% if cell.best %} class="best"{% endif %} href="{{ url_for('star_match', groom=cell.groom, bride=cell.bride) }}" aria-label="{{ cell.words }}: {{ cell.total }}">{{ cell.total }}</a></td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+  <p>The highest total is {{ facts.best.total }}, {{ "for" if facts.best.only else "for example for" }} a groom with {{ facts.best.groom }} and a bride with {{ facts.best.bride }}.</p>
+  <p class="more"><a href="{{ url_for('birth_signs') }}">Find a birth star by birth date</a></p>
+
+  <h2>What the two signs decide</h2>
+  <ul class="plain-list">
+    <li><strong>Bhakoot, 7 points.</strong> {{ facts.bhakoot }}</li>
+    <li><strong>Graha Maitri, 5 points.</strong> {{ facts.lords }}</li>
+  </ul>
+  <p>With Varna and Vashya, the signs give {{ facts.signs|join(" or ") }} of 15 points{% if facts.signs|length > 1 %}, depending on who is the groom{% endif %}. The birth stars decide the other 21: Nadi, Gana, Yoni and Tara.</p>
+
+  {% for name in facts.names %}
+  <h2>{{ name.rashi }} with all rashis</h2>
+  {% if not facts.same %}
+  <p>{{ facts.names[1 - loop.index0].rashi }} is number {{ name.place }} of 12, by the average total.</p>
+  {% else %}
+  <p>{{ name.rashi }} itself is number {{ name.place }} of 12, by the average total.</p>
+  {% endif %}
+  <ul class="pair-links">
+    {% for item in name.others %}
+    <li>{% if item.current %}<strong aria-current="page">{{ item.rashi }} {{ item.average }}</strong>{% else %}<a href="{{ url_for('rashi_pair', pair=item.id) }}">{{ item.rashi }} {{ item.average }}</a>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+  <p>{{ facts.consent }}</p>
+  <p class="actions"><a class="button" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></p>
+  <p class="more"><a href="{{ url_for('guna_milan') }}">Score from birth details</a><a href="{{ url_for('nadi_dosha') }}">Nadi dosha check</a><a href="{{ url_for('mangal_dosha') }}">Mangal dosha check</a>{% for name in facts.names %}<a href="{{ url_for('learn_page', slug=name.page) }}">About {{ name.rashi }}</a>{% endfor %}<a href="{{ url_for('rashi_match') }}">Match other rashis</a></p>
+</article>
+{{ matching_offer(report, "A rashi is the first look. The report reads both full charts and starts with a clear answer.") }}
+{% endblock %}

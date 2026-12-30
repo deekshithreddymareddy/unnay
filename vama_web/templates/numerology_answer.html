@@ -1,0 +1,48 @@
+{# The numbers of one person. Expects: answer (number_facts in
+   numbers_page.py), report and no_study. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import in_report, paid_note with context %}
+{% block title %}Your numbers: birth and destiny | {{ site_name }}{% endblock %}
+{% block description %}The birth number and the destiny number of one person, with every sum.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">Your numbers</h1>
+  <section class="window" aria-label="Your answer">
+    <p>Your birth number, or moolank, is</p>
+    <p class="dates">{{ answer.birth }}, the number of {{ "the " if answer.planet in ("Sun", "Moon") }}{{ answer.planet }}</p>
+    <p><strong>Destiny number, or bhagyank: {{ answer.destiny }}.</strong></p>
+  </section>
+  <h2>Birth number {{ answer.birth }}</h2>
+  <p>{{ answer.birth_text }}</p>
+  <p>{{ answer.friends }}</p>
+  <p class="hint">From the day of the month: {{ answer.birth_sum }}.</p>
+  <h2>Destiny number {{ answer.destiny }}</h2>
+  <p>{{ answer.destiny_text }}</p>
+  <p class="hint">All digits of the birth date: {{ answer.destiny_sum }}.</p>
+  <p>Do such numbers bring luck? We make no such claim. {{ no_study }}</p>
+  <p class="hint">The friendly numbers are from Cheiro's Book of Numbers. The destiny number is later Indian practice. The sentences are standard wording, and nothing is sent to an AI service. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('name_rashi') }}">Rashi by name</a><a href="{{ url_for('numerology') }}">Try another date</a></p>
+</article>
+
+<section class="sheet narrow free further" aria-labelledby="further-title">
+  {{ paid_note() }}
+  <h2 id="further-title">Your name next to your numbers</h2>
+  <p><strong>{{ report.title }}</strong>{% if sales_on %}, {{ report.price|rupees }}{% endif %}: {{ report.promise }}</p>
+  {{ in_report(report, answer.lines) }}
+  <ul class="plain-list">
+    {% for line in report.inside %}
+    <li>{{ line }}</li>
+    {% endfor %}
+  </ul>
+  {% if sales_on %}
+  <p><a class="button" href="{{ url_for('home', report=report.id, _anchor='birth') }}">Get the {{ report.title }}, {{ report.price|rupees }}</a></p>
+  <p class="hint">You make a free kundli first, because one chapter reads your birth chart. For that it asks for the time and place of birth too.{% if test_mode %} This site is in test mode, so no real money is taken.{% endif %}</p>
+  {% else %}
+  <p class="hint">Reports cannot be bought at the moment.</p>
+  {% endif %}
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">Read a complete sample report</a></p>
+</section>
+{% endblock %}

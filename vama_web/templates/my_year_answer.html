@@ -1,0 +1,47 @@
+{# The result of "My year by date of birth". Expects: answer (year_answer in
+   my_year.py), first (the checked birth values), report and usual. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}My year ahead: love, work and money | {{ site_name }}{% endblock %}
+{% block description %}Which side of life leads the next twelve months of one birth chart.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">My year ahead</h1>
+  <p class="hint">{{ answer.dates }}</p>
+  <section class="window" aria-label="Your answer">
+    <p class="dates">{{ answer.big }}</p>
+    <p><strong>{{ answer.why }}</strong></p>
+  </section>
+  <h2>Love, work and money</h2>
+  <ul class="signs-met year-sides">
+    {% for side in answer.sides %}
+    <li>
+      <strong>{{ side.name }}</strong>
+      <span>
+        <span class="dots" aria-hidden="true">{% for number in range(answer.in_all) %}<i{% if number < side.stronger %} class="on"{% endif %}></i>{% endfor %}</span>
+        <span class="count">{{ side.count }}{% if side.stronger %} of {{ answer.in_all }}{% endif %}.</span>
+        <small>{{ side.text }}</small>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="hint">The dots count the stronger months. They do not stand in the order of the year. About {{ usual }} of 12 are normal.</p>
+  <h2>What moves in the sky for you</h2>
+  <ul class="plain-list">
+    {% for move in answer.moves %}
+    <li><strong>{{ move.date }}:</strong> {{ move.words }}, the side of {{ move.area }}.</li>
+    {% endfor %}
+  </ul>
+  {% if answer.dashas %}<p>{{ answer.dashas }} <a href="{{ url_for('mahadasha') }}">Which mahadasha am I in?</a></p>{% endif %}
+  <h2>Sade Sati</h2>
+  <p>{{ answer.saturn }}{% if answer.cycle %} {{ answer.cycle }}{% endif %}</p>
+  <h2>How to use this</h2>
+  <p>Put your larger plans into the half of the year with your best months, and use the others to prepare them. A stronger month is a tendency, not a promise, and good things happen in quieter ones too.</p>
+  <p class="hint">The planets come from Swiss Ephemeris with the Lahiri ayanamsa, and the points are a modern method. The sentences are standard wording, and nothing is sent to an AI service. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('varshphal') }}">The planet that rules my year</a><a href="{{ url_for('rashifal_start') }}">Yearly rashifal</a><a href="{{ url_for('my_year') }}">Try other birth details</a></p>
+</article>
+{{ go_further(report, first, "my", lines=lines) }}
+{% endblock %}

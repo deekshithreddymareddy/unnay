@@ -1,0 +1,34 @@
+{# The result of the free check on life abroad. Expects: answer
+   (life_abroad_facts in money_abroad.py), first (the checked birth values)
+   and report. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}Will you settle abroad? Your signs | {{ site_name }}{% endblock %}
+{% block description %}Which of the five signs for life abroad one birth chart has.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">Will you settle abroad?</h1>
+  <section class="window" aria-label="Your answer">
+    <p>Your chart has</p>
+    <p class="dates">{{ answer.headline }}</p>
+    <p><strong>{{ answer.reading }}</strong></p>
+  </section>
+  <h2>The signs, one by one</h2>
+  <ul class="signs-met">
+    {% for row in answer.rows %}
+    <li><span class="tag{{ '' if row.found else ' plain' }}">{{ "Yes" if row.found else "No" }}</span> <span>{{ row.name }}.{% if row.text %} <small>{{ row.text }}</small>{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  <h2>When does it come up?</h2>
+  <p><strong>{{ answer.when }}</strong> {{ answer.when_why }}</p>
+  <h2>And the cities?</h2>
+  <p>{{ answer.cities }} The map behind this count is a modern Western method. The signs and the dasha periods are Vedic.</p>
+  <p>This is a tendency and not a promise. We give no advice on visas, jobs or a move.</p>
+  <p class="hint">Counting five signs is modern practice, not a verse. The planets come from Swiss Ephemeris with the Lahiri ayanamsa, and nothing is sent to an AI service. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('which_career') }}">Which career suits me?</a><a href="{{ url_for('life_abroad') }}">Try other birth details</a></p>
+</article>
+{{ go_further(report, first, "my", lines=lines) }}
+{% endblock %}

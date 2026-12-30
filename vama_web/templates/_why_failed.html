@@ -1,0 +1,6 @@
+{# Under "The payment did not go through", on the page of an order, a gift or a
+   pack. Expects: payment_reason (see shop.py), "" if none was given. #}
+{% if payment_reason %}
+<p>The payment company says: “{{ payment_reason }}”</p>
+{% endif %}
+<p>Another UPI app, a card or net banking often works at once.</p>

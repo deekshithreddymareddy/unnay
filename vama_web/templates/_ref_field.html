@@ -1,0 +1,5 @@
+{# The referral code that came with this page (?ref=CODE, see referrals.py),
+   so the form carries it. Nothing when there is none. #}
+{% if ref_code %}
+<input type="hidden" name="{{ ref_field }}" value="{{ ref_code }}">
+{% endif %}

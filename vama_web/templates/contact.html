@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Contact and complaints | {{ site_name }}{% endblock %}
+{% block description %}Who sells on {{ site_name }}, how to reach us about an order, a refund or your details, and how a complaint is handled.{% endblock %}
+{# An email address as a link, a phone number as it is. #}
+{% macro reach(address) %}{% if "@" in address %}<a href="mailto:{{ address }}">{{ address }}</a>{% else %}{{ address }}{% endif %}{% endmacro %}
+{% block main %}
+<article class="sheet text">
+  <h1>Contact</h1>
+  {% if config.CONTACT %}
+  <p>Write to us about an order, a refund, a mistake on the site, or to have your details deleted.</p>
+  <p class="contact">{{ reach(config.CONTACT) }}{% if business.phone and business.phone != config.CONTACT %}<br>{{ business.phone }}{% endif %}</p>
+  {% else %}
+  <p>No contact address has been set up for this site yet, so we cannot take messages. If you lost the link to a report, <a href="{{ url_for('find_report') }}">Find my report</a> opens it again.</p>
+  {% endif %}
+
+  {% if business.is_named %}
+  <h2 id="seller">Who you buy from</h2>
+  <p>{{ site_name }} is run by <strong>{{ business.name }}</strong>, who writes and sells all reports on this site.</p>
+  <p>{{ business.address }}{% if business.gstin %}<br>GSTIN {{ business.gstin }}{% endif %}</p>
+  {% endif %}
+
+  {% if config.CONTACT %}
+  <h2>What to include</h2>
+  <ul>
+    <li><strong>About an order:</strong> the order number from your order page. It starts with VA.</li>
+    <li><strong>To delete a kundli or report:</strong> the link of its page.</li>
+  </ul>
+  <p>Please never send card numbers, UPI PINs or passwords. We will not ask for them.</p>
+
+  <h2 id="complaints">Complaints</h2>
+  {% if business.officer %}
+  <p>Our grievance officer is <strong>{{ business.officer }}</strong>, {{ reach(business.officer_contact) }}. This is also the person for questions about your personal details.</p>
+  {% endif %}
+  <ul>
+    <li>Within 48 hours you get a complaint number and a copy of your complaint as we noted it.</li>
+    <li>Within one month of your message we settle it and tell you the result.</li>
+    <li>If you are not content with it, you can call the National Consumer Helpline on 1915 or write at <a href="https://consumerhelpline.gov.in/" rel="noopener">consumerhelpline.gov.in</a>. You can also go to the consumer commission where you live.</li>
+  </ul>
+
+  <h2>Before you write</h2>
+  <p>If you lost the link to a report, use <a href="{{ url_for('find_report') }}">Find my report</a>. If your report is not ready, open your order page and press "Try again". You will not be charged again. The <a href="{{ url_for('refund_policy') }}">refund policy</a> and <a href="{{ url_for('privacy') }}">privacy page</a> answer the most common questions.</p>
+  {% endif %}
+</article>
+{% endblock %}

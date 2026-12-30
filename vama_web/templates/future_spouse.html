@@ -1,0 +1,42 @@
+{# The free page "What will my future spouse be like?": the birth form.
+   Expects: values, errors, choices, clock_choices, months and report. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import free_here, paid_extra with context %}
+{% block title %}Future spouse by date of birth: free Darakaraka check | {{ site_name }}{% endblock %}
+{% block description %}Free: what your future husband or wife may be like, from your 7th house, and which planet is your Darakaraka. No sign-up, nothing saved.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('future_spouse_answer') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>What will my future spouse be like?</h1>
+  <p>See the nature your birth chart describes for a husband or wife, and which planet speaks for your spouse.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  {{ free_here("what your 7th house says of a partner, and your Darakaraka") }}
+  <button class="button" type="submit">Show my free answer</button>
+  <p class="hint after">For ages {{ minimum_age }} and over.</p>
+  {{ paid_extra(report, "what the other places of your chart say, how to get along, and your best months for marriage") }}
+</form>
+
+<section class="sheet narrow free" aria-labelledby="how-title">
+  <h2 id="how-title">How this is worked out</h2>
+  <p>Three places in a chart describe a partner. The sign on your 7th house, the house of marriage, comes first. The sign in which the lord of that house sits comes next.</p>
+  <p>The third is the Darakaraka, the planet of the spouse in the Jaimini school. It is the one of the seven planets that has gone the least way through its sign, so it differs from person to person.</p>
+  <h2>What a chart can and cannot say</h2>
+  <p>The words for each sign and planet are a modern reading. A chart can describe a nature. It cannot show a name, a face, a job or an income, and nobody should choose or refuse a person because of it.</p>
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a><a href="{{ url_for('marriage_age') }}">When will I get married?</a><a href="{{ url_for('love_or_arranged') }}">Love or arranged?</a><a href="{{ url_for('upapada') }}">Upapada lagna calculator</a></p>
+</section>
+{% endblock %}

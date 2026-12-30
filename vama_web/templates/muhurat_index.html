@@ -1,0 +1,21 @@
+{# The occasions with a page of good dates. Expects: occasions, year, report. #}
+{% extends "base.html" %}
+{% block title %}Shubh muhurat {{ year }}: griha pravesh, vehicle, shop, namkaran | {{ site_name }}{% endblock %}
+{% block description %}Shubh muhurat {{ year }} for 20 cities: good dates for griha pravesh, vehicle purchase, shop opening, property registration, namkaran and weddings, with hours and rules.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="all-title">
+  <h1 id="all-title">Shubh muhurat {{ year }}</h1>
+  <p>What would you like to begin? Each page has the dates of the year for 20 cities, with the best hours and the rule behind them.</p>
+  <ul class="rashi-list">
+    <li><a href="{{ url_for('wedding_dates_start') }}"><strong>Vivah muhurat</strong></a><small>Good dates for a wedding, with a check for both birth stars</small></li>
+    {% for name, item in occasions.items() %}
+    <li><a href="{{ url_for('muhurat', name=name, year=year, city='delhi') }}"><strong>{{ item.title }}</strong></a><small>Good dates for {{ item.plain }}</small></li>
+    {% endfor %}
+  </ul>
+  <p class="hint">These dates are the same for everybody in a city. The <a href="{{ url_for('sample_report', report_id=report.id) }}">{{ report.title }}</a> checks the next 90 days against one person's own birth star. We do not offer dates for anything medical.</p>
+  <p class="more"><a href="{{ url_for('kharmas') }}">Kharmas dates</a><a href="{{ url_for('chaturmas') }}">Chaturmas and other waiting times</a><a href="{{ url_for('panchang_start') }}">Today's panchang</a></p>
+</article>
+{% endblock %}

@@ -1,0 +1,36 @@
+{# The result of "Can I marry during Sade Sati?". Expects: answer
+   (sade_sati_answer in sade_sati_marriage.py), first (the checked birth
+   values), report, best_inside, months_inside and years. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}Your Sade Sati and your marriage | {{ site_name }}{% endblock %}
+{% block description %}When the Sade Sati of one birth chart runs, and whether the best months for marriage lie in it.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">Your Sade Sati and your marriage</h1>
+  <section class="window" aria-label="Your answer">
+    <p class="dates">{{ answer.big }}</p>
+    <p><strong>{{ answer.best }}</strong></p>
+  </section>
+  <h2>{{ "Do you have to wait for its end?" if answer.touches else "Does it matter for your wedding?" }}</h2>
+  {% if answer.touches %}
+  <p>No. Neither our score for a month nor our rules for wedding dates ask for that. In {{ best_inside }} of 100 charts the strongest six months lie in Sade Sati, and about {{ months_inside }} of 100 months lie in it anyway.</p>
+  {% else %}
+  <p>No. You can choose your date without looking at Sade Sati at all.</p>
+  {% endif %}
+  {% if answer.compare %}
+  <h2>How your own months compare</h2>
+  <p>{{ answer.compare }} The signals are your mahadasha, your antardasha, Jupiter and Saturn at your places of marriage.</p>
+  {% endif %}
+  <h2>How it is counted</h2>
+  <p>Your Moon sign is {{ answer.moon_sign }}. {{ answer.cycle }} Saturn can step out of the three signs for some months in between, because it turns back once a year.</p>
+  <h2>Which months are the strongest?</h2>
+  <p>The free check <a href="{{ url_for('marriage_age') }}">When will I get married?</a> gives the age at which they come, and the signs behind it.</p>
+  <p class="hint">The planets come from Swiss Ephemeris with the Lahiri ayanamsa. The sentences are standard wording, and nothing is sent to an AI service. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('marriage_age') }}">At what age will I marry?</a><a href="{{ url_for('marriage_delay') }}">What slows my marriage?</a><a href="{{ url_for('sade_sati_marriage') }}">Try other birth details</a></p>
+</article>
+{{ go_further(report, first, "my", lines=lines) }}
+{% endblock %}

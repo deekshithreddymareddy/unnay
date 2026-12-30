@@ -1,0 +1,157 @@
+{
+ "made_with": "PyJHora 5.0.6",
+ "charts": [
+  {
+   "birth": {
+    "name": "Mysuru 1989",
+    "local_time": "1989-09-06T08:40:00",
+    "latitude": 12.29791,
+    "longitude": 76.63925,
+    "tz": "Asia/Kolkata",
+    "covers": "eight yogas, Venus debilitated, Mars combust, Saturn retrograde"
+   },
+   "atmakaraka_of_seven": "Venus",
+   "atmakaraka_of_eight": "Rahu",
+   "karakamsha": 5,
+   "rahu_d9": 6,
+   "ketu_d9": 0,
+   "returns_utc": [
+    "1998-12-24T20:52:43",
+    "2008-04-12T14:36:20",
+    "2017-07-31T08:20:45",
+    "2026-11-18T02:06:04"
+   ]
+  },
+  {
+   "birth": {
+    "name": "New York 2004",
+    "local_time": "2004-04-22T15:41:00",
+    "latitude": 40.71427,
+    "longitude": -74.00597,
+    "tz": "America/New_York",
+    "covers": "Moon in Taurus, Sun and Mercury on both sides of 0 Aries"
+   },
+   "atmakaraka_of_seven": "Mercury",
+   "atmakaraka_of_eight": "Mercury",
+   "karakamsha": 11,
+   "rahu_d9": 5,
+   "ketu_d9": 11,
+   "returns_utc": [
+    "2013-08-10T13:25:05",
+    "2022-11-28T07:10:00",
+    "2032-03-17T00:55:47",
+    "2041-07-04T18:42:22"
+   ]
+  },
+  {
+   "birth": {
+    "name": "Sao Paulo 1949",
+    "local_time": "1949-01-16T07:53:00",
+    "latitude": -23.5475,
+    "longitude": -46.63611,
+    "tz": "America/Sao_Paulo",
+    "covers": "south of the equator, Venus in Sagittarius, Mars exalted"
+   },
+   "atmakaraka_of_seven": "Moon",
+   "atmakaraka_of_eight": "Moon",
+   "karakamsha": 10,
+   "rahu_d9": 2,
+   "ketu_d9": 8,
+   "returns_utc": [
+    "1958-05-06T04:32:08",
+    "1967-08-23T22:12:05",
+    "1976-12-10T15:52:47",
+    "1986-03-30T09:34:20"
+   ]
+  },
+  {
+   "birth": {
+    "name": "Delhi 1999",
+    "local_time": "1999-04-21T04:57:00",
+    "latitude": 28.65195,
+    "longitude": 77.23149,
+    "tz": "Asia/Kolkata",
+    "covers": "Sun exalted, Saturn debilitated and combust"
+   },
+   "atmakaraka_of_seven": "Jupiter",
+   "atmakaraka_of_eight": "Jupiter",
+   "karakamsha": 9,
+   "rahu_d9": 10,
+   "ketu_d9": 4,
+   "returns_utc": [
+    "2008-08-07T17:10:39",
+    "2017-11-25T10:55:06",
+    "2027-03-15T04:40:27",
+    "2036-07-01T22:26:35"
+   ]
+  },
+  {
+   "birth": {
+    "name": "London 1950",
+    "local_time": "1950-10-13T14:43:00",
+    "latitude": 51.50853,
+    "longitude": -0.12574,
+    "tz": "Europe/London",
+    "covers": "summer time, Mercury in Virgo, Venus combust"
+   },
+   "atmakaraka_of_seven": "Sun",
+   "atmakaraka_of_eight": "Sun",
+   "karakamsha": 4,
+   "rahu_d9": 4,
+   "ketu_d9": 10,
+   "returns_utc": [
+    "1960-01-31T07:22:17",
+    "1969-05-20T01:02:22",
+    "1978-09-06T18:43:13",
+    "1987-12-25T12:24:57"
+   ]
+  },
+  {
+   "birth": {
+    "name": "Sydney 2007",
+    "local_time": "2007-08-12T21:20:00",
+    "latitude": -33.86785,
+    "longitude": 151.20732,
+    "tz": "Australia/Sydney",
+    "covers": "Sun in Cancer, Venus retrograde close to the Sun"
+   },
+   "atmakaraka_of_seven": "Sun",
+   "atmakaraka_of_eight": "Sun",
+   "karakamsha": 10,
+   "rahu_d9": 10,
+   "ketu_d9": 4,
+   "returns_utc": [
+    "2016-11-29T05:04:22",
+    "2026-03-18T22:49:37",
+    "2035-07-06T16:35:40",
+    "2044-10-23T10:22:32"
+   ]
+  }
+ ],
+ "rahu_enters_utc": [
+  [
+   8,
+   "2028-06-23T19:59:48"
+  ],
+  [
+   7,
+   "2030-01-10T22:57:27"
+  ],
+  [
+   6,
+   "2031-07-31T01:55:07"
+  ],
+  [
+   5,
+   "2033-02-16T04:52:49"
+  ],
+  [
+   4,
+   "2034-09-05T07:50:32"
+  ],
+  [
+   3,
+   "2036-03-24T10:48:17"
+  ]
+ ]
+}

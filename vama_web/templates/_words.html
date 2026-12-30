@@ -1,0 +1,16 @@
+{# The astrology words marked on this page. Include it once, after the reports.
+   Each box opens from its marked word. The list below has the same texts. #}
+{% set words = words_on_page() %}
+{% if words %}
+<details class="sheet glossary as-list">
+  <summary><h2>Words used here</h2></summary>
+  <dl>
+    {% for word in words %}
+    <div><dt>{{ word.term }}</dt><dd>{{ word.meaning }}</dd></div>
+    {% endfor %}
+  </dl>
+</details>
+{% for word in words %}
+<div class="word-note" id="word-{{ word.id }}" popover><strong>{{ word.term }}</strong> {{ word.meaning }}</div>
+{% endfor %}
+{% endif %}

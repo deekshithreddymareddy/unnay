@@ -1,0 +1,158 @@
+{# One drawing for each kind of report. A new report can use any of them. The
+   same numbers are always on the page as text too. #}
+
+{# A bar for some years, with marked periods. Uses: months, first, last, spans.
+   The years are worked out from first, such as "January 2027", because saved
+   reports have nothing else. Each year has a line at its January, and its number
+   if at least 9 of its months are on the bar, so that two never touch. The PDF
+   does the same in year_marks in exports/graphics.py. #}
+{% macro timeline(graphic) %}
+{% set month_names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] %}
+{% set first_month = month_names.index(graphic.first.split()[0]) %}
+{% set first_year = graphic.first.split()[1]|int %}
+<svg class="timeline" viewBox="0 0 {{ graphic.months }} 10" preserveAspectRatio="none" role="img" aria-label="Timeline from {{ graphic.first }} to {{ graphic.last }}.{% for span in graphic.spans %} {{ span.name }}: {{ span.dates }}.{% endfor %}">
+  <rect class="track" y="2" width="{{ graphic.months }}" height="6"/>
+  {% for span in graphic.spans|reverse %}
+  <rect class="span-{{ span.look }}" x="{{ span.start }}" y="{{ 0 if span.look == 'main' else 2 }}" width="{{ span.length }}" height="{{ 10 if span.look == 'main' else 6 }}"/>
+  {% endfor %}
+</svg>
+<svg class="year-marks" aria-hidden="true">
+  {% for number in range((first_month + graphic.months + 11) // 12) %}
+  {% set january = number * 12 - first_month %}
+  {% set start = [january, 0]|max %}
+  {% set end = [january + 12, graphic.months]|min %}
+  {% set x = (start * 100 / graphic.months)|round(3) %}
+  {% if january >= 0 %}
+  <line x1="{{ x }}%" x2="{{ x }}%" y1="0" y2="100%"/>
+  {% endif %}
+  {% if end - start >= 9 %}
+  <text x="{{ x }}%" y="100%" dx="4" dy="-3">{{ first_year + number }}</text>
+  {% endif %}
+  {% endfor %}
+</svg>
+<p class="ends"><span>{{ graphic.first }}</span><span>{{ graphic.last }}</span></p>
+<ul class="key">
+  {% for span in graphic.spans %}
+  <li><svg viewBox="0 0 10 10" aria-hidden="true"><rect class="span-{{ span.look }}" width="10" height="10"/></svg>{{ span.name }}: {{ span.dates }}</li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{# A meter between two sides. Uses: left, right, middle_from, middle_to #}
+{% macro scale(graphic) %}
+<svg class="scale" viewBox="0 0 400 46" role="img" aria-label="Meter: {{ graphic.left.percent }}% {{ graphic.left.name }}, {{ graphic.right.percent }}% {{ graphic.right.name }}.">
+  <rect class="track" x="0" y="16" width="400" height="14" rx="7"/>
+  <rect class="middle-zone" x="{{ graphic.middle_from * 4 }}" y="12" width="{{ (graphic.middle_to - graphic.middle_from) * 4 }}" height="22"/>
+  <line class="centre" x1="200" y1="8" x2="200" y2="38"/>
+  <circle class="marker" cx="{{ [12, [graphic.right.percent * 4, 388]|min]|max }}" cy="23" r="11"/>
+</svg>
+<div class="sides">
+  <p><span>{{ graphic.left.name }}</span><strong>{{ graphic.left.percent }}%</strong><span>{{ graphic.left.points }}</span></p>
+  <p><span>{{ graphic.right.name }}</span><strong>{{ graphic.right.percent }}%</strong><span>{{ graphic.right.points }}</span></p>
+</div>
+<p class="ends"><span>The red dot shows your chart. Inside the middle band, from {{ graphic.middle_from }}% to {{ graphic.middle_to }}%, the result counts as {{ graphic.middle_name }}.</span></p>
+{% endmacro %}
+
+{# Twelve small bars for each year. Uses: years #}
+{% macro months(graphic) %}
+<ul class="key">
+{% if graphic.legend %}
+  {% for item in graphic.legend %}
+  <li><svg viewBox="0 0 10 10" aria-hidden="true"><rect class="{{ item.look }}" x=".5" y=".5" width="9" height="9"/></svg>{{ item.label }}</li>
+  {% endfor %}
+{% else %}
+  <li><svg viewBox="0 0 10 10" aria-hidden="true"><rect class="month-supportive" width="10" height="10"/></svg>Supportive, 5.5 or more</li>
+  <li><svg viewBox="0 0 10 10" aria-hidden="true"><rect class="month-steady" width="10" height="10"/></svg>Steady</li>
+  <li><svg viewBox="0 0 10 10" aria-hidden="true"><rect class="month-patient" x=".5" y=".5" width="9" height="9"/></svg>Go patiently, below 2.5</li>
+{% endif %}
+</ul>
+{% for year in graphic.years %}
+<div class="year">
+  <p><strong>{{ year.name }}</strong> <span>{{ year.dates }}</span></p>
+  <div>
+    <svg viewBox="0 0 120 50" preserveAspectRatio="none" role="img" aria-label="{{ year.name }}, {{ year.dates }}, month by month:{% for bar in year.bars %} {{ bar.score }}{{ ',' if not loop.last }}{% endfor %} out of 10.">
+      <line class="level" x1="0" y1="22.5" x2="120" y2="22.5"/>
+      <line class="level" x1="0" y1="37.5" x2="120" y2="37.5"/>
+      {% for bar in year.bars %}
+      <rect class="month-{{ bar.look }}" x="{{ loop.index0 * 10 + 1 }}" y="{{ 50 - bar.score * 5 }}" width="8" height="{{ bar.score * 5 }}"><title>{{ bar.title }}</title></rect>
+      {% endfor %}
+      <line class="floor" x1="0" y1="50" x2="120" y2="50"/>
+    </svg>
+    <p class="letters" aria-hidden="true">{% for bar in year.bars %}<span>{{ bar.title[0] }}</span>{% endfor %}</p>
+  </div>
+  <p class="average"><strong>{{ year.average }}</strong> <span>{{ year.level }}</span></p>
+</div>
+{% endfor %}
+{% endmacro %}
+
+{# One bar for each yoga. Uses: rows #}
+{% macro bars(graphic) %}
+<ul class="key">
+  <li><svg viewBox="0 0 10 10" aria-hidden="true"><rect class="power" width="10" height="10"/></svg>Power from birth</li>
+  <li><svg viewBox="0 0 10 10" aria-hidden="true"><rect class="extra" x=".5" y=".5" width="9" height="9"/></svg>Added because it is active now</li>
+</ul>
+<ol class="yoga-bars">
+  {% for row in graphic.rows %}
+  <li>
+    <p><strong>{{ row.name }}</strong> <span>{{ row.planets }}</span> <span class="tag">{{ row.share }}</span></p>
+    <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+      <rect class="track" width="100" height="10"/>
+      <rect class="power" width="{{ row.power }}" height="10"/>
+      {% if row.extra %}
+      <rect class="extra" x="{{ row.power }}" width="{{ row.extra }}" height="10"/>
+      {% endif %}
+    </svg>
+    <p class="number">{{ row.power }}{% if row.extra %} + {{ row.extra }} = <strong>{{ row.now }}</strong>{% endif %}</p>
+  </li>
+  {% endfor %}
+</ol>
+{% endmacro %}
+
+{# Horizontal bars inside a section. Uses: title, note, low, high, middle, rows.
+   A bar starts at middle if there is one, so it can go left or right. #}
+{% macro rows(graphic) %}
+{% set width = graphic.high - graphic.low %}
+{% set start = graphic.low if graphic.middle is none else graphic.middle %}
+<figure class="rows">
+  <figcaption><strong>{{ graphic.title }}</strong> {{ graphic.note }}</figcaption>
+  <ul>
+    {% for row in graphic.rows %}
+    {% set from = [start, row.value]|min %}
+    {% set size = [(row.value - start)|abs * 100 / width, 0.8]|max %}
+    <li>
+      <p><strong>{{ row.name }}</strong>{% if row.note %} <span>{{ row.note }}</span>{% endif %}</p>
+      <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+        <rect class="track" width="100" height="10"/>
+        <rect class="row-{{ row.look }}" x="{{ ((from - graphic.low) * 100 / width)|round(2) }}" width="{{ size|round(2) }}" height="10"/>
+        {% if graphic.middle is not none %}
+        <line class="centre" x1="{{ ((start - graphic.low) * 100 / width)|round(2) }}" y1="0" x2="{{ ((start - graphic.low) * 100 / width)|round(2) }}" y2="10"/>
+        {% endif %}
+      </svg>
+      <p class="number">{{ row.text }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+</figure>
+{% endmacro %}
+
+{# A drawing made of simple shapes (vama/drawing.py). It can move. Its legend,
+   if it has one, stands under the note: a short line for a line look, a small
+   square for a filled one. Saved reports from before have no legend. The PDF
+   does the same in legend_block in exports/scene_art.py. #}
+{% macro scene(graphic) %}
+<figure class="scene-box">
+  <figcaption><strong>{{ graphic.title }}</strong> {{ graphic.note }}</figcaption>
+  {% if graphic.legend %}
+  <ul class="key">
+    {% for item in graphic.legend %}
+    {% if item.look.startswith("line-") %}
+    <li><svg class="line-swatch" viewBox="0 0 16 10" aria-hidden="true"><path class="k-{{ item.look }}" stroke-width="2" d="M1 5H15"/></svg>{{ item.label }}</li>
+    {% else %}
+    <li><svg viewBox="0 0 10 10" aria-hidden="true"><rect class="k-{{ item.look }}" x=".5" y=".5" width="9" height="9" rx="1.5"/></svg>{{ item.label }}</li>
+    {% endif %}
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {{ graphic|scene }}
+</figure>
+{% endmacro %}

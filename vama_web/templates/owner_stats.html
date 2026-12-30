@@ -1,0 +1,209 @@
+{# The owner's page /owner/stats (owner_page.py): daily counts, sales and
+   referral codes. Only the owner, with the key, sees it. It holds nothing
+   about a single buyer. Expects: owner_key, days, periods, first, today,
+   events, funnel, daily, products, free_pages, sources, money and
+   referrals; link_done and link_failed (owner_links.py). #}
+{% extends "base.html" %}
+{% block title %}Owner stats | {{ site_name }}{% endblock %}
+{% block description %}Daily counts, sales and referral codes for the owner of the site.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='owner.css') }}">
+{% endblock %}
+{% block tabs %}{% endblock %}
+{% block main %}
+<section class="sheet owner stack" aria-labelledby="owner-title">
+  <h1 id="owner-title">Owner stats</h1>
+  <p>{{ first }} to {{ today }}, days in India. The counts are numbers per day only: no birth details, internet addresses or visitor ids are kept. Known search robots are left out of the visits.</p>
+  <p><a class="button quiet" href="{{ url_for('owner_reviews', key=owner_key) }}">Reviews to check ({{ reviews_waiting() }})</a> <a class="button quiet" href="{{ url_for('owner_orders', key=owner_key) }}">Help a buyer ({{ orders_waiting() }} waiting)</a></p>
+  {% if test_mode %}
+  <p class="hint">Test mode: the payments here are pretend payments, and no money was taken.</p>
+  {% elif not sales_on %}
+  <p class="hint">Reports are not on sale at the moment.</p>
+  {% endif %}
+  <nav class="owner-period" aria-label="Period">
+    <span>Show the last</span>
+    {% for period in periods %}
+    {% if period == days %}
+    <a class="button" href="{{ url_for('owner_stats', key=owner_key, days=period) }}" aria-current="page">{{ period }} days</a>
+    {% else %}
+    <a class="button quiet" href="{{ url_for('owner_stats', key=owner_key, days=period) }}">{{ period }} days</a>
+    {% endif %}
+    {% endfor %}
+  </nav>
+</section>
+
+<section class="sheet owner stack" aria-labelledby="funnel-title">
+  <h2 id="funnel-title">From visit to payment</h2>
+  <div class="owner-table">
+    <table>
+      <thead><tr><th scope="col">Step</th><th scope="col" class="number">Count</th><th scope="col" class="number">Of the step before</th></tr></thead>
+      <tbody>
+        {% for step in funnel %}
+        <tr><th scope="row">{{ step.label }}</th><td class="number">{{ step.count }}</td><td class="number">{{ step.share }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">Order pages opened counts new orders. A buyer who adds or removes the second report keeps the same count. Payments started counts each new payment page, so one order can start more than one.</p>
+  <p class="hint">A share can pass 100%, because not every step starts from the one before it: kundlis can be made from other pages than the home page, and gift, pack and upgrade orders start without a kundli. Read the shares as a rough guide, and the counts as the facts.</p>
+</section>
+
+<section class="sheet owner stack" aria-labelledby="sources-title">
+  <h2 id="sources-title">Where visits come from, last {{ days }} days</h2>
+  {% if sources %}
+  <div class="owner-table">
+    <table>
+      <thead><tr><th scope="col">Came from</th><th scope="col" class="number">Visits</th><th scope="col" class="number">Share</th></tr></thead>
+      <tbody>
+        {% for line in sources %}
+        <tr><th scope="row">{{ line.label }}</th><td class="number">{{ line.visits }}</td><td class="number">{{ line.share }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">A visit counts when somebody comes to the site from outside, and only once until they close their browser. WhatsApp and most apps do not say that a visitor comes from them. To see what one post, group or ad brings, with its sales, give it a <a href="#codes">link of its own</a>.</p>
+  {% else %}
+  <p>No visit from outside in these days. This table starts on the day this version of the site first ran.</p>
+  {% endif %}
+</section>
+
+<section class="sheet owner stack" aria-labelledby="money-title">
+  <h2 id="money-title">Money</h2>
+  <div class="owner-table">
+    <table>
+      <thead><tr><th scope="col">Orders</th><th scope="col" class="number">Last {{ days }} days</th><th scope="col" class="number">Since the start</th></tr></thead>
+      <tbody>
+        {% for line in money %}
+        <tr>
+          <th scope="row">{{ line.label }}</th>
+          <td class="number">{{ line.period.count }}{% if line.has_amount %}<small>{{ line.period.amount|rupees }}</small>{% endif %}</td>
+          <td class="number">{{ line.ever.count }}{% if line.has_amount %}<small>{{ line.ever.amount|rupees }}</small>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">Amounts are what buyers paid, before the payment company's fee and tax. Refunds are made by hand with the payment company and are not taken off here, except for gifts that were closed with the refund command.</p>
+</section>
+
+{% if failures %}
+<section class="sheet owner stack" aria-labelledby="failures-title">
+  <h2 id="failures-title">Payments that did not go through, last {{ days }} days</h2>
+  <div class="owner-table">
+    <table>
+      <thead><tr><th scope="col">What the payment company says</th><th scope="col" class="number">Times</th><th scope="col" class="number">Orders paid later</th></tr></thead>
+      <tbody>
+        {% for reason, times, saved in failures %}
+        <tr><th scope="row">{{ reason or "No reason given" }}</th><td class="number">{{ times }}</td><td class="number">{{ saved }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">If one reason comes again and again, such as a way of paying that is switched off, ask the payment company about it.</p>
+</section>
+{% endif %}
+
+<section class="sheet owner stack" aria-labelledby="products-title">
+  <h2 id="products-title">By product, last {{ days }} days</h2>
+  {% if products %}
+  <div class="owner-table wide" role="region" aria-label="Products, scrolls sideways on a small screen" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Product</th><th scope="col" class="number">Order pages</th><th scope="col" class="number">Payments started</th><th scope="col" class="number">Payments done</th><th scope="col" class="number">Sales</th></tr></thead>
+      <tbody>
+        {% for line in products %}
+        <tr><th scope="row">{{ line.label }}</th><td class="number">{{ line.orders }}</td><td class="number">{{ line.started }}</td><td class="number">{{ line.done }}</td><td class="number">{{ line.sold }}<small>{{ line.money|rupees }}</small></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">Sales count paid orders by the day they were paid, from the orders themselves. The other columns are the daily counts.</p>
+  {% else %}
+  <p>No orders in these days.</p>
+  {% endif %}
+</section>
+
+<section class="sheet owner stack" aria-labelledby="free-title">
+  <h2 id="free-title">Free pages, last {{ days }} days</h2>
+  {% if free_pages %}
+  <div class="owner-table wide" role="region" aria-label="Free pages, scrolls sideways on a small screen" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Page</th><th scope="col" class="number">Opened</th><th scope="col" class="number">Answers shown</th><th scope="col" class="number">Order pages from it</th></tr></thead>
+      <tbody>
+        {% for line in free_pages %}
+        <tr><th scope="row">{{ line.label }}</th><td class="number">{{ line.opened }}</td>{% for number in (line.answers, line.orders) %}<td class="number">{{ "-" if number is none else number }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">Many opened pages with few answers mean that people leave at the form. Many answers with few order pages mean that the answer does not make them want the report. An order made later, from a kundli or a sample, is not counted here.</p>
+  {% else %}
+  <p>No free page was opened in these days.</p>
+  {% endif %}
+</section>
+
+<section class="sheet owner stack" id="codes" aria-labelledby="codes-title">
+  <h2 id="codes-title">Your links</h2>
+  <p>Give each post, ad, group or partner a link of its own. Then you see what it brings.</p>
+  {% if link_done %}
+  <p class="{{ 'error' if link_failed else 'found' }}" role="status">{{ link_done }}</p>
+  {% endif %}
+  <form class="owner-new-link" method="post" action="{{ url_for('owner_links', key=owner_key) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="new-code">Code</label>
+      <input id="new-code" name="code" maxlength="20" autocomplete="off" autocapitalize="characters" required aria-describedby="new-code-hint">
+      <p class="hint" id="new-code-hint">3 to 20 letters, digits and hyphens, such as DIWALI-REEL. Everybody who gets the link can read it.</p>
+    </div>
+    <div class="field">
+      <label for="new-label">What it is for</label>
+      <input id="new-label" name="label" maxlength="{{ longest_label }}" autocomplete="off" aria-describedby="new-label-hint">
+      <p class="hint" id="new-label-hint">Only you see this, such as "Instagram reel, 5 January".</p>
+    </div>
+    <button class="button" name="action" value="make">Make the link</button>
+  </form>
+  {% if referrals %}
+  <div class="owner-table wide" role="region" aria-label="Links, scrolls sideways on a small screen" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Link</th><th scope="col" class="number">Visits</th><th scope="col" class="number">Kundlis</th><th scope="col" class="number">Order pages</th><th scope="col" class="number">Payments done</th><th scope="col" class="number">Sales, {{ days }} days</th><th scope="col" class="number">Sales, since the start</th></tr></thead>
+      <tbody>
+        {% for line in referrals %}
+        <tr>
+          <th scope="row"><span class="owner-code">{{ line.code }}</span>{% if not line.open %} <span class="tag plain">closed</span>{% endif %}{% if line.label %}<small>{{ line.label }}</small>{% endif %}<small class="owner-link">{{ line.link }}</small>{% if line.open %}
+            <form method="post" action="{{ url_for('owner_links', key=owner_key) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="code" value="{{ line.code }}"><button class="link-button" name="action" value="close" aria-label="Close the link {{ line.code }}">Close</button></form>{% endif %}</th>
+          <td class="number">{{ line.visits }}</td>
+          <td class="number">{{ line.kundli }}</td>
+          <td class="number">{{ line.orders }}</td>
+          <td class="number">{{ line.done }}</td>
+          <td class="number">{{ line.sold }}<small>{{ line.money|rupees }}</small></td>
+          <td class="number">{{ line.sold_ever }}<small>{{ line.money_ever|rupees }}</small></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">Visits count who came in through the link, once until they close their browser. Your own clicks in this browser do not count: to try a link, open it in a private window. Kundlis and orders count those who came with the code in the link or in its cookie, which lasts 30 days. Payouts are made by hand, after the refund window. Each partner must label their posts as an ad or affiliate link.</p>
+  <p class="hint">To lead people straight to a free tool, open that tool, copy its address and put the end of your link behind it, such as <code>/when-will-i-marry?ref=DIWALI-REEL</code>.</p>
+  {% else %}
+  <p>No links yet.</p>
+  {% endif %}
+</section>
+
+<section class="sheet owner stack" aria-labelledby="days-title">
+  <h2 id="days-title">By day</h2>
+  {% if daily %}
+  <div class="owner-table wide" role="region" aria-label="Counts by day, scrolls sideways on a small screen" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Day</th>{% for event in events %}<th scope="col" class="number">{{ event }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for line in daily %}
+        <tr><th scope="row">{{ line.day }}</th>{% for number in line.counts %}<td class="number">{{ number }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">Only days with a count are listed.</p>
+  {% else %}
+  <p>Nothing was counted in these days.</p>
+  {% endif %}
+</section>
+{% endblock %}

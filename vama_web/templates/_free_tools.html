@@ -1,0 +1,122 @@
+{# Parts of the pages of the two free tools (free_tools.py). Import with context,
+   because the forms need csrf_token() and birth_field_names. #}
+
+{# The checked birth details as hidden fields. prefix is "" or "first_". #}
+{% macro hidden_birth(values, prefix="") %}
+{% for name in birth_field_names %}
+<input type="hidden" name="{{ prefix }}{{ name }}" value="{{ values[name] }}">
+{% endfor %}
+{% endmacro %}
+
+{# A button that sends the birth details to the normal kundli form, which saves
+   them as it always does. #}
+{% macro kundli_button(values, label) %}
+<form method="post" action="{{ url_for('save_kundli') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  {{ hidden_birth(values) }}
+  <button class="button quiet" type="submit">{{ label }}</button>
+</form>
+{% endmacro %}
+
+{# The button to the order page of a report (tool_orders.py). second holds the
+   second person's checked birth details, or none, and side how the first
+   person counts in the old tables. "answer" tells the daily counts which free
+   check the order comes from (counts.py). #}
+{% macro order_button(report, values, second=none, side="") %}
+<form class="stack" method="post" action="{{ url_for('order_from_tool') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <input type="hidden" name="report" value="{{ report.id }}">
+  <input type="hidden" name="answer" value="{{ request.endpoint }}">
+  {{ hidden_birth(values) }}
+  {% if second %}
+  {{ hidden_birth(second, "second_") }}
+  <input type="hidden" name="buyer_is" value="{{ side }}">
+  <label class="choice"><input type="checkbox" name="permission" value="yes"><span>Use the second person's details too. I have their permission to save them with this order.</span></label>
+  {% endif %}
+  <button class="button" type="submit">Get the {{ report.title }}, {{ report.price|rupees }}</button>
+</form>
+{% endmacro %}
+
+{# The first lines of every paid offer: a visitor sees that it costs money and
+   that the free part is done. #}
+{% macro paid_note(words="You have your free answer above. This is a separate report, only if you want more.") %}
+{% if sales_on %}
+<p><span class="tag plain">Optional, paid</span></p>
+<p class="hint">{{ words }}</p>
+{% endif %}
+{% endmacro %}
+
+{# In a paid offer: what the report has worked out for the same chart
+   (in_report.py). Each line is a fact about this chart, so it shows what the
+   report holds without a promise. #}
+{% macro in_report(report, lines) %}
+{% if sales_on and lines %}
+<section class="in-report" aria-labelledby="in-report-title">
+  <h3 id="in-report-title">For your chart, it holds</h3>
+  <ul class="plain-list">
+    {% for line in lines %}
+    <li>{{ line }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endmacro %}
+
+{# On the page with the form, above its button: what the visitor gets for
+   free. No price stands above the button, because one there looks like the
+   price of the answer. #}
+{% macro free_here(free) %}
+<p class="free-here"><span class="tag">Free</span> You see {{ free }}.</p>
+{% endmacro %}
+
+{# Below the button: the paid report on the same question, before anybody
+   types a birth date. #}
+{% macro paid_extra(report, paid) %}
+{% if sales_on %}
+<p class="hint paid-extra"><strong>Optional, paid:</strong> the {{ report.title }}, {{ report.price|rupees }}, adds {{ paid }}. Your free answer does not need it.</p>
+{% endif %}
+{% endmacro %}
+
+{# Where to go after a free result: the paid report and the free kundli. whose
+   says whose kundli the button makes, such as "my" or "the first person's".
+   second and side are for the Guna Milan score (see order_button), and lines
+   are those of in_report. note says what the report leaves out. This is the only place of the page with a price. #}
+{% macro go_further(report, values, whose, second=none, side="", lines=(), note="") %}
+<section class="sheet narrow free further" aria-labelledby="further-title">
+  {{ paid_note() }}
+  <h2 id="further-title">Want the whole picture?</h2>
+  <p><strong>{{ report.title }}</strong>{% if sales_on %}, {{ report.price|rupees }}{% endif %}: {{ report.promise }}</p>
+  {{ in_report(report, lines) }}
+  <ul class="plain-list">
+    {% for line in report.inside %}
+    <li>{{ line }}</li>
+    {% endfor %}
+  </ul>
+  {% if note %}<p>{{ note }}</p>{% endif %}
+  {% if sales_on %}
+  {{ order_button(report, values, second, side) }}
+  <p class="hint">You pay once. There is no subscription and no autopay.</p>
+  <p class="hint">The order page opens with these birth details, so you can check them before you pay. They are saved with the order, also if you do not pay. Reports are for ages {{ minimum_age }} and over.{% if test_mode %} This site is in test mode, so no real money is taken.{% endif %}</p>
+  {% else %}
+  <p class="hint">Reports cannot be bought at the moment.</p>
+  {% endif %}
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">Read a complete sample report</a></p>
+</section>
+<section class="sheet narrow free" aria-labelledby="kundli-title">
+  <p><span class="tag">Free</span></p>
+  <h2 id="kundli-title">The whole birth chart</h2>
+  <p>The free kundli shows all planets, the dasha periods and more free answers.</p>
+  {{ kundli_button(values, "Make " ~ whose ~ " free kundli") }}
+  <p class="hint">We have not saved the details you typed. A kundli made with a button here gets a private link, and we delete it after {{ keep_days }} days unless you order a report.</p>
+</section>
+{# Pages that can send their result have their own button (whatsapp). #}
+{% if not whatsapp and friend_link() %}
+<section class="sheet narrow free" aria-labelledby="friend-title">
+  <h2 id="friend-title">Does a friend ask the same?</h2>
+  <p>Send them this free check. The message has only its name and its link, and nothing about your chart.</p>
+  <p class="actions"><a class="button quiet" href="{{ friend_link() }}" target="_blank" rel="noopener noreferrer">Send the check on WhatsApp</a></p>
+</section>
+{% endif %}
+{% endmacro %}

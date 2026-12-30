@@ -1,0 +1,50 @@
+{# How a paid report is handed over: the buyer's own cover, drawn like the
+   cover of the PDF, then one button to the PDF. A phone opens the PDF for
+   phones, a wide screen saves the A4 file.
+   Expects: order, report, charts and keep. paid_now is true on the order page,
+   which also says that the payment arrived. deliver.js makes the file ready
+   while the page is read and can hand the file itself to WhatsApp.
+   The PDF links follow the chart style chosen in the report. #}
+{% from "_macros.html" import chart_drawing, pdf_links with context %}
+<section class="delivery" aria-labelledby="delivery-title">
+  {% if paid_now %}
+  <p class="delivery-paid no-print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span><strong>Payment received.</strong> Order number <span class="order-code">{{ order.code }}</span></span></p>
+  {% endif %}
+  <header class="book-cover">
+    <h1 class="hook">{{ report.title }}</h1>
+    {% if order.name %}
+    <p class="report-for">For {{ order.name }}</p>
+    {% endif %}
+    <p class="cover-born">{{ order.birth.born }}<br>{{ order.birth.place }}</p>
+    <div class="cover-chart" aria-hidden="true">{{ chart_drawing(charts.d1.drawing, "", "Birth chart", "", charts.d1.middle) }}</div>
+    <p class="cover-brand">{{ site_name }}</p>
+  </header>
+  <div class="hand-over no-print">
+    <h2 id="delivery-title">Your report is ready</h2>
+    {% if report.subtitle %}<p class="hook-line">{{ report.subtitle }}</p>{% endif %}
+    <p class="actions by-style main-action">
+      {{ pdf_links(order, report.report_id, "for-phone", "Open my report (PDF)", "button", "phone", 1) }}
+      {{ pdf_links(order, report.report_id, "for-wide", "Download my report (PDF)", "button", none) }}
+    </p>
+    <p class="actions">
+      <a class="button quiet" href="{{ keep.whatsapp }}" target="_blank" rel="noopener noreferrer" data-send-file>Send to WhatsApp</a>
+      <a class="button quiet" href="#{{ report.report_id }}-contents">Read it here</a>
+    </p>
+    <p class="hint" data-in-app hidden>You opened this page inside another app. If the PDF does not open, copy the address of this page and open it in Chrome or Safari.</p>
+    <p class="more-ways by-style">
+      {{ pdf_links(order, report.report_id, "for-phone", "A4 PDF to print", "", none, none, false) }}
+      {{ pdf_links(order, report.report_id, "for-wide", "PDF for phones", "", "phone", none, false) }}
+      {% if report.report_id == "year" %}
+      <a href="{{ url_for('order_calendar', token=order.token) }}">Add the year to my calendar</a>
+      {% endif %}
+      {% if paid_now %}
+      <a href="#keep">Keep the link</a>
+      {% else %}
+      <a href="{{ url_for('show_order', token=order.token) }}">All my reports</a>
+      {% endif %}
+    </p>
+    {% if report.report_id == "year" %}
+    <p class="hint">The calendar file has your twelve months and the larger changes, without your name or birth details. On an iPhone, open the file. For Google Calendar, import it on a computer: Settings, then Import and export.</p>
+    {% endif %}
+  </div>
+</section>

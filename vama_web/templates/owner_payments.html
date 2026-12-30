@@ -1,0 +1,76 @@
+{# The owner's page /owner/payments (manual_pay_page.py), only in
+   PAYMENT_MODE=manual_link: the orders that wait for a payment through the
+   owner's link, and those marked paid in the last days. Only the owner, with
+   the key, sees it. It shows no birth details, names or addresses. Expects:
+   owner_key, waiting, paid, paid_days, link, mail_on, and after a button
+   done with mail, or error with error_code. #}
+{% extends "base.html" %}
+{% block title %}Payments to check | {{ site_name }}{% endblock %}
+{% block description %}Orders that wait for a payment through the owner's payment link.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='owner.css') }}">
+{% endblock %}
+{% block tabs %}{% endblock %}
+{% block main %}
+<section class="sheet owner stack" aria-labelledby="owner-title">
+  <h1 id="owner-title">Payments to check</h1>
+  <p>Buyers pay through your payment link and write their order number in the payment note. Check your account, find each payment by its order number and amount, and only then mark the order paid. Marking it paid cannot be undone: the buyer's page then shows the reports.</p>
+  <p class="hint">Your payment link: <code>{{ link }}</code>{% if not mail_on %}. The site sends no email, so buyers see their reports when they open their order page again.{% endif %}</p>
+  {% if mail %}
+  <div class="state state-good" role="status">
+    <p><strong>Order <span class="order-code">{{ done }}</span>.</strong> {{ mail }}</p>
+  </div>
+  {% endif %}
+  {% if error %}
+  <div class="state state-bad" role="alert">
+    <p class="error">{{ error }}</p>
+  </div>
+  {% endif %}
+  <p><a class="button quiet" href="{{ url_for('owner_stats', key=owner_key) }}">Owner stats</a></p>
+</section>
+
+<section class="sheet owner stack" aria-labelledby="waiting-title">
+  <h2 id="waiting-title">Waiting for payment ({{ waiting|length }})</h2>
+  {% if waiting %}
+  <ul class="owner-checks">
+    {% for line in waiting %}
+    <li class="owner-check{% if error_code == line.code %} has-error{% endif %}">
+      <p><strong class="order-code">{{ line.code }}</strong> <span class="owner-amount">{{ line.amount|rupees }}</span></p>
+      <p>{{ line.title }}<br><small>Pay pressed {{ line.started }}{% if line.mail_waiting %}. An email address waits for the link.{% endif %}</small></p>
+      <form method="post" action="{{ url_for('mark_paid_by_hand', key=owner_key) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="code" value="{{ line.code }}">
+        <div class="row one"><label class="choice"><input type="checkbox" name="received" value="yes" required>I found {{ line.amount|rupees }} with the note {{ line.code }}</label></div>
+        <button class="button">Mark {{ line.code }} paid</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No order waits for a payment.</p>
+  {% endif %}
+</section>
+
+<section class="sheet owner stack" aria-labelledby="paid-title">
+  <h2 id="paid-title">Marked paid in the last {{ paid_days }} days ({{ paid|length }})</h2>
+  {% if paid %}
+  <ul class="owner-checks">
+    {% for line in paid %}
+    <li class="owner-check">
+      <p><strong class="order-code">{{ line.code }}</strong> <span class="owner-amount">{{ line.amount|rupees }}</span></p>
+      <p>{{ line.title }}<br><small>Marked paid {{ line.paid }}</small></p>
+      {% if line.mail_waiting and mail_on %}
+      <form method="post" action="{{ url_for('send_waiting_mail', key=owner_key) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="code" value="{{ line.code }}">
+        <button class="button quiet">Email the link again</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>None yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

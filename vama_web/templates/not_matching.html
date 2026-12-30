@@ -1,0 +1,61 @@
+{# Why a kundli does not match, step 1: the first person and the side of the
+   old tables. Expects: values, errors, choices, clock_choices, months, shares
+   (a function), mangal_share, any_share, report and usual_mark (see
+   not_matching.py). #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import free_here, paid_extra with context %}
+{% set share = shares() %}
+{% block title %}Kundli not matching? See which reason is meant | {{ site_name }}{% endblock %}
+{% block description %}Four reasons usually stand behind the words "kundli not matching". See which one two charts have, and what an old rule sets aside. Free, nothing saved.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('not_matching_second') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>Kundli not matching?</h1>
+  <p>Four reasons usually stand behind these words. See which one your two charts have, which one a rule sets aside, and what another count would give.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Step 1 of 2: the first person. Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+  <h2>The first person</h2>
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+  {% with legend = "Count this person as the", hint = "The tables of the 36 points were written for a groom and a bride, and two kootas depend on the side. The second person gets the other one." %}
+  {% include "_side_field.html" %}
+  {% endwith %}
+
+  {{ free_here("which of the four reasons your charts have, and what other counts give") }}
+  <button class="button" type="submit">Next: the second person</button>
+  <p class="hint after">Both people have to be {{ minimum_age }} or older.</p>
+  {{ paid_extra(report, "the old rules with their sources, the months in which both charts support marriage, and one page for both families") }}
+</form>
+
+<section class="sheet narrow free" aria-labelledby="reasons-title">
+  <h2 id="reasons-title">The four usual reasons</h2>
+  <table>
+    <thead><tr><th scope="col">What is meant</th><th scope="col">How many pairs have it</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A total below {{ usual_mark }}</th><td>{{ share.low }}</td></tr>
+      <tr><th scope="row"><a href="{{ url_for('nadi_dosha') }}">Nadi dosha</a></th><td>{{ share.nadi }}</td></tr>
+      <tr><th scope="row"><a href="{{ url_for('bhakoot_dosha') }}">Bhakoot dosha</a></th><td>{{ share.bhakoot }}</td></tr>
+      <tr><th scope="row"><a href="{{ url_for('mangal_dosha') }}">Mangal dosha</a> in one chart only</th><td>{{ mangal_share }} in 100</td></tr>
+    </tbody>
+  </table>
+  <p><strong>{{ any_share }} in 100 pairs have at least one of the four.</strong> So most couples could hear these words from somebody.</p>
+  <p>A low total is never a reason of its own. With our tables, every pair below {{ usual_mark }} has a 0 for Nadi or for Bhakoot, the two kootas with the most points.</p>
+  <p class="hint">Counted in all pairs of the 27 birth stars, and for Mars in 120,000 random pairs of charts. The numbers describe the charts and say nothing about how couples live.</p>
+  <h2>Can we marry if the kundli does not match?</h2>
+  <p>That is for the two of you and your families to decide. The mark of {{ usual_mark }} is a custom, and the old verses we follow name no limit. The law asks for no match either: section 5 of the Hindu Marriage Act names the conditions of a marriage, and a kundli is not among them.</p>
+  <h2>What if the family says no?</h2>
+  <p>Ask first which of the four reasons they mean. Each has an answer of its own, and two of them have exceptions with a verse that a family priest can look up. We sell no puja and no gemstone for any of them.</p>
+  <p class="more"><a href="{{ url_for('guna_meaning') }}">What does our score mean?</a><a href="{{ url_for('app_check') }}">Is our matching app right?</a><a href="{{ url_for('parents_agree') }}">Will my parents agree?</a><a href="{{ url_for('guna_milan') }}">Free Guna Milan score</a><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample {{ report.title }}</a></p>
+</section>
+{% endblock %}

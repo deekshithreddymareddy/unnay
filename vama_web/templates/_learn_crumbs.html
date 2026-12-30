@@ -1,0 +1,9 @@
+{# The way back to the learning index. "crumbs" are (name, path) pairs, "here" is the open page. #}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    {% for name, path in crumbs %}
+    <li><a href="{{ path }}">{{ name }}</a></li>
+    {% endfor %}
+    <li aria-current="page">{{ here }}</li>
+  </ol>
+</nav>

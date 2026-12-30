@@ -1,0 +1,69 @@
+{# The rashifal of one Moon sign and year. Expects what rashifal() in
+   rashifal.py gives. #}
+{% extends "base.html" %}
+{% from "_macros.html" import planet with context %}
+{% from "_free_tools.html" import paid_note with context %}
+{% block title %}{{ rashi }} rashifal {{ year }} ({{ sign }} Moon sign): Guru, Shani, Rahu and Ketu | {{ site_name }}{% endblock %}
+{% block description %}{{ rashi }} rashifal {{ year }} with exact dates: where Jupiter, Saturn, Rahu and Ketu pass from your Moon sign, the best supported months, and Sade Sati.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="year-title">
+  <h1 id="year-title">{{ rashi }} rashifal {{ year }}</h1>
+  <p class="result">{{ answer }}</p>
+  <p>For people with the Moon in {{ sign }} at birth. This is your rashi, not the sign of your birthday month. <a href="{{ url_for('home', _anchor='birth') }}">Find your rashi with a free kundli</a>.</p>
+  {% if saturn %}
+  <div class="note-line">
+    {% for line in saturn %}
+    <p><strong>{{ line }}</strong></p>
+    {% endfor %}
+    <p>{{ saturn_note }} <a href="{{ url_for('sade_sati_sign', rashi=this_id) }}">All Saturn dates for {{ rashi }}</a></p>
+  </div>
+  {% else %}
+  <p class="note-line">No Sade Sati and no Dhaiya for {{ rashi }} in {{ year }}.</p>
+  {% endif %}
+  <h2>Month by month</h2>
+  <p>How many of the four slow planets stand in a helpful place from your Moon. The count is our own way to sum it up.</p>
+  <ul class="support">
+    {% for month in months %}
+    <li><strong>{{ month.name }}</strong><span class="dots" aria-hidden="true">{% for number in range(4) %}<i{% if number < month.count %} class="on"{% endif %}></i>{% endfor %}</span><small>{{ month.count }} of 4: {{ month.who }}</small></li>
+    {% endfor %}
+  </ul>
+  <p class="actions"><a class="button" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></p>
+</article>
+
+{% for item in planets %}
+<section class="sheet narrow free" aria-labelledby="planet-{{ item.planet }}">
+  <h2 id="planet-{{ item.planet }}" class="with-planet">{{ planet(item.planet) }} {{ item.planet }} in {{ year }}</h2>
+  {% for visit in item.visits %}
+  <div class="visit">
+    <h3>House {{ visit.house }} from your Moon, in {{ visit.sign }}</h3>
+    <p class="hint">{{ visit.dates|capitalize if visit.dates == "all year" else visit.dates }}. <span class="tag">{{ "A helpful place" if visit.helpful else "Asks for patience" }}</span></p>
+    <p>{{ visit.means }}</p>
+    <p><strong>What helps:</strong> {{ visit.helps }}</p>
+  </div>
+  {% endfor %}
+</section>
+{% endfor %}
+
+<section class="sheet narrow free further" aria-labelledby="own-title">
+  {{ paid_note("This is a separate report. The free part of this page works without it.") }}
+  <h2 id="own-title">Your own {{ year }}</h2>
+  <p>About one person in twelve shares this page. The {{ report.title }} reads your full chart: your lagna, your dasha and your own months for love, work and money.</p>
+  {% if sales_on %}
+  <p><a class="button" href="{{ url_for('home', report=report.id, _anchor='birth') }}">Get my own year, {{ report.price|rupees }}</a></p>
+  <p class="hint">You make a free kundli first.{% if test_mode %} This site is in test mode, so no real money is taken.{% endif %}</p>
+  {% endif %}
+  <p class="more"><a href="{{ url_for('my_year') }}">Free: my year by date of birth</a><a href="{{ url_for('varshphal') }}">Free: the ruler of your own year</a><a href="{{ url_for('sample_report', report_id=report.id) }}">See a complete sample</a></p>
+</section>
+
+<section class="sheet narrow free" aria-labelledby="method-title">
+  <h2 id="method-title">How this is worked out</h2>
+  <p>The houses are counted from the Moon sign, as in Phaladeepika, chapter 26, and Brihat Samhita, chapter 104. The helpful places are 2, 5, 7, 9 and 11 for Jupiter, 3, 6 and 11 for Saturn, and 3, 6, 10 and 11 for Rahu and Ketu.</p>
+  <p>Dates are for India, with the Lahiri ayanamsa and the mean node. The texts are tendencies in calm words, not promises.</p>
+  <h2>The other rashis</h2>
+  <p class="more">{% for other in others %}{% if not other.current %}<a href="{{ url_for('rashifal', year=year, rashi=other.id) }}">{{ other.rashi }}</a>{% endif %}{% endfor %}</p>
+  <p class="more"><a href="{{ url_for('rashifal_today_sign', rashi=this_id) }}">{{ rashi }} rashifal today</a><a href="{{ url_for('rashifal', year=other_year, rashi=this_id) }}">{{ rashi }} in {{ other_year }}</a><a href="{{ url_for('learn_page', slug=learn_slug) }}">About {{ rashi }} rashi</a><a href="{{ url_for('rashi_pair', pair=this_id ~ '-' ~ this_id) }}">Rashi match for {{ rashi }}</a><a href="{{ url_for('transits', year=year) }}">All transits of {{ year }}</a><a href="{{ url_for('panchang_start') }}">Today's panchang</a></p>
+</section>
+{% endblock %}

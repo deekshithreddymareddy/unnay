@@ -1,0 +1,27 @@
+{# The result of the free check "Which career suits me?". Expects: answer
+   (career_facts in work_checks.py), first (the checked birth values) and
+   report. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}The kind of work that suits your chart | {{ site_name }}{% endblock %}
+{% block description %}The kind of work that one birth chart speaks for, and why.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">Which career suits you?</h1>
+  <section class="window" aria-label="Your answer">
+    <p class="dates">{{ answer.field.today }}</p>
+    <p><strong>{{ answer.opening }}</strong></p>
+  </section>
+  <h2>The planet behind your work</h2>
+  <p><strong>{{ answer.field.planet }}:</strong> The old book names {{ answer.field.old }}. Today we read that as roles with {{ answer.field.theme }}.</p>
+  <h2>When does work go best?</h2>
+  <p>{{ answer.sentence }}</p>
+  <p>These are broad families of work and not a job offer. If your present field is not among them, nothing is wrong. Your training, your skills and the offers you have count for more.</p>
+  <p class="hint">The families of work come from an old book, Phaladeepika, and the modern roles are our own reading. The planets come from Swiss Ephemeris with the Lahiri ayanamsa, and nothing is sent to an AI service. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('job_timing') }}">When will I get a job?</a><a href="{{ url_for('government_job') }}">Will I get a government job?</a><a href="{{ url_for('job_or_business') }}">Job or business?</a><a href="{{ url_for('which_career') }}">Try other birth details</a></p>
+</article>
+{{ go_further(report, first, "my", lines=answer.lines) }}
+{% endblock %}

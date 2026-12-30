@@ -1,0 +1,46 @@
+{# Rashi by name: the form. Expects: name, error, longest, rows (the twelve
+   rashis with their sounds) and year (see name_rashi.py). #}
+{% extends "base.html" %}
+{% block title %}Rashi by name: find your naam rashi and birth star | {{ site_name }}{% endblock %}
+{% block description %}Type your name and see its rashi and nakshatra, by the letter table of the panchangs. Free, no sign-up. With the letters of all 12 rashis.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('name_rashi_read') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h1>Rashi by name</h1>
+  <p>The first sound of a name leads to a nakshatra and a rashi. Type a name to see its naam rashi.</p>
+  <p class="hint">Free, no sign-up. We do not save the name.</p>
+  <div class="field{% if error %} has-error{% endif %}">
+    <label for="name">First name</label>
+    <input id="name" name="name" value="{{ name }}" maxlength="{{ longest }}" autocomplete="off" autocapitalize="words" spellcheck="false" required{% if error %} aria-invalid="true" aria-describedby="name-error"{% endif %}>
+    {% if error %}
+    <p class="error" id="name-error" role="alert">{{ error }}</p>
+    {% endif %}
+  </div>
+  <p class="hint">In English letters or in an Indian script.</p>
+  <button class="button" type="submit">Show the rashi</button>
+</form>
+
+<section class="sheet narrow free" aria-labelledby="two-title">
+  <h2 id="two-title">Naam rashi and janma rashi</h2>
+  <p>The naam rashi comes from your name. The janma rashi is the sign of the Moon when you were born, and it is the one that a rashifal, Sade Sati and the dasha are read from.</p>
+  <p>If your family chose your name by your birth star, the two are the same. Otherwise they agree only by chance, about once in twelve.</p>
+  <p class="more"><a href="{{ url_for('birth_signs') }}">Find my janma rashi by date of birth</a><a href="{{ url_for('no_birth_time') }}">Janma rashi without a birth time</a><a href="{{ url_for('name_match') }}">Match kundli by name</a><a href="{{ url_for('numerology') }}">Numerology of a name</a></p>
+</section>
+
+<section class="sheet narrow free" id="letters" aria-labelledby="letters-title">
+  <h2 id="letters-title">The letters of the 12 rashis</h2>
+  <p>A rashi holds nine padas, and each pada has one sound. Panchangs print this list as the Avakahada chakra.</p>
+  <table class="star-letters">
+    <thead><tr><th scope="col">Rashi</th><th scope="col">First sounds of names</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr><th scope="row"><a href="{{ url_for('rashifal', year=year, rashi=row.id) }}">{{ row.rashi }}</a><br><span class="hint">{{ row.sign }}</span></th><td>{% for sound in row.sounds %}<span>{{ sound.text }} <span lang="hi">{{ sound.letter }}</span></span>{% endfor %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p>Ju, Je, Jo and Kha count as Makara. Sh stands in Kanya in some lists and counts as S, in Kumbha, in others. <a href="{{ url_for('name_match', _anchor='letters') }}">All letters by birth star, and how we read a name</a>.</p>
+</section>
+{% endblock %}

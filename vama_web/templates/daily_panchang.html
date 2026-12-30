@@ -1,0 +1,107 @@
+{# The panchang of one day in one city. Expects what day_page in
+   panchang_pages.py gives. #}
+{% extends "base.html" %}
+{% from "_star_field.html" import star_field, star_help with context %}
+{% block title %}{{ "Aaj ka panchang" if is_today else "Panchang for " ~ short }} in {{ city_name }}: Rahu Kaal, tithi, Choghadiya | {{ site_name }}{% endblock %}
+{% block description %}{{ "Today's panchang" if is_today else "Panchang for " ~ title_date }} in {{ city_name }}: tithi, nakshatra, sunrise, Rahu Kaal, Abhijit and Choghadiya, and how the day suits your own birth star.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% macro choghadiya(rows) %}
+<ul class="parts-list">
+  {% for row in rows %}
+  <li class="{{ row.level }}"{% if row.now %} aria-current="time"{% endif %}><strong>{{ row.name }}{% if row.now %} <em>now</em>{% endif %}</strong><span>{{ row.hours }}</span><small>{{ row.use }}</small></li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="day-title">
+  <h1 id="day-title">{{ "Today's panchang" if is_today else "Panchang" }} in {{ city_name }}</h1>
+  <p class="result">{{ title_date }}</p>
+  <p>Sunrise {{ sunrise }}, sunset {{ sunset }}. {{ panchang.lunar_month }}{% if panchang.lunar_month_north != panchang.lunar_month %} ({{ panchang.lunar_month_north }} in the north){% endif %}{% if panchang.extra_month %}, extra month{% endif %}, {{ "bright" if panchang.bright_half else "dark" }} half of the month.</p>
+  {% if kharmas %}
+  <p class="hint">Kharmas runs until {{ kharmas }}, and many families begin nothing new in it. <a href="{{ url_for('kharmas') }}">What waits, and what does not</a></p>
+  {% endif %}
+  {% if night %}
+  <p class="hint">A day of the panchang begins at sunrise. Until {{ sunrise }} the night of {{ night.text }} still runs: <a href="{{ night.link }}" rel="nofollow">see its hours</a>.</p>
+  {% endif %}
+  <nav class="more" aria-label="Other days">
+    {% if around.before %}<a href="{{ around.before.link }}" rel="nofollow">&larr; {{ around.before.text }}</a>{% endif %}
+    {% if around.after %}<a href="{{ around.after.link }}" rel="nofollow">{{ around.after.text }} &rarr;</a>{% endif %}
+  </nav>
+  <h2>Hours of the day</h2>
+  <ul class="dates-list hours-list">
+    {% for row in hours %}
+    <li><strong>{{ row.name }}</strong><span>{% for item in row.hours %}{{ item }}{% if not loop.last %}<br>{% endif %}{% endfor %}</span><small>{{ "a usual choice for a beginning" if row.kind == "good" else "usually kept free of beginnings" }}</small></li>
+    {% endfor %}
+  </ul>
+  <h2>Tithi, nakshatra and more</h2>
+  <ul class="dates-list hours-list">
+    {% for name, rows in parts %}
+    <li><strong>{{ name }}</strong><span class="flow">{% for item in rows %}{{ item }}{% if not loop.last %}<br>{% endif %}{% endfor %}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="actions"><a class="button" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></p>
+</article>
+
+<section class="sheet narrow free" id="your-star" aria-labelledby="star-title">
+  <h2 id="star-title">How does this day suit you?</h2>
+  {% if personal %}
+  <p class="result">{{ personal.answer }}</p>
+  <ul class="checks one-column">
+    {% for row in personal.rows %}
+    <li{% if row.suits %} class="yes"{% endif %}><strong>{{ "Suits a beginning" if row.suits else "Better for routine" }}</strong> <span>{{ row.text }}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="hint">This looks only at the Moon and your birth star (Muhurta Chintamani, chapter 4). It does not say what will happen on the day.</p>
+  {% endif %}
+  <form class="star-form" action="{{ url_for('panchang_start') }}" method="get">
+    <input type="hidden" name="city" value="{{ city }}">
+    <input type="hidden" name="day" value="{{ day.isoformat() }}">
+    {{ star_field("star", "Your birth star", star, {}) }}
+    <button class="button" type="submit">{{ "Check another star" if personal else "Check my star" }}</button>
+  </form>
+  {{ star_help() }}
+</section>
+
+<section class="sheet narrow free" aria-labelledby="choghadiya-title">
+  <h2 id="choghadiya-title">Choghadiya</h2>
+  <p>The day and the night are each cut into eight equal parts. Amrit, Shubh and Labh are chosen for a beginning, Char for travel.</p>
+  <h3>By day</h3>
+  {{ choghadiya(by_day) }}
+  <h3>By night</h3>
+  {{ choghadiya(by_night) }}
+  <p class="hint">Choghadiya is a custom of Gujarat, Rajasthan and the north. We found no verse for it in the old books. The south looks at Rahu Kaal instead.</p>
+</section>
+
+<section class="sheet narrow free" aria-labelledby="other-title">
+  <h2 id="other-title">Another city or date</h2>
+  <form class="date-city" action="{{ url_for('panchang_start') }}" method="get">
+    <label><span>City</span><select name="city">{% for id, name in cities.items() %}<option value="{{ id }}"{% if id == city %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <label><span>Date</span><input type="date" name="day" value="{{ day.isoformat() }}" min="{{ first.isoformat() }}" max="{{ last.isoformat() }}"></label>
+    {% if star %}<input type="hidden" name="star" value="{{ star }}">{% endif %}
+    <button class="button quiet" type="submit">Show this day</button>
+  </form>
+  <h2>Coming up</h2>
+  <ul class="dates-list hours-list">
+    {% for item in coming %}
+    <li><strong>{{ item.name }}</strong><span class="flow">{{ item.hours }}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="hint">These are the exact hours of each tithi. Which day a fast is kept depends on your family's custom.</p>
+  <p class="more"><a href="{{ url_for('ekadashi', city=city) }}">Ekadashi dates</a><a href="{{ url_for('pradosh', city=city) }}">Pradosh dates</a><a href="{{ url_for('sankashti', city=city) }}">Sankashti dates</a><a href="{{ url_for('purnima', city=city) }}">Purnima dates</a><a href="{{ url_for('amavasya', city=city) }}">Amavasya dates</a><a href="{{ url_for('eclipses', city=city) }}">Grahan dates</a></p>
+</section>
+
+<section class="sheet narrow free further" aria-labelledby="offer-title">
+  <h2 id="offer-title">Planning something important?</h2>
+  <p>A panchang is the same for everybody in the city. These two reports start from your own chart:</p>
+  <ul class="plain-list">
+    <li><a href="{{ url_for('sample_report', report_id=muhurta.id) }}">{{ muhurta.title }}</a>{% if sales_on %}, {{ muhurta.price|rupees }}{% endif %}: dates and hours for your occasion in the next 90 days.</li>
+    <li><a href="{{ url_for('sample_report', report_id=year.id) }}">{{ year.title }}</a>{% if sales_on %}, {{ year.price|rupees }}{% endif %}: twelve months of love, work and money on one map.</li>
+  </ul>
+  <h2>How we calculate</h2>
+  <p>Positions come from Swiss Ephemeris with the Lahiri ayanamsa. Sunrise is the moment the upper edge of the Sun appears at sea level. Almanacs that count it in another way differ by a few minutes.</p>
+  <p>Rahu Kaal, Yamaganda and Gulika are eighths of the daylight, so they are different in every city and on every day.</p>
+  <p class="more"><a href="{{ url_for('wedding_dates_start') }}">Wedding dates</a><a href="{{ url_for('muhurat_index') }}">Good dates (muhurat)</a><a href="{{ url_for('home', _anchor='birth') }}">Free kundli</a></p>
+</section>
+{% endblock %}

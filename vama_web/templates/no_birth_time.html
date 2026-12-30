@@ -1,0 +1,53 @@
+{# The free page "Kundli without birth time": the form. Expects: values,
+   errors, choices, clock_choices, months, parts_of_day and part (see
+   no_birth_time.py), and whole_day and quarter (its two shares). #}
+{% extends "base.html" %}
+{% block title %}Kundli without birth time: what the date shows | {{ site_name }}{% endblock %}
+{% block description %}Birth time not known? See free which rashi and nakshatra your birth date allows, between which hours, and where families find the time.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('no_birth_time_answer') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>Kundli without birth time</h1>
+  <p>See which rashi and nakshatra your birth date allows, and between which hours each of them holds.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  <button class="button" type="submit">Show my rashi and nakshatra</button>
+</form>
+
+<section class="sheet narrow free" aria-labelledby="works-title">
+  <h2 id="works-title">What works without a birth time</h2>
+  <ul class="plain-list">
+    <li><strong>The rashi, on most days.</strong> On {{ whole_day }} of 100 days the Moon stays in one sign from midnight to midnight. If you know the quarter of the day, the rashi is certain in {{ quarter }} of 100 cases.</li>
+    <li><strong>The birth star, often.</strong> It changes about once a day, so one hour of the day decides between two of them.</li>
+    <li><strong>The signs of the other planets.</strong> Most of them stay in one sign for weeks or years.</li>
+    <li><strong>Numerology.</strong> It uses only the date and the name.</li>
+  </ul>
+  <h2>What needs the time</h2>
+  <p>The lagna changes about every two hours, and all twelve houses are counted from it. The dasha dates move by years between the morning and the evening. So the age of marriage, a career reading and every paid report here need the time. We do not sell a report without it.</p>
+  <h2>Where families find the time</h2>
+  <ul class="plain-list">
+    <li>The hospital's birth record or discharge summary. It is worth asking even after many years.</li>
+    <li>An old janam patri, a baby book, or the first pages of a family diary.</li>
+    <li>Parents, grandparents and neighbours. Ask what was happening: before the morning tea, during the evening aarti, after the last bus.</li>
+    <li>A letter, a telegram or a message with the news of the birth.</li>
+  </ul>
+  <p>A time that is right to about fifteen minutes is enough for most charts. The free kundli shows how exact yours has to be.</p>
+  <h2>And birth time rectification?</h2>
+  <p>Some astrologers work back from events such as a marriage or a first job to a birth time. There is no agreed method, and two of them can reach two times. We do not offer it.</p>
+  <p class="more"><a href="{{ url_for('birth_signs') }}">I know the time: rashi, nakshatra and lagna</a><a href="{{ url_for('name_rashi') }}">Rashi by name</a><a href="{{ url_for('numerology') }}">Free numerology</a></p>
+</section>
+{% endblock %}

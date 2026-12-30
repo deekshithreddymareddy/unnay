@@ -1,0 +1,63 @@
+{# The free numerology page: the form. Expects: values, errors, months, longest,
+   report, numbers and letters (see numbers_page.py). #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import free_here, paid_extra with context %}
+{% block title %}Numerology calculator: moolank and bhagyank by date of birth | {{ site_name }}{% endblock %}
+{% block description %}Free numerology by date of birth: your birth number (moolank) and destiny number (bhagyank), what they stand for, and every sum shown. Nothing saved.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('numerology_answer') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>Your numbers</h1>
+  <p>See your birth number (moolank) and your destiny number (bhagyank), with every sum.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_date_field.html" %}
+  {% endwith %}
+
+  {{ free_here("your birth number and your destiny number") }}
+  <button class="button" type="submit">Show my free answer</button>
+  <p class="hint after">For ages {{ minimum_age }} and over.</p>
+  {{ paid_extra(report, "the number of your name with other spellings, your phone and house number, and your personal years and months") }}
+</form>
+
+<section class="sheet narrow free" aria-labelledby="how-title">
+  <h2 id="how-title">How the numbers are found</h2>
+  <ul class="plain-list">
+    <li><strong>Birth number, or moolank:</strong> the day of the month, added up to one digit. Born on the 27th: 2 + 7 = 9.</li>
+    <li><strong>Destiny number, or bhagyank:</strong> all digits of the birth date, added up to one digit.</li>
+    <li><strong>Name number:</strong> every letter has a value from 1 to 8. Each word is added up first, then the words.</li>
+    <li><strong>Mobile number:</strong> its ten digits, added up. This is a modern custom.</li>
+  </ul>
+  <h2>The nine numbers</h2>
+  <table>
+    <thead><tr><th scope="col">Number</th><th scope="col">Planet</th><th scope="col">Three words</th></tr></thead>
+    <tbody>
+      {% for row in numbers %}
+      <tr><th scope="row">{{ row.number }}</th><td>{{ row.planet }}</td><td>{{ row.words }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <h2>The value of each letter</h2>
+  <table>
+    <thead><tr><th scope="col">Value</th><th scope="col">Letters</th></tr></thead>
+    <tbody>
+      {% for row in letters %}
+      <tr><th scope="row">{{ row.value }}</th><td>{{ row.letters }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p>This table is called Chaldean, and we use it as Cheiro printed it in his Book of Numbers. No letter has the 9. Sites with another table give another name number.</p>
+  <h2>What a number cannot do</h2>
+  <p>Numerology is a tradition of its own and not Vedic astrology. A number describes a style. It brings neither luck nor bad luck, and nobody needs a new name or a new phone because of it.</p>
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a><a href="{{ url_for('name_rashi') }}">Rashi by name</a><a href="{{ url_for('no_birth_time') }}">Kundli without birth time</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,90 @@
+{# The optional questions of an order. Expects: order, asked (each with the
+   question and the titles of the reports that ask it), the typed values with
+   their errors, choices (towns to pick from), cities (by country), most_cities,
+   must_wait and has_town (see add_questions_page in extras_page.py). Saved
+   answers are never filled in again, because a link to an order may be shared. #}
+{% extends "base.html" %}
+{% from "_macros.html" import error %}
+{% block title %}Optional questions | {{ site_name }}{% endblock %}
+{% block description %}A private page that belongs to an order.{% endblock %}
+{% block head %}
+  {% if has_town %}
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  {% endif %}
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+
+{% macro wrong(name, hint) %}
+ aria-describedby="{{ name ~ '-error' if errors[name] else hint }}"{% if errors[name] %} aria-invalid="true"{% endif %}
+{% endmacro %}
+
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('save_questions', token=order.token) }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h1>Optional questions</h1>
+  <p>Answer only what you like. Every question can stay empty, and the report is written either way.</p>
+  <p class="hint">Saving replaces your earlier answers to the questions on this page. Your answers are kept only with this order and deleted with it. They are never sent to an AI service.</p>
+  {% if must_wait %}
+  {# Nothing was saved. What was typed is still in the form below. #}
+  <p class="error" id="wait-note" role="alert">Your reports are being written right now, so these answers cannot change for a few minutes.{% if values %} Nothing was saved.{% endif %} Please send them again once the writing is over. <a href="{{ url_for('show_order', token=order.token) }}">See how far the writing is</a></p>
+  {% endif %}
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked answers below.</p>
+  {% endif %}
+
+  {% for item in asked %}
+  {% set question = item.question %}
+  {% if question.kind == "choice" %}
+  <fieldset{% if errors[question.id] %} class="has-error"{% endif %} aria-describedby="{{ question.id ~ '-error' if errors[question.id] else question.id ~ '-hint' }}">
+    <legend>{{ question.label }}</legend>
+    {% for value, words in question.choices.items() %}
+    <label class="choice"><input type="radio" name="{{ question.id }}" value="{{ value }}"{% if values[question.id] == value %} checked{% endif %}>{{ words }}</label>
+    {% endfor %}
+    <label class="choice"><input type="radio" name="{{ question.id }}" value=""{% if not values[question.id] %} checked{% endif %}>I would rather not say</label>
+    {{ error(errors, question.id) }}
+    <p class="hint" id="{{ question.id }}-hint">{{ question.hint }} For: {{ item.titles|join(", ") }}.</p>
+  </fieldset>
+
+  {% elif question.kind == "cities" %}
+  {% set typed = values.cities or [] %}
+  <fieldset{% if errors.cities %} class="has-error"{% endif %} aria-describedby="{{ 'cities-error' if errors.cities else 'cities-hint' }}">
+    <legend>{{ question.label }}</legend>
+    {% for number in range(most_cities) %}
+    {% set picked = typed[number] if typed|length > number else "" %}
+    <div class="row one"><select name="cities" aria-label="City {{ number + 1 }}"{% if errors.cities %} aria-invalid="true"{% endif %}>
+      <option value="">{{ "Choose a city" if number == 0 else "Another city (optional)" }}</option>
+      {% for country, places in cities %}
+      <optgroup label="{{ country }}">
+        {% for id, name in places %}
+        <option value="{{ id }}"{% if picked == id %} selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </optgroup>
+      {% endfor %}
+    </select></div>
+    {% endfor %}
+    {{ error(errors, "cities") }}
+    <p class="hint" id="cities-hint">{{ question.hint }} For: {{ item.titles|join(", ") }}.</p>
+  </fieldset>
+
+  {% else %}
+  <div class="field{% if errors.lives_in %} has-error{% endif %}">
+    <label for="place-text">{{ question.label }}</label>
+    <div class="place">
+      <input id="place-text" name="place_text" autocomplete="off" placeholder="Town or city" value="{{ values.place_text }}"{{ wrong("lives_in", "lives-in-hint") }}>
+      <input type="hidden" id="place-id" name="place" value="{{ values.place }}">
+      <ul id="place-list" role="listbox" aria-label="Matching places" hidden></ul>
+      <p id="place-none" role="status" hidden>Not found. Try English letters or the nearest town.</p>
+    </div>
+    {{ error(errors, "lives_in") }}
+    {% for place in choices %}
+    <label class="choice place-choice"><input type="radio" name="place_choice" value="{{ place.id }}">{{ place.label }}</label>
+    {% endfor %}
+    <p class="hint" id="lives-in-hint">{{ question.hint }} Leave it empty if you like. For: {{ item.titles|join(", ") }}.</p>
+  </div>
+  {% endif %}
+  {% endfor %}
+
+  <button class="button" type="submit">Save and go back to the order</button>
+  <p class="hint after">You can change these until the report is written. <a href="{{ url_for('show_order', token=order.token) }}">Back without saving</a></p>
+</form>
+{% endblock %}

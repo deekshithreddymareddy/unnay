@@ -1,0 +1,70 @@
+{# Under a finished report: the buyer's review of it (reviews_page.py).
+   Expects: order and report, and after a mistake review_typed with
+   review_errors. #}
+{% from "_reviews.html" import stars with context %}
+{% set mine = own_review(order, report.report_id) %}
+{% if mine or reviews_open %}
+{% set errors = review_errors or {} %}
+{% set typed = review_typed or {"stars": mine.stars|string if mine else "", "words": mine.words if mine else "", "name": mine.name if mine else ""} %}
+
+{% macro review_fields(label) %}
+<form class="stack" method="post" action="{{ url_for('send_review', token=order.token, report_id=report.report_id, _anchor='review') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <fieldset class="field{% if errors.stars %} has-error{% endif %}">
+    <legend>Your stars</legend>
+    <div class="star-choices">
+      {% for number, word in star_words.items() %}
+      <label class="choice"><input type="radio" name="stars" value="{{ number }}" required{% if typed.stars == number|string %} checked{% endif %}><span>{{ number }} <span class="stars" aria-hidden="true">★</span> {{ word }}</span></label>
+      {% endfor %}
+    </div>
+    {% if errors.stars %}
+    <p class="error">{{ errors.stars }}</p>
+    {% endif %}
+  </fieldset>
+  <div class="field{% if errors.words %} has-error{% endif %}">
+    <label for="review-words">Your words (optional)</label>
+    <textarea id="review-words" name="words" rows="4" maxlength="{{ longest_review }}" autocomplete="off" aria-describedby="review-words-hint"{% if errors.words %} aria-invalid="true"{% endif %}>{{ typed.words }}</textarea>
+    {% if errors.words %}
+    <p class="error">{{ errors.words }}</p>
+    {% endif %}
+    <p class="hint" id="review-words-hint">What was clear, and what was missing? Any language is fine. Everybody can read it, so leave out birth details and phone numbers.</p>
+  </div>
+  <div class="field{% if errors.name %} has-error{% endif %}">
+    <label for="review-name">Name to show (optional)</label>
+    <input id="review-name" name="name" maxlength="40" autocomplete="off" value="{{ typed.name }}" aria-describedby="review-name-hint"{% if errors.name %} aria-invalid="true"{% endif %}>
+    {% if errors.name %}
+    <p class="error">{{ errors.name }}</p>
+    {% endif %}
+    <p class="hint" id="review-name-hint">A first name, for example. Without one we write “A buyer”.</p>
+  </div>
+  <button class="button">{{ label }}</button>
+</form>
+{% endmacro %}
+
+<section class="notes no-print review-form" id="review" aria-labelledby="review-title">
+  {% if mine %}
+  <h2 id="review-title">Your review</h2>
+  <p>{{ stars(mine.stars) }}{% if mine.words %} {{ mine.words }}{% endif %}</p>
+  {% if mine.state == "shown" %}
+  <p><strong>It is on the site.</strong> Thank you.{% if mine.answer %} Our answer: {{ mine.answer }}{% endif %}</p>
+  {% elif mine.state == "hidden" %}
+  <p><strong>We do not show it.</strong> {{ review_reasons[mine.reason] }} You can change it and send it again.</p>
+  {% else %}
+  <p><strong>Thank you. It appears on the site after a short check.</strong> We show good and weak reviews alike.</p>
+  {% endif %}
+  <details class="as-list"{% if review_errors %} open{% endif %}>
+    <summary>Change or delete it</summary>
+    {{ review_fields("Save the new review") }}
+    <form method="post" action="{{ url_for('send_review', token=order.token, report_id=report.report_id, _anchor='review') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="delete" value="yes">
+      <button class="button quiet">Delete my review</button>
+    </form>
+  </details>
+  {% else %}
+  <h2 id="review-title">How was your report?</h2>
+  <p>Your stars and words help the next person to decide. We show good and weak reviews alike, after a short check for personal details and insults.</p>
+  {{ review_fields("Send my review") }}
+  {% endif %}
+</section>
+{% endif %}

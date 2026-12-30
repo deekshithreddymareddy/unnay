@@ -1,0 +1,49 @@
+{# The free love compatibility check, step 1: your own birth details. Expects:
+   values, errors, choices, clock_choices, months, report, fit_most and rub_most
+   (see love_match.py). #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import free_here, paid_extra with context %}
+{% block title %}Love compatibility by date of birth, from two charts | {{ site_name }}{% endblock %}
+{% block description %}Free love compatibility from two birth charts: your best common ground and your likeliest friction point. No sign-up.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('love_match_second') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>Love compatibility by date of birth</h1>
+  <p>For two people who are together or thinking about it. See where your charts agree most, and where they may rub.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Step 1 of 2: you. Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+  <h2>Your birth details</h2>
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  {% with legend = "In the old tables, count me as the", hint = "One of the old rules on temper was written for a groom and a bride, so the count needs a side. Your partner gets the other one. It says nothing else about the two of you." %}
+  {% include "_side_field.html" %}
+  {% endwith %}
+
+  {{ free_here("your best common ground in full, and the name of your likeliest friction point") }}
+  <button class="button" type="submit">Next: your partner</button>
+  <p class="hint after">Both people have to be {{ minimum_age }} or older.</p>
+  {{ paid_extra(report, "how to talk about each friction point, how each of you shows love, and your calmer months") }}
+</form>
+
+<section class="sheet narrow free" aria-labelledby="looks-title">
+  <h2 id="looks-title">What the check looks at</h2>
+  <p>It goes through {{ fit_most }} possible points of agreement and {{ rub_most }} possible points of friction. Some come from the old texts on matching: the temper of the two birth stars, the lords of the two Moon signs and the distance between them. Others are modern: the elements of both Moons, both Venus signs and both Mercuries, and the planets of one chart on the Moon of the other.</p>
+  <h2>Why there is no percentage</h2>
+  <p>Many love calculators show a number such as 87%. No old rule turns two charts into one number for love, so we do not make one up. The two points you see are the heaviest in your charts, and you can judge for yourselves whether they fit.</p>
+  <h2>For a marriage proposal</h2>
+  <p>Families usually ask for the 36 gunas. They are on another page, because they answer another question.</p>
+  <p class="more"><a href="{{ url_for('guna_milan') }}">Free Guna Milan score</a><a href="{{ url_for('parents_agree') }}">Will my parents agree?</a><a href="{{ url_for('love_or_arranged') }}">Love or arranged marriage?</a><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample {{ report.title }}</a></p>
+</section>
+{% endblock %}

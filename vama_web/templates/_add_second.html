@@ -1,0 +1,24 @@
+{# The optional second report on the order page of one report. Nothing is chosen
+   in advance, and adding it makes a new order whose total is shown before paying.
+   Expects: order, offers.second (see offer_lines in order_page.py), second_price
+   and second_error. #}
+<section class="sheet stack add-second" id="add-one" aria-labelledby="add-one-title">
+  <details class="as-list"{% if second_error %} open{% endif %}>
+    <summary><h2 id="add-one-title">Add one more report for {{ second_price|rupees }}</h2></summary>
+    <form class="stack" method="post" action="{{ url_for('add_second', token=order.token) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <p>Optional. Any other report for the same birth details, in one order with this one, for {{ second_price|rupees }}. Your order would then cost {{ (order.amount + second_price)|rupees }} in all.</p>
+      {% if second_error %}
+      <p class="error" id="second-error" role="alert">Please choose the report to add, or leave this part as it is.</p>
+      {% endif %}
+      <fieldset class="second-list{% if second_error %} has-error{% endif %}"{% if second_error %} aria-describedby="second-error"{% endif %}>
+        <legend>Which report?</legend>
+        {% for kind in offers.second %}
+        <label class="choice"><input type="radio" name="second" value="{{ kind.id }}"><span>{{ kind.title }} <small>{{ kind.price|rupees }} alone</small></span></label>
+        {% endfor %}
+      </fieldset>
+      <button class="button quiet">Add it for {{ second_price|rupees }}</button>
+      <p class="hint">You see the new total before you pay, and you can remove the report again there.</p>
+    </form>
+  </details>
+</section>

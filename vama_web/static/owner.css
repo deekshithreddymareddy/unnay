@@ -1,0 +1,40 @@
+/* The owner's page /owner/stats (vama_web/owner_page.py): plain tables of
+   counts and sales. Colours come from the :root values in style.css, so print
+   works as on every other page. */
+
+.owner { width: 100%; max-width: 64rem; margin: 1.5rem auto 0; }
+.owner h1, .owner h2 { margin: 0; }
+
+/* The period: four links on one line, wrapping on a phone. The chosen one is
+   the filled button. */
+.owner-period { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+
+/* A wide table scrolls on its own on a 360 px phone instead of pushing the
+   page wider. */
+.owner-table { overflow-x: auto; }
+.owner-table.wide table { min-width: 34rem; }
+.owner-table.wide:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.owner-table th[scope="row"] { font-weight: 600; }
+.owner-table .number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.owner-table thead .number { white-space: normal; }
+.owner-table small { display: block; color: var(--muted); font-size: var(--size-small); font-weight: 400; }
+
+/* A referral code and the link to share. */
+.owner-code { font-weight: 700; letter-spacing: .03em; }
+.owner-link { overflow-wrap: anywhere; }
+.owner code { overflow-wrap: anywhere; }
+
+/* The owner's page /owner/payments (vama_web/manual_pay_page.py): one card per
+   order that waits for a payment through the owner's link. */
+.owner-checks { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.owner-check { display: grid; gap: .5rem; padding: 1rem; border-radius: var(--round-small); box-shadow: inset 0 0 0 1.5px var(--line); }
+.owner-check.has-error { box-shadow: inset 0 0 0 2px var(--red); }
+.owner-check form { display: grid; gap: .6rem; justify-items: start; }
+.owner-check form > .field { width: 100%; max-width: 40rem; }
+.owner-check small { color: var(--muted); font-size: var(--size-small); }
+.owner-amount { float: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Making a link with a code, and closing one (vama_web/owner_links.py). */
+.owner-new-link { display: grid; gap: .8rem; justify-items: start; }
+.owner-new-link .field { width: 100%; max-width: 30rem; }
+.link-button { min-height: 2.75rem; padding: 0 .4rem 0 0; border: 0; background: none; color: var(--red); font: inherit; font-size: var(--size-small); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

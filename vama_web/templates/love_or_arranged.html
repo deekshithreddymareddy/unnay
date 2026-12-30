@@ -1,0 +1,42 @@
+{# The free "Love or arranged?" lean: the birth form. Expects: values, errors,
+   choices, clock_choices, months, report, both_from and both_to (see
+   free_tools.py). #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import free_here, paid_extra with context %}
+{% block title %}Love or arranged marriage? A free quick lean from your chart | {{ site_name }}{% endblock %}
+{% block description %}Free: see whether your birth chart leans towards love or arranged marriage, and the strongest reason for it. No sign-up, nothing saved.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('love_or_arranged_lean') }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  <h1>Love or arranged?</h1>
+  <p>A quick lean from your birth chart, with the strongest reason for it.</p>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up, and we do not save these details.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  {{ free_here("which way your chart leans, and its strongest reason") }}
+  <button class="button" type="submit">Show my free answer</button>
+  <p class="hint after">For ages {{ minimum_age }} and over.</p>
+  {{ paid_extra(report, "the exact percentage, all eleven rules, whom to tell first, and the months for romance or an introduction") }}
+</form>
+
+<section class="sheet narrow free" aria-labelledby="how-title">
+  <h2 id="how-title">How the lean is worked out</h2>
+  <p>Eleven rules look at the houses of romance, marriage, family and elders, and at Venus, Mars, Rahu, Jupiter and Saturn. Six give points to your own choice and five to family involvement. The points place your chart on a meter.</p>
+  <p>From {{ both_from }}% to {{ both_to }}% the result counts as both ways. It is a tendency, never a verdict: the decision belongs to you and your partner.</p>
+  <p>These are the rules of our {{ report.title }}, so the free lean and the report always agree.</p>
+  <p class="more"><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a><a href="{{ url_for('find_love') }}">When will I find love?</a><a href="{{ url_for('parents_agree') }}">Will my parents agree?</a><a href="{{ url_for('home', _anchor='birth') }}">Make a free kundli</a></p>
+</section>
+{% endblock %}

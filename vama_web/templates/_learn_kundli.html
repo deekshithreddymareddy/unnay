@@ -1,0 +1,11 @@
+{# The way from a learning page to the free kundli and to the free checks that
+   fit the page. "steps" comes from learn_next.py. The index and the group
+   pages have none. #}
+<section class="learn-next" aria-labelledby="next-title">
+  <h2 id="next-title">Read your own chart</h2>
+  {% for step in steps or () %}
+  <p class="step">{{ step.text }}<br><a href="{{ step.href }}">{{ step.label }}</a></p>
+  {% endfor %}
+  <p>One place is one piece of a chart. Your free kundli shows all nine planets, your lagna and your dasha, and answers seven questions from them, such as when marriage comes and what kind of work suits you.</p>
+  <p class="actions"><a class="button" href="{{ url_for('home', _anchor='birth') }}">Make a free kundli</a> <a class="button quiet" href="{{ url_for('method') }}">Our method</a></p>
+</section>

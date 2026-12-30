@@ -1,0 +1,81 @@
+{# Planet artwork. Each symbol is drawn in a 64 x 64 box and reused by id. #}
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="g-sun"><stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffc21f"/><stop offset="1" stop-color="#f08a00"/></radialGradient>
+    <radialGradient id="g-moon" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#d3d9ea"/><stop offset="1" stop-color="#8790b3"/></radialGradient>
+    <radialGradient id="g-mars" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#ff9a72"/><stop offset=".55" stop-color="#dd4a2b"/><stop offset="1" stop-color="#8c1f17"/></radialGradient>
+    <radialGradient id="g-mercury" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#c5ecd0"/><stop offset=".55" stop-color="#5fae84"/><stop offset="1" stop-color="#23614a"/></radialGradient>
+    <linearGradient id="g-jupiter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a566"/><stop offset=".18" stop-color="#f7e0b4"/><stop offset=".34" stop-color="#c98442"/><stop offset=".48" stop-color="#fbe9c6"/><stop offset=".62" stop-color="#d1904d"/><stop offset=".78" stop-color="#f3d6a3"/><stop offset="1" stop-color="#b87436"/></linearGradient>
+    <radialGradient id="g-venus" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#fff6fb"/><stop offset=".55" stop-color="#f5b8d3"/><stop offset="1" stop-color="#bb6092"/></radialGradient>
+    <linearGradient id="g-saturn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa3dc"/><stop offset=".3" stop-color="#5f78c4"/><stop offset=".5" stop-color="#8ea4e2"/><stop offset=".72" stop-color="#4a61ac"/><stop offset="1" stop-color="#32468a"/></linearGradient>
+    <radialGradient id="g-shade" cx=".34" cy=".3" r=".85"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#1a0f2e" stop-opacity=".5"/></radialGradient>
+    <radialGradient id="g-rahu"><stop offset=".62" stop-color="#8c6bff"/><stop offset="1" stop-color="#8c6bff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g-ketu"><stop offset=".62" stop-color="#ff7a3d"/><stop offset="1" stop-color="#ff7a3d" stop-opacity="0"/></radialGradient>
+    <linearGradient id="g-tail" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5c"/><stop offset="1" stop-color="#ff9a5c" stop-opacity="0"/></linearGradient>
+    {# The soft light around each planet. A CSS filter looks the same, but it made the first page slow. #}
+    <radialGradient id="h-sun"><stop offset="0.6" stop-color="#ffb300" stop-opacity=".8"/><stop offset="0.8" stop-color="#ffb300" stop-opacity=".3"/><stop offset="1" stop-color="#ffb300" stop-opacity="0"/></radialGradient>
+    <radialGradient id="h-moon"><stop offset="0.65" stop-color="#aab4dd" stop-opacity=".8"/><stop offset="0.82" stop-color="#aab4dd" stop-opacity=".3"/><stop offset="1" stop-color="#aab4dd" stop-opacity="0"/></radialGradient>
+    <radialGradient id="h-mars"><stop offset="0.65" stop-color="#f0603c" stop-opacity=".8"/><stop offset="0.82" stop-color="#f0603c" stop-opacity=".3"/><stop offset="1" stop-color="#f0603c" stop-opacity="0"/></radialGradient>
+    <radialGradient id="h-mercury"><stop offset="0.63" stop-color="#52c08a" stop-opacity=".8"/><stop offset="0.81" stop-color="#52c08a" stop-opacity=".3"/><stop offset="1" stop-color="#52c08a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="h-jupiter"><stop offset="0.71" stop-color="#e0a052" stop-opacity=".8"/><stop offset="0.85" stop-color="#e0a052" stop-opacity=".3"/><stop offset="1" stop-color="#e0a052" stop-opacity="0"/></radialGradient>
+    <radialGradient id="h-venus"><stop offset="0.65" stop-color="#ee8dbb" stop-opacity=".8"/><stop offset="0.82" stop-color="#ee8dbb" stop-opacity=".3"/><stop offset="1" stop-color="#ee8dbb" stop-opacity="0"/></radialGradient>
+    <radialGradient id="h-saturn"><stop offset="0.57" stop-color="#6c86dd" stop-opacity=".8"/><stop offset="0.78" stop-color="#6c86dd" stop-opacity=".3"/><stop offset="1" stop-color="#6c86dd" stop-opacity="0"/></radialGradient>
+    <clipPath id="c-disc"><circle cx="32" cy="32" r="22"/></clipPath>
+
+    <symbol id="p-Sun" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="30" fill="url(#h-sun)"/>
+      <g fill="#f6a400">
+        {% for turn in range(0, 360, 30) %}
+        <path d="M32 1L36 14H28Z" transform="rotate({{ turn }} 32 32)"/>
+        {% endfor %}
+      </g>
+      <circle cx="32" cy="32" r="18" fill="url(#g-sun)"/>
+    </symbol>
+    <symbol id="p-Moon" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="32" fill="url(#h-moon)"/>
+      <circle cx="32" cy="32" r="22" fill="url(#g-moon)"/>
+      <g fill="#9ea7c6" fill-opacity=".6"><circle cx="25" cy="25" r="4.5"/><circle cx="39" cy="35" r="6"/><circle cx="27" cy="42" r="3"/><circle cx="40" cy="21" r="2.5"/></g>
+    </symbol>
+    <symbol id="p-Mars" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="32" fill="url(#h-mars)"/>
+      <circle cx="32" cy="32" r="22" fill="url(#g-mars)"/>
+      <g clip-path="url(#c-disc)"><path d="M8 34Q20 28 30 35T56 33V42Q42 46 32 41T8 44Z" fill="#8c1f17" fill-opacity=".45"/><ellipse cx="32" cy="11.5" rx="9" ry="3.5" fill="#fff" fill-opacity=".85"/></g>
+    </symbol>
+    <symbol id="p-Mercury" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="30" fill="url(#h-mercury)"/>
+      <circle cx="32" cy="32" r="20" fill="url(#g-mercury)"/>
+      <g fill="#23614a" fill-opacity=".4"><circle cx="25" cy="27" r="3.5"/><circle cx="38" cy="30" r="5"/><circle cx="29" cy="41" r="4"/><circle cx="41" cy="42" r="2"/><circle cx="33" cy="19" r="2"/></g>
+    </symbol>
+    <symbol id="p-Jupiter" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="32" fill="url(#h-jupiter)"/>
+      <circle cx="32" cy="32" r="24" fill="url(#g-jupiter)"/>
+      <ellipse cx="41" cy="39" rx="6" ry="3.6" fill="#c0442b"/>
+      <circle cx="32" cy="32" r="24" fill="url(#g-shade)"/>
+    </symbol>
+    <symbol id="p-Venus" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="32" fill="url(#h-venus)"/>
+      <circle cx="32" cy="32" r="22" fill="url(#g-venus)"/>
+      <g clip-path="url(#c-disc)" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="3" stroke-linecap="round"><path d="M10 27Q24 18 34 26T56 22"/><path d="M8 39Q22 31 34 39T58 35"/></g>
+    </symbol>
+    <symbol id="p-Saturn" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="28" fill="url(#h-saturn)"/>
+      <g transform="rotate(-18 32 32)">
+        <path d="M4 32A28 9 0 0 1 60 32" fill="none" stroke="#e3bd66" stroke-width="5"/>
+        <circle cx="32" cy="32" r="17" fill="url(#g-saturn)"/>
+        <path d="M4 32A28 9 0 0 0 60 32" fill="none" stroke="#e3bd66" stroke-width="5"/>
+      </g>
+    </symbol>
+    <symbol id="p-Rahu" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="30" fill="url(#g-rahu)"/>
+      <circle cx="32" cy="32" r="19" fill="#17132f"/>
+      <path d="M20 41Q27 47 33 41T43 35Q47 27 39 23Q31 20 28 26" fill="none" stroke="#b7a3ff" stroke-width="3.4" stroke-linecap="round"/>
+      <circle cx="28" cy="27" r="3" fill="#b7a3ff"/>
+    </symbol>
+    <symbol id="p-Ketu" viewBox="0 0 64 64">
+      <path d="M46 12L52 18L8 60L4 56Z" fill="url(#g-tail)"/>
+      <circle cx="37" cy="27" r="25" fill="url(#g-ketu)"/>
+      <circle cx="37" cy="27" r="15.5" fill="#3a1420"/>
+      <path d="M28 33Q33 37 37 31T46 22" fill="none" stroke="#ffb58a" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>

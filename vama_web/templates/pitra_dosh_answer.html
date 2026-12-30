@@ -1,0 +1,64 @@
+{# The result of the free Pitra dosh check. Expects: answer (pitra_answer in
+   pitra_page.py), first (the checked birth values), report, narrow_share and
+   fortnight. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}Pitra dosh check: your result | {{ site_name }}{% endblock %}
+{% block description %}Which signs of Pitra dosh stand in one birth chart, and how common each of them is.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">Your Pitra dosh result</h1>
+  <section class="window" aria-label="Your answer">
+    <p class="dates">{{ answer.count|capitalize }} of {{ answer.in_all }} signs {{ "is" if answer.found|length == 1 else "are" }} in your chart</p>
+    <p><strong>{{ answer.common }}</strong></p>
+  </section>
+  {% if answer.narrow %}
+  <p>Your chart has the narrow form, the Sun with Rahu or Ketu in the 9th house itself. About {{ narrow_share }} of 100 charts have it. It is rare, and that is all the number says.</p>
+  {% endif %}
+  {% if answer.found %}
+  <h2>The signs in your chart</h2>
+  <ul class="plain-list reasons-list">
+    {% for sign in answer.found %}
+    <li><strong>{{ sign.name }}.</strong> {{ sign.means }}</li>
+    {% endfor %}
+  </ul>
+  <p class="hint">These readings are our own, in the way teachers of our time use the houses.</p>
+  {% if answer.softer %}
+  <h2>What makes them milder</h2>
+  <p>The same teachers say that these soften the signs, and your chart has them:</p>
+  <ul class="plain-list">
+    {% for name in answer.softer %}
+    <li>{{ name }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% else %}
+  <p>A site that uses other signs may still say yes, because there is no agreed list. That would not change your chart.</p>
+  {% endif %}
+  <h2>What it is worth</h2>
+  <p>We found no Pitra dosh of this kind in Brihat Parashara Hora Shastra. It is a later idea, and it says nothing about your father, your family or your ancestors. You do not need to buy a ritual because of it.</p>
+  <h2>What your 9th house says</h2>
+  <p>{{ answer.ninth.text }}</p>
+  <p class="hint">Why: {{ answer.ninth.why }} <a href="{{ url_for('learn_page', slug=answer.ninth.learn) }}">{{ answer.ninth.learn_text }}</a></p>
+  <p>The lord of the 9th house also forms many of the good combinations, the Raja yogas and Dhana yogas. The free <a href="{{ url_for('raj_yoga') }}">Raj Yoga check</a> names those of your chart.</p>
+  <h2>If you like to remember your ancestors</h2>
+  <p>Pitru Paksha is the time for it, and every family can keep it. In Delhi it runs from {{ fortnight.first }} to {{ fortnight.last }}.</p>
+  <details class="why">
+    <summary>All six signs we looked for</summary>
+    <table>
+      <thead><tr><th scope="col">Sign</th><th scope="col">In your chart</th><th scope="col">Of 100 charts</th></tr></thead>
+      <tbody>
+        {% for name, found, share in answer.rows %}
+        <tr{% if found %} class="current"{% endif %}><th scope="row">{{ name }}</th><td>{{ "Yes" if found else "No" }}</td><td>{{ share }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+  <p class="hint">The planets come from Swiss Ephemeris with the Lahiri ayanamsa, and Rahu and Ketu use the mean node. The sentences are standard wording, and nothing is sent to an AI service. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('amavasya') }}">Amavasya dates</a><a href="{{ url_for('raj_yoga') }}">Raj Yoga check</a><a href="{{ url_for('pitra_dosh') }}">Try other birth details</a></p>
+</article>
+{{ go_further(report, first, "my", lines=lines, note="It does not count Pitra dosh.") }}
+{% endblock %}

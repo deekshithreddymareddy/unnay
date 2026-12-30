@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} | {{ site_name }}{% endblock %}
+{% block description %}{{ page.description }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='learn.css') }}">{% endblock %}
+{% block main %}
+<article class="sheet text learn">
+  {% include "_learn_crumbs.html" %}
+  <h1>{{ page.heading }}</h1>
+  <p class="lead">{{ page.lead }}</p>
+
+  {% if page.facts %}
+  <table class="learn-facts">
+    <tbody>
+      {% for name, value in page.facts %}
+      <tr><th scope="row">{{ name }}</th><td>{{ value }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <section id="meaning" class="meaning">
+    {% for part in page.parts %}
+    <h2>{{ part.heading }}</h2>
+    {% for paragraph in part.paragraphs %}
+    <p>{{ paragraph }}</p>
+    {% endfor %}
+    {% for name, text in part.entries %}
+    <h3>{{ name }}</h3>
+    <p>{{ text }}</p>
+    {% endfor %}
+    {% endfor %}
+  </section>
+
+  {% if page.helps %}
+  <h2>What tends to help</h2>
+  <p>{{ page.helps }}</p>
+  {% endif %}
+
+  {% if page.table %}
+  <h2>{{ page.table.caption }}</h2>
+  <table class="learn-table">
+    <thead>
+      <tr>{% for name in page.table.head %}<th scope="col">{{ name }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for row in page.table.rows %}
+      <tr>{% for cell in row %}<td>{% if cell.slug %}<a href="{{ url_for('learn_page', slug=cell.slug) }}">{{ cell.text }}</a>{% else %}{{ cell.text }}{% endif %}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% include "_learn_kundli.html" %}
+
+  <h2>The rule behind it</h2>
+  <ul>
+    {% for rule in page.rules %}
+    <li>{{ rule }}</li>
+    {% endfor %}
+  </ul>
+
+  <h2>Source</h2>
+  <p>{{ page.source }}</p>
+  <p class="hint">The sentences on this page are standard wording from fixed tables, not a certain prediction. Astrology is a tradition, not a science.</p>
+
+  <section class="related" aria-labelledby="related-title">
+    <h2 id="related-title">Related pages</h2>
+    {% for links in page.related %}
+    <h3>{{ links.heading }}</h3>
+    <ul class="chips">
+      {% for link in links.links %}
+      <li><a href="{{ url_for('learn_page', slug=link.slug) }}">{{ link.label }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+    <p><a href="{{ url_for('learn_page', slug=group.slug) }}">All pages on {{ group.name|lower }}</a></p>
+  </section>
+</article>
+{% endblock %}

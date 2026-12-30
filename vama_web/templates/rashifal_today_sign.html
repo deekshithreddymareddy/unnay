@@ -1,0 +1,68 @@
+{# Aaj ka rashifal for one rashi. Expects what rashifal_today_sign() in
+   daily_rashifal.py gives. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import paid_note with context %}
+{% block title %}Aaj ka {{ rashi }} rashifal ({{ sign }}), {{ day }} | {{ site_name }}{% endblock %}
+{% block description %}{{ rashi }} rashifal today for the {{ sign }} Moon sign: what the day is good for, what to leave aside, and a look at tomorrow and the next seven days.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="today-title">
+  <h1 id="today-title">{{ rashi }} rashifal today</h1>
+  <section class="window" aria-label="Your day">
+    <p class="dates">{{ line }}</p>
+    <p><strong>{{ day }}</strong></p>
+  </section>
+  {% for part in parts %}
+  <div class="visit">
+    <h2>{% if part.when %}{{ part.theme }}, {{ part.when }}{% else %}What the day is good for{% endif %}</h2>
+    <p class="hint">The Moon in {{ part.sign }}, house {{ part.house }} from yours. <span class="tag">{{ part.level_words }}</span></p>
+    <p>{{ part.reading }}</p>
+    <p><strong>Good for today:</strong> {{ part.helps }}</p>
+    <p><strong>Leave aside:</strong> {{ part.later }}</p>
+  </div>
+  {% endfor %}
+  <p>{{ star }}</p>
+  <p class="actions"><a class="button" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></p>
+</article>
+
+<section class="sheet narrow free" aria-labelledby="hours-title">
+  <h2 id="hours-title">Hours of the day in {{ city }}</h2>
+  <ul class="plain-list">
+    <li><strong>Rahu Kaal:</strong> {{ rahu }}. Custom begins nothing new then.</li>
+    {% if abhijit %}
+    <li><strong>Abhijit:</strong> {{ abhijit }}, a good time for a start.</li>
+    {% endif %}
+  </ul>
+  <p class="more"><a href="{{ url_for('panchang_today', city=city_id) }}">Panchang for your city and your birth star</a></p>
+  <h2>Tomorrow and the days after</h2>
+  <table>
+    <thead><tr><th scope="col">Day</th><th scope="col">For {{ rashi }}</th></tr></thead>
+    <tbody>
+      {% for row in week %}
+      <tr><th scope="row">{{ row.day }}</th><td>{{ row.line }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <h2>This month</h2>
+  <p>{{ slow }} <a href="{{ url_for('rashifal', year=year, rashi=this_id) }}">{{ rashi }} rashifal {{ year }}</a></p>
+</section>
+
+<section class="sheet narrow free further" aria-labelledby="own-title">
+  {{ paid_note("This is a separate report. The free part of this page works without it.") }}
+  <h2 id="own-title">Your own months</h2>
+  <p>One person in twelve shares this page. The {{ report.title }} reads your full chart: your lagna, your dasha and your own months for love, work and money.</p>
+  {% if sales_on %}
+  <p><a class="button" href="{{ url_for('home', report=report.id, _anchor='birth') }}">Get my own year, {{ report.price|rupees }}</a></p>
+  <p class="hint">You make a free kundli first. You pay once. There is no subscription and no autopay.{% if test_mode %} This site is in test mode, so no real money is taken.{% endif %}</p>
+  {% endif %}
+  <p class="more"><a href="{{ url_for('my_year') }}">Free: my year by date of birth</a><a href="{{ url_for('sample_report', report_id=report.id) }}">See a complete sample</a></p>
+</section>
+
+<section class="sheet narrow free" aria-labelledby="others-title">
+  <h2 id="others-title">Today for the other rashis</h2>
+  <p class="more">{% for other in others %}<a href="{{ url_for('rashifal_today_sign', rashi=other.id) }}">{{ other.rashi }}</a>{% endfor %}</p>
+  <p class="hint">The day is read from the place of the Moon, counted from your birth Moon (Phaladeepika, chapter 26). The words are ours, in a calm modern reading, and a day runs from midnight to midnight in India. <a href="{{ url_for('birth_signs') }}">Find your rashi</a></p>
+</section>
+{% endblock %}

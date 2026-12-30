@@ -1,0 +1,25 @@
+{# What Papasamyam and Dasa Sandhi are. Expects: report, papa_rules,
+   papa_limits, sandhi_rule and sandhi_limits (see papa_page.py). #}
+{% extends "base.html" %}
+{% from "_star_field.html" import matching_offer with context %}
+{% block title %}Papasamyam and Dasa Sandhi: how both are counted | {{ site_name }}{% endblock %}
+{% block description %}Papasamyam and Dasa Sandhi before a marriage: which planets and houses are counted, what the two sums mean, and what these customs do not tell.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="page-title">
+  <h1 id="page-title">Papasamyam and Dasa Sandhi</h1>
+  <p>Two checks that families in Kerala and Tamil Nadu ask for besides the ten poruthams, and how each of them is counted.</p>
+  <h2>What is Papasamyam?</h2>
+  {% for paragraph in papa_rules %}
+  <p>{{ paragraph }}</p>
+  {% endfor %}
+  <p>{{ papa_limits }}</p>
+  <h2>What is Dasa Sandhi?</h2>
+  <p>{{ sandhi_rule }}</p>
+  <p>{{ sandhi_limits }}</p>
+  <p class="more"><a href="{{ url_for('star_match') }}">The ten poruthams of two stars</a><a href="{{ url_for('guna_milan') }}">Free Guna Milan score</a><a href="{{ url_for('mangal_dosha') }}">Mangal dosha check</a><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample {{ report.title }}</a></p>
+</article>
+{{ matching_offer(report, "Both checks for your own two charts, next to the ten poruthams and the 36 gunas.") }}
+{% endblock %}

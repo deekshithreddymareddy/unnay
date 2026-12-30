@@ -1,0 +1,79 @@
+{# The wedding dates of one year in one city. Expects: year, years, city,
+   city_name, cities, months (year_view in star_tools.py), count, milan and
+   muhurta. #}
+{% extends "base.html" %}
+{% from "_star_field.html" import matching_offer, star_field, star_help with context %}
+{% block title %}Vivah muhurat {{ year }} in {{ city_name }}: wedding dates by month | {{ site_name }}{% endblock %}
+{% block description %}Shubh vivah muhurat {{ year }} for {{ city_name }}: {{ count }} daytime wedding dates with hours, nakshatra and tithi, and a free check for both birth stars.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="dates-title">
+  <h1 id="dates-title">Vivah muhurat {{ year }}: wedding dates in {{ city_name }}</h1>
+  <p class="result">{{ count }} dates</p>
+  <p>On each of these days, some hours between sunrise and sunset keep every wedding rule we check. The hours are the best ones of the day, by the clock of {{ city_name }}.</p>
+  <form class="date-city" action="{{ url_for('wedding_dates_start') }}" method="get">
+    <label><span>City</span><select name="city">{% for id, name in cities.items() %}<option value="{{ id }}"{% if id == city %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <label><span>Year</span><select name="year">{% for item in years %}<option{% if item == year %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+    <button class="button quiet" type="submit">Show dates</button>
+  </form>
+  <p class="note-line"><strong>Daytime only.</strong> Many weddings take place in the evening or at night. We do not search those hours, so your priest may name more dates than you see here.</p>
+</article>
+
+<form class="sheet narrow birth alone" id="for-two" action="{{ url_for('wedding_dates_two') }}" method="get">
+  <h2>Which dates suit both of you?</h2>
+  <p>A priest checks a date with the birth star of both people. Choose the two stars to see the dates that stay.</p>
+  <input type="hidden" name="city" value="{{ city }}">
+  {{ star_field("one", "First birth star", "", {}) }}
+  {{ star_field("two", "Second birth star", "", {}) }}
+  {{ star_help() }}
+  <button class="button" type="submit">Show our dates</button>
+</form>
+
+<section class="sheet narrow free" aria-labelledby="months-title">
+  <h2 id="months-title">Month by month</h2>
+  {% for month in months %}
+  <section class="month" aria-labelledby="month-{{ loop.index }}">
+    <h3 id="month-{{ loop.index }}">{{ month.name }} {{ year }}</h3>
+    {% if month.rows %}
+    <ul class="dates-list">
+      {% for row in month.rows %}
+      <li><time datetime="{{ row.iso }}"><strong>{{ row.short }}</strong></time><span>{{ row.hours }}</span><small>{{ row.weekday }}, {{ row.star }}, {{ row.tithi }}{% if row.note %}. <a href="#jupiter-in-leo">{{ row.note }}</a>{% endif %}</small></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="hint">No dates: {{ month.why|join(", and ") }}</p>
+    {% endif %}
+  </section>
+  {% endfor %}
+</section>
+
+<section class="sheet narrow free" aria-labelledby="{{ "jupiter-in-leo" if leo else "rules-title" }}">
+  {% if leo %}
+  <h2 id="jupiter-in-leo">Jupiter in Leo: do weddings wait in {{ year }}?</h2>
+  <p>Jupiter comes to Leo about every twelve years. In {{ year }} it is there <strong>{{ leo.times }}</strong>. Almanacs call it Simhastha Guru, and many families, above all near the Godavari, hold no wedding then.</p>
+  <ul class="plain-list">
+    {% if leo.early %}
+    <li><strong>First part of Leo</strong> ({{ leo.early }}): the old rule holds no wedding then, in any region (Muhurta Chintamani 1.50).</li>
+    {% endif %}
+    <li><strong>Rest of Leo:</strong> the rule closes the time only between the Ganga and the Godavari, and in old lands such as Kalinga and Gurjara (1.51).</li>
+    <li><strong>While the Sun is in Aries,</strong> about mid April to mid May, nobody has to wait.</li>
+  </ul>
+  <p>Many almanacs still print dates in these months, so we keep ours and mark them. If your family follows the rule, look {{ leo.free }}. Ask your priest before you book a hall.</p>
+  {% endif %}
+  <h2 id="rules-title">How we choose a date</h2>
+  <ul class="plain-list">
+    <li>The nakshatra, weekday, tithi and rising sign have to be on the wedding lists of Muhurta Chintamani 6.55 and Kalaprakasika, chapter 14.</li>
+    <li>The Sun has to be in Aries, Taurus, Gemini, Scorpio, Capricorn or Aquarius (Muhurta Chintamani 6.13).</li>
+    <li>Chaturmas, from Devshayani to Devutthana Ekadashi, is left out by custom.</li>
+    <li>Jupiter and Venus have to be clear of the Sun, and no eclipse may be near.</li>
+    <li>Rahu Kaal, Yamaganda, Gulika and Vishti karana are left out.</li>
+    <li>Planets are counted at the moment itself, not at sunrise, so a printed almanac can name a neighbouring day.</li>
+  </ul>
+  <p>In some months the Sun stands in another sign, or Jupiter or Venus is too close to the Sun to be seen. The old books then wait, so those months have no dates. The weeks in Sagittarius and Pisces are known as <a href="{{ url_for('kharmas') }}">Kharmas</a>. <a href="{{ url_for('chaturmas', city=city) }}">All times in which weddings wait</a></p>
+  <p>Regions and families keep different lists. Use this as a shortlist for your family priest. The free choice of both people comes first.</p>
+  <p class="more"><a href="{{ url_for('sample_report', report_id=muhurta.id) }}">{{ muhurta.title }}: your own town and both birth stars, with every reason</a><a href="{{ url_for('star_match') }}">Match two birth stars</a></p>
+</section>
+{{ matching_offer(milan, "Before the date comes the match. The report reads both full charts and starts with a clear answer.") }}
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}About | {{ site_name }}{% endblock %}
+{% block description %}Who builds {{ site_name }} and why: a free, clear kundli where every result shows the rule behind it.{% endblock %}
+{% block main %}
+<article class="sheet text">
+  <h1>About {{ site_name }}</h1>
+  <div class="maker">
+    {# Put a square photo in static/about-photo.jpg and it replaces the drawing. #}
+    {% if has_photo %}
+    <img src="{{ url_for('static', filename='about-photo.jpg') }}" width="320" height="320" alt="Deekshith, who builds {{ site_name }}">
+    {% else %}
+    <svg viewBox="0 0 120 120" role="img" aria-label="A place for a photo of Deekshith">
+      <rect class="frame" x="2" y="2" width="116" height="116" rx="14"/>
+      <circle class="orbit-line" cx="60" cy="60" r="46"/>
+      <use href="#p-Moon" x="84" y="14" width="22" height="22"/>
+      <circle class="face" cx="60" cy="50" r="17"/>
+      <path class="face" d="M28 99c2-19 15-27 32-27s30 8 32 27z"/>
+    </svg>
+    {% endif %}
+    <div>
+      <p><strong>Hi, I am Deekshith.</strong> I am a computer science and engineering graduate from Warangal in Telangana, and I build {{ site_name }}.</p>
+      <p>It is a small, independent project, not a large company.</p>
+    </div>
+  </div>
+
+  <h2>Why I build it</h2>
+  <p>Many families in India ask for a kundli at some point. Often the answer comes as a page of terms with no explanation, or with a worry and something to buy against it.</p>
+  <p>I want a kundli to be free, clear and easy to check. So every result on this site shows the rule behind it, in plain English.</p>
+
+  <h2>What you can expect</h2>
+  <ul>
+    <li><strong>The sky is calculated, not guessed.</strong> The positions come from Swiss Ephemeris, and we compare our results with other software.</li>
+    <li><strong>The rules are open.</strong> The <a href="{{ url_for('method') }}">method page</a> names the main books we use, and says where a rule is modern or our own choice.</li>
+    <li><strong>No fear.</strong> There are no frightening predictions here, and no gemstones, pujas or paid remedies. The remedies in our reports are simple and free.</li>
+    <li><strong>One payment.</strong> The kundli is free. A report is paid once, with a complete sample to read before.</li>
+  </ul>
+
+  <h2>What I do not claim</h2>
+  <p>Astrology is a tradition, not a science. Nobody can promise you an event from a chart, and this site does not try to. I hope it gives you a calm way to think about your life, and some respect for a very old way of reading the sky.</p>
+
+  <p class="actions"><a class="button" href="{{ url_for('home') }}">Make a free kundli</a> <a class="button quiet" href="{{ url_for('contact') }}">Contact</a></p>
+</article>
+{% endblock %}

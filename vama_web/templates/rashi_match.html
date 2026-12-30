@@ -1,0 +1,54 @@
+{# The start of the pages for two Moon signs. Expects: chosen, errors, signs,
+   rows (sign_rows in rashi_pairs.py), most and report. #}
+{% extends "base.html" %}
+{% block title %}Rashi match for marriage: all 78 pairs of Moon signs | {{ site_name }}{% endblock %}
+{% block description %}Choose two rashis and see how many of the 36 gunas they get, for every birth star in them. Best partner signs for all 12 rashis. Free, no sign-up.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% macro sign_field(name, label) %}
+<div class="field{% if errors[name] %} has-error{% endif %}">
+  <label for="sign-{{ name }}">{{ label }}</label>
+  <select id="sign-{{ name }}" name="{{ name }}" required{% if errors[name] %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+    <option value="">Rashi (Moon sign)</option>
+    {% for sign in signs %}
+    <option value="{{ sign.id }}"{% if chosen[name] == sign.id %} selected{% endif %}>{{ sign.names }}</option>
+    {% endfor %}
+  </select>
+  {% if errors[name] %}
+  <p class="error" id="{{ name }}-error">{{ errors[name] }}</p>
+  {% endif %}
+</div>
+{% endmacro %}
+{% block main %}
+<form class="sheet narrow birth alone" action="{{ url_for('rashi_match') }}" method="get" novalidate>
+  <h1>Rashi match for marriage</h1>
+  <p>See how many of the 36 gunas two Moon signs get, for every birth star in them.</p>
+  {% if errors %}
+  <p class="error" role="alert">Please fix the marked fields below.</p>
+  {% else %}
+  <p class="hint">Free, no sign-up. You need only the two rashis.</p>
+  {% endif %}
+  {{ sign_field("groom", "Groom's rashi") }}
+  {{ sign_field("bride", "Bride's rashi") }}
+  <p class="hint">The rashi is the sign of the Moon, not the Sun sign of a newspaper. <a href="{{ url_for('birth_signs') }}">Find a rashi by birth date</a></p>
+  <button class="button" type="submit">Match the two</button>
+</form>
+
+<section class="sheet narrow free" aria-labelledby="best-title">
+  <h2 id="best-title">Which rashi gets the most points with mine?</h2>
+  <p>These three signs have the highest totals with yours, counted over all their birth stars and with each side as the groom. The number is the average of {{ most }}.</p>
+  <table>
+    <thead><tr><th scope="col">Your rashi</th><th scope="col">Highest on average</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr><th scope="row">{{ row.names }}</th><td>{% for item in row.best %}<a href="{{ url_for('rashi_pair', pair=item.id) }}">{{ item.rashi }}</a> {{ item.average }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <h2>Why one rashi pair has many scores</h2>
+  <p>The two signs decide 15 of the 36 points: Varna, Vashya, Graha Maitri and Bhakoot. The birth stars decide the other 21. Three birth stars share each sign, so the page of a pair shows a table with one total for each star.</p>
+  <p>More points mean that two Moons agree in more of the old questions. They do not say who will be happy together.</p>
+  <p class="more"><a href="{{ url_for('star_match') }}">I know the birth stars</a><a href="{{ url_for('guna_milan') }}">I know the birth details</a><a href="{{ url_for('name_match') }}">I know only the names</a><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample report</a></p>
+</section>
+{% endblock %}

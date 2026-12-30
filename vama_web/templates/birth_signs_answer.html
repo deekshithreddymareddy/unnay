@@ -1,0 +1,56 @@
+{# Rashi, nakshatra and lagna by date of birth: the answer. Nothing was saved.
+   Expects: first (the checked form values), answer (birth_signs_of in
+   birth_signs.py), report, year and whatsapp. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further, kundli_button with context %}
+{% block title %}Your rashi, nakshatra and lagna | {{ site_name }}{% endblock %}
+{% block description %}The Moon sign, birth star and rising sign of one birth, worked out and not saved.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">Your rashi, nakshatra and lagna</h1>
+  <section class="window" aria-label="Your answer">
+    <p class="dates">{{ answer.rashi }} rashi, {{ answer.star }}</p>
+    <p><strong>{{ answer.star }} pada {{ answer.pada }}, with {{ answer.lagna }} lagna.</strong></p>
+  </section>
+  <ul class="plain-list">
+    <li><strong>Rashi: <a href="{{ url_for('learn_page', slug=answer.rashi_page) }}">{{ answer.rashi }}</a> ({{ answer.sign }}).</strong> The Moon stood here at birth. The lord of this sign is {{ answer.rashi_lord }}.</li>
+    <li><strong>Nakshatra: <a href="{{ url_for('learn_page', slug=answer.star_page) }}">{{ answer.star }}</a>, pada {{ answer.pada }}.</strong> Its lord is {{ answer.star_lord }}, and the sound for a name is {{ answer.sound.text }} <span lang="hi">{{ answer.sound.letter }}</span>.</li>
+    <li><strong>Lagna: {{ answer.lagna }} ({{ answer.lagna_sign }}).</strong> This sign rose in the east at birth. Its lord is {{ answer.lagna_lord }}.</li>
+  </ul>
+  {# Not for a child: the sentences speak to an adult about their own life. #}
+  {% if answer.for_adults %}
+  <h2>Where you are now</h2>
+  {% if answer.dasha %}
+  <p>{{ answer.dasha }}</p>
+  {% endif %}
+  <p>{{ answer.sade_sati }}</p>
+  {% endif %}
+  <h2>How sure is it?</h2>
+  <p>{{ answer.time_answer }}</p>
+  <table>
+    <thead><tr><th scope="col">Part</th><th scope="col">Yours</th><th scope="col">Holds for a birth from</th></tr></thead>
+    <tbody>
+      {% for row in answer.hours %}
+      <tr><th scope="row">{{ row.name }}</th><td>{{ row.value }}</td><td>{{ row.hours }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="actions"><a class="button" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></p>
+  <p class="hint">The message has the three words, but no birth date, time or place.</p>
+  <p class="more"><a href="{{ url_for('rashifal_today_sign', rashi=answer.rashi_id) }}">{{ answer.rashi }} rashifal today</a><a href="{{ url_for('rashifal', year=year, rashi=answer.rashi_id) }}">{{ answer.rashi }} rashifal {{ year }}</a><a href="{{ url_for('sade_sati_sign', rashi=answer.rashi_id) }}">Sade Sati dates for {{ answer.rashi }}</a><a href="{{ url_for('rashi_pair', pair=answer.rashi_id ~ '-' ~ answer.rashi_id) }}">{{ answer.rashi }} with all 12 rashis</a><a href="{{ url_for('star_match') }}">Match two birth stars</a><a href="{{ url_for('birth_signs') }}">Another birth</a></p>
+  <p class="hint">The planets come from Swiss Ephemeris with the Lahiri ayanamsa. We have not saved your details.</p>
+</article>
+{% if answer.for_adults %}
+{{ go_further(report, first, "my") }}
+{% else %}
+<section class="sheet narrow free further" aria-labelledby="kundli-title">
+  <h2 id="kundli-title">The whole chart</h2>
+  <p>The free kundli has all planets, the dashas and the panchang of the birth.</p>
+  {{ kundli_button(first, "Make the free kundli") }}
+  <p class="hint">A kundli gets a private link, and we delete it after 30 days.</p>
+</section>
+{% endif %}
+{% endblock %}

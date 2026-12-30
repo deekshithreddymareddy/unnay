@@ -1,0 +1,65 @@
+{# The transits of the slow planets in one year. Expects what year_page() in
+   transit_page.py gives. #}
+{% extends "base.html" %}
+{% from "_macros.html" import planet with context %}
+{% from "_free_tools.html" import paid_note with context %}
+{% block title %}Saturn and Jupiter transit {{ year }}: Shani and Guru gochar dates for all 12 rashis | {{ site_name }}{% endblock %}
+{% block description %}Planet transits {{ year }} with date and hour in India: Shani, Guru, Rahu and Ketu gochar, retrograde dates, and Sade Sati and Dhaiya for each rashi.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="transits-title">
+  <h1 id="transits-title">Planet transits {{ year }} (gochar)</h1>
+  <p class="result">{{ answer }}</p>
+  <p>Saturn, Jupiter, Rahu and Ketu stay in a sign for a year or more, so their changes are the ones families ask about. The hours are Indian time.</p>
+  <p class="actions"><a class="button quiet" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></p>
+  <p class="more"><a href="#rashis">What it means for my rashi</a><a href="{{ url_for('transits', year=other_year) }}">Transits of {{ other_year }}</a></p>
+</article>
+
+{% for item in planets %}
+<section class="sheet narrow free" aria-labelledby="planet-{{ item.planet }}">
+  <h2 id="planet-{{ item.planet }}" class="with-planet">{{ planet(item.planet) }} {{ item.planet }} transit {{ year }}{% if item.indian != item.planet %} ({{ item.indian }} gochar){% endif %}</h2>
+  {% if item.events %}
+  <p>On 1 January it stands in {{ item.start }}.</p>
+  <ul class="dates-list stacked">
+    {% for event in item.events %}
+    <li><strong>{{ item.planet }} {{ event.text }}</strong><time datetime="{{ event.iso }}">{{ event.day }}, {{ event.time }}</time></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>It stays in {{ item.start }} for the whole of {{ year }}.</p>
+  {% endif %}
+  <p class="hint">After that, {{ item.planet }} {{ item.next_text }} on {{ item.next }}.</p>
+</section>
+{% endfor %}
+
+<section class="sheet narrow free" id="rashis" aria-labelledby="rashis-title">
+  <h2 id="rashis-title">What {{ year }} brings each rashi</h2>
+  <p>Your rashi is the sign of the Moon at your birth. <a href="{{ url_for('birth_signs') }}">Find it from your birth time</a>, or <a href="{{ url_for('name_rashi') }}">from your name</a>.</p>
+  <ul class="dates-list stacked">
+    {% for row in rashis %}
+    <li><strong><a href="{{ url_for('rashifal', year=year, rashi=row.id) }}">{{ row.name }}</a></strong>{% for line in row.lines %}<small>{{ line }}</small>{% endfor %}</li>
+    {% endfor %}
+  </ul>
+  <p class="hint">Sade Sati and Dhaiya are read as times of duty and slower results. Many people do well in them. <a href="{{ url_for('sade_sati') }}">All Sade Sati dates</a></p>
+</section>
+
+<section class="sheet narrow free further" aria-labelledby="own-title">
+  {{ paid_note("This is a separate report. The free part of this page works without it.") }}
+  <h2 id="own-title">Your own {{ year }}</h2>
+  <p>One person in twelve shares your rashi. The {{ report.title }} reads your full chart: which part of your life these planets pass, together with your dasha, month by month.</p>
+  {% if sales_on %}
+  <p><a class="button" href="{{ url_for('home', report=report.id, _anchor='birth') }}">Get my own year, {{ report.price|rupees }}</a></p>
+  <p class="hint">You make a free kundli first.{% if test_mode %} This site is in test mode, so no real money is taken.{% endif %}</p>
+  {% endif %}
+  <p class="more"><a href="{{ url_for('varshphal') }}">Free: the ruler of your own year</a><a href="{{ url_for('sample_report', report_id=report.id) }}">See a complete sample</a></p>
+</section>
+
+<section class="sheet narrow free" aria-labelledby="method-title">
+  <h2 id="method-title">How this is worked out</h2>
+  <p>The dates come from Swiss Ephemeris, with the Lahiri ayanamsa and the mean node. Almanacs that use the true node have other dates for Rahu and Ketu, often some weeks apart.</p>
+  <p>Seen from the Earth, Saturn and Jupiter seem to move backwards for some months of each year. So they can step back into a sign they had left, and enter it a second time.</p>
+  <p>The places are counted from the Moon sign, as in Phaladeepika, chapter 26. The helpful ones are 3, 6 and 11 for Saturn, and 2, 5, 7, 9 and 11 for Jupiter. In Sade Sati Saturn stands in the 12th, 1st or 2nd place, in Dhaiya in the 4th or 8th.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,141 @@
+{# The private page of a pack: before the payment the pack and the Pay button,
+   after it the pack code, the credits left and the reports they paid for.
+   Expects: order, pack (offers.Pack, or None for a pack no longer sold), state
+   (PackState), uses, keep, payment_state, mail_state and mail_address (see
+   packs_page.py). #}
+{% extends "base.html" %}
+{% set title = pack.title if pack else "Report pack" %}
+{% block title %}{{ title }} | {{ site_name }}{% endblock %}
+{% block description %}A private page for a pack of report credits.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='packs.css') }}">
+  <script src="{{ url_for('static', filename='order.js') }}" defer></script>
+{% endblock %}
+{% block tabs %}{% endblock %}
+{% block main %}
+<section class="intro short">
+  <h1 class="hook">{{ title }}</h1>
+  <p class="hook-line">{{ state.size }} report credits for your clients</p>
+</section>
+<div class="reading">
+{% if order.paid %}
+  {% if state.closed %}
+  <div class="state state-bad no-print" role="status">
+    <p><strong>This pack is closed.</strong> Its code can no longer be used. Order number <span class="order-code">{{ order.code }}</span></p>
+  </div>
+  {% else %}
+  <div class="state state-good no-print">
+    <p><strong>Payment received. {{ state.left }} of {{ state.size }} credits left.</strong> Order number <span class="order-code">{{ order.code }}</span></p>
+  </div>
+  <section class="sheet stack pack-code-box" id="code" aria-labelledby="code-title">
+    <h2 id="code-title">Your pack code</h2>
+    <p class="pack-code">Pack code <strong class="order-code">{{ order.pack_code }}</strong></p>
+    {% if state.left %}
+    <p>For each client, make a <a href="{{ url_for('home') }}">free kundli</a> and choose a report{% if pack and pack.only %} ({{ pack.name }}: only the Kundli Matching Report){% endif %}. On its order page, open "Pay with a pack code", enter this code and tick the box: "{{ pack_permission }}"</p>
+    {% else %}
+    <p>Every credit has been used. For more, buy a new pack on the <a href="{{ url_for('packs_page') }}">packs page</a>.</p>
+    {% endif %}
+    <p class="hint">Keep the code private: anyone who has it can use the credits. It is not shown on the orders it pays for. The <a href="{{ url_for('packs_page', _anchor='rules') }}">pack rules</a> apply to every report.</p>
+  </section>
+  {% endif %}
+
+  <section class="sheet stack" id="made" aria-labelledby="made-title">
+    <h2 id="made-title">Reports made with this pack</h2>
+    {% if uses %}
+    <ul class="order-lines pack-uses">
+      {% for use in uses %}
+      <li><span><a href="{{ use.link }}">{{ use.title }}</a> <small>{% if use.name %}For {{ use.name }}. {% endif %}{{ use.day }}. Order number {{ use.code }}</small></span></li>
+      {% endfor %}
+    </ul>
+    <p class="hint">Each link opens the report's private page, with the birth details on it. Share each one only with the person it is for.</p>
+    {% else %}
+    <p>None yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="notes keep-order no-print" id="keep">
+    <h2>Keep this page</h2>
+    <p>Save the link to this page. It shows the pack code, the credits left and the reports made with them. Anyone who has it can see the pack code.</p>
+    <p>Order number <strong class="order-code">{{ order.code }}</strong> · <a href="{{ url_for('show_receipt', token=order.token) }}">Receipt</a></p>
+    <div class="field">
+      <label for="order-link">Link to this page</label>
+      <div class="with-button">
+        <input id="order-link" readonly value="{{ keep.link }}">
+        <button class="button quiet" type="button" data-copy hidden>Copy link</button>
+      </div>
+    </div>
+    {% if keep.can_send %}
+    <form class="field" method="post" action="{{ url_for('email_order_link', token=order.token, _anchor='keep') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="email">Email (optional)</label>
+      <div class="with-button">
+        <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required value="{{ mail_address }}" aria-describedby="email-state email-hint"{% if mail_state == "wrong" %} aria-invalid="true"{% endif %}>
+        <button class="button quiet">Send me the link and code</button>
+      </div>
+      <div id="email-state" role="status">
+        {% if mail_state == "sent" %}
+        <p class="sent"><strong>Sent.</strong> Please look in your spam folder too.</p>
+        {% elif mail_state == "wrong" %}
+        <p class="error">Please enter one email address, such as name@example.com.</p>
+        {% elif mail_state == "too many" %}
+        <p class="error">The link was already sent several times. Please wait 10 minutes, or copy it.</p>
+        {% elif mail_state == "failed" %}
+        <p class="error">We could not send the email. Please copy the link and the code, or try again later.</p>
+        {% endif %}
+      </div>
+      <p class="hint" id="email-hint">We send one message with the order number, this page's link, the pack code and the credits left. The address is not stored.</p>
+    </form>
+    {% endif %}
+  </section>
+
+{% elif payment_state == "unknown" %}
+  <section class="sheet stack" data-payment="unknown">
+    <h2>We could not check your payment</h2>
+    <p>The payment service is not answering properly. If you have already paid, do not pay again. Your payment belongs to this order and will be found. Open this page again in a few minutes.</p>
+    <p><a class="button" href="{{ url_for('show_order', token=order.token) }}">Check again</a></p>
+    <p class="hint">Order number <span class="order-code">{{ order.code }}</span></p>
+  </section>
+
+{% else %}
+  {% if payment_state == "failed" %}
+  <div class="state state-bad" role="status">
+    {% if test_mode %}
+    <p class="error">The payment did not go through. This is test mode, so no money was taken.</p>
+    {% else %}
+    <p class="error">The payment did not go through, so this pack is not paid.</p>
+    {% include "_why_failed.html" %}
+    <p>If money left your account anyway, wait a few minutes and reload this page before you pay again.</p>
+    {% endif %}
+  </div>
+  {% elif payment_state == "open" and pay_by_link %}
+  {% include "_pay_by_link.html" %}
+  {% elif payment_state == "open" %}
+  {% include "_payment_open.html" %}
+  {% endif %}
+
+  <section class="sheet stack" id="pay">
+    <h2>Your pack</h2>
+    <p>{{ state.size }} credits. {% if pack and pack.only %}Each one pays for one Kundli Matching Report{% else %}Each one pays for any one report{% endif %}, for one person's or one couple's birth details. Credits do not expire.</p>
+    <p class="price"><span>{{ title }}{% if pack %} <small>{{ pack.each }} a report</small>{% endif %}</span><strong>{{ order.amount|rupees }}</strong></p>
+    {% if pay_by_link and payment_state == "open" %}
+    {# Nothing more to press here: a second button would look like a second
+       payment. #}
+    <p class="hint">Pay once, with the <a href="#pay-by-link">payment steps</a> at the top of this page.</p>
+    {% else %}
+    <form method="post" action="{{ url_for('pay', token=order.token) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button wide">{{ "Continue payment" if payment_state == "open" else "Pay %s" % (order.amount|rupees) }}</button>
+    </form>
+    {% endif %}
+    {% if test_mode %}
+    <p class="hint">Test mode: no real money is taken.</p>
+    {% elif pay_by_link and payment_state != "open" %}
+    <p class="hint">You pay through our payment link, with the order number in the payment note. We check payments by hand, usually within a few hours.</p>
+    {% endif %}
+    <p>You pay once: no subscription and no autopay. After you pay, this page shows the pack code, {% if link_comes_by_mail %}and we also email you its link, unless you say no on the next page{% else %}so save its link before you pay{% endif %}.</p>
+    <p class="hint">Every report made with the pack follows the <a href="{{ url_for('packs_page', _anchor='rules') }}">pack rules</a>: written permission of each person, ages {{ minimum_age }} and over, the label stays, no paid remedies or gemstones. By paying you accept the <a href="{{ url_for('terms') }}">terms</a> and the <a href="{{ url_for('refund_policy') }}">refund policy</a>.</p>
+    <p class="hint">Order number <span class="order-code">{{ order.code }}</span>. <a href="{{ url_for('packs_page') }}">Choose another pack</a></p>
+  </section>
+{% endif %}
+</div>
+{% endblock %}

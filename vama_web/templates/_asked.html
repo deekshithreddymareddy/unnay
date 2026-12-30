@@ -1,0 +1,46 @@
+{# What the order needs besides the birth details, and what was answered. Expects:
+   order, asked and questions (see asked_answers and asked_questions in
+   order_page.py). #}
+{# A bundle says once, at the first open question, that the answers can wait. #}
+{% set open_count = asked|rejectattr("saved")|list|length %}
+{% set said = namespace(wait=false) %}
+{% for item in asked if item.can_change or not item.saved %}
+<section class="sheet stack asked{% if not item.saved %} open{% endif %}" id="asked-{{ item.need.id }}">
+  <h2>{{ item.need.heading }}</h2>
+  {% if item.saved %}
+  <p><strong>{{ item.saved }}.</strong></p>
+  <p><a class="button quiet" href="{{ url_for('show_extra', token=order.token, need=item.need.id) }}">Change this</a></p>
+  {% else %}
+  {% if order.from_gift and item.need.id == "partner" %}
+  {# Someone who opened a gift entered their own birth details and ordered
+     nothing themselves (the same words as in extras.html). #}
+  <p>This report compares two charts: yours, from the details you entered when you opened the gift, and your partner's. So it also needs your partner's birth date, time and place.</p>
+  {% else %}
+  <p>{{ item.need.why }}</p>
+  {% endif %}
+  {% if is_bundle %}
+  <p class="hint">For: {{ item.titles|join(", ") }}</p>
+  {% if not order.paid and not said.wait %}
+  <p class="hint">{% if open_count > 1 %}This and the questions below can wait{% else %}This can wait{% endif %} until after the payment.</p>
+  {% set said.wait = true %}
+  {% endif %}
+  {% endif %}
+  <p><a class="button" href="{{ url_for('show_extra', token=order.token, need=item.need.id) }}">{{ item.need.button }}</a></p>
+  {% endif %}
+</section>
+{% endfor %}
+{# The optional questions (see asked_questions in order_page.py). They never
+   hold back the payment or the report. #}
+{% if questions %}
+<section class="sheet stack asked" id="asked-questions">
+  <h2>Optional: a few questions</h2>
+  <p>{{ "Some reports fit" if is_bundle else "The report fits" }} your situation a little better with these answers. You can leave them empty{% if not order.paid %} and pay all the same{% endif %}.</p>
+  <ul>
+    {% for item in questions %}
+    <li>{{ item.question.label }} <strong>{{ item.saved }}</strong>{% if is_bundle %} <span class="hint">(for {{ item.titles|join(", ") }})</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  <p class="hint">Kept only with this order and deleted with it. Never sent to an AI service. Personal answers show here only as "Answered", because this link may be shared. You can change them until the report is written.</p>
+  <p><a class="button quiet" href="{{ url_for('show_questions', token=order.token) }}">{{ "Change the answers" if questions|selectattr("is_answered")|list else "Answer the questions" }}</a></p>
+</section>
+{% endif %}

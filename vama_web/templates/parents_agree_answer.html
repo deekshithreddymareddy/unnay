@@ -1,0 +1,33 @@
+{# The result of "Will my parents agree to my love marriage?". Expects: answer
+   (parents_answer in parents_agree.py), first (the checked birth values),
+   report and consent. #}
+{% extends "base.html" %}
+{% from "_free_tools.html" import go_further with context %}
+{% block title %}Will my parents agree? Your four signs | {{ site_name }}{% endblock %}
+{% block description %}How one birth chart ties love to family, and when a talk at home has more support.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="answer-title">
+  <h1 id="answer-title">Will my parents agree?</h1>
+  <section class="window" aria-label="Your answer">
+    <p class="dates">{{ answer.big }}</p>
+    <p><strong>{{ answer.text }}</strong></p>
+  </section>
+  <p>{{ answer.common }} of 100 charts have the same number of signs. They show how closely love and family are tied in your chart. The answer itself belongs to your parents, and no chart knows it.</p>
+  {% if answer.first %}
+  <h2>One sign in your chart</h2>
+  <p><strong>{{ answer.first.name }}.</strong> {{ answer.first.why }} {{ answer.first.means }}</p>
+  {% endif %}
+  <h2>When to talk at home</h2>
+  <p>If you are already with someone, a calm talk soon usually matters more than the date.</p>
+  <h2>If they say no at first</h2>
+  <p>A first no is common and rarely the last word. Ask what exactly worries them, answer one worry at a time, and name a day to speak again.</p>
+  <p>{{ consent }}</p>
+  <p>If you feel unsafe at home, a chart cannot help you, but people can. In India you can call 112 at any time, and women can also call 181.</p>
+  <p class="hint">The four signs are a modern method. The planets come from Swiss Ephemeris with the Lahiri ayanamsa. The sentences are standard wording, and nothing is sent to an AI service. We have not saved your details.</p>
+  <p class="more"><a href="{{ url_for('not_matching') }}">Kundli not matching?</a><a href="{{ url_for('love_match') }}">Love compatibility</a><a href="{{ url_for('love_or_arranged') }}">Love or arranged marriage?</a><a href="{{ url_for('marriage_age') }}">When will I get married?</a><a href="{{ url_for('parents_agree') }}">Try other birth details</a></p>
+</article>
+{{ go_further(report, first, "my", lines=answer.lines) }}
+{% endblock %}

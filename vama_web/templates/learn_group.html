@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ group.title }} | {{ site_name }}{% endblock %}
+{% block description %}{{ group.description }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='learn.css') }}">{% endblock %}
+{% block main %}
+<article class="sheet text learn">
+  {% include "_learn_crumbs.html" %}
+  <h1>{{ group.name }}</h1>
+  <p class="lead">{{ group.intro }}</p>
+
+  {% for links in lists %}
+  {% if links.heading %}<h2>{{ links.heading }}</h2>{% endif %}
+  <ul class="chips{% if not links.heading %} long{% endif %}">
+    {% for link in links.links %}
+    <li><a href="{{ url_for('learn_page', slug=link.slug) }}">{{ link.label }}</a></li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+
+  <p class="hint">{% if group.hint %}{{ group.hint }}{% else %}Every page here is standard wording from the tables that our reports use, with the rule and the old book behind it. Astrology is a tradition, not a science.{% endif %}</p>
+  {% include "_learn_kundli.html" %}
+</article>
+{% endblock %}

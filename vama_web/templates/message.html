@@ -1,0 +1,24 @@
+{# A page that only says something: not found, too many tries, a fault. Expects:
+   title and text. With refresh (seconds), the page loads itself again after
+   that time, without JavaScript. With kundli_gone, a kundli that is deleted
+   also leaves the list on this device (kept.js). #}
+{% extends "base.html" %}
+{% block head %}{% if refresh %}<meta http-equiv="refresh" content="{{ refresh }}">{% endif %}{% if kundli_gone %}<script src="{{ url_for('static', filename='kept.js') }}" defer></script>{% endif %}{% endblock %}
+{% block title %}{{ title }} | {{ site_name }}{% endblock %}
+{% block description %}{{ text }}{% endblock %}
+{% block main %}
+<section class="sheet narrow message"{% if kundli_gone %} data-kundli-gone{% endif %}>
+  <svg class="drawing-lost" viewBox="0 0 176 128" aria-hidden="true">
+    <rect class="lost-sky" width="176" height="128" rx="14"/>
+    <path class="lost-path" d="M14 104C34 40 92 20 126 46"/>
+    <use href="#p-Saturn" x="104" y="26" width="56" height="56"/>
+    <use href="#p-Moon" x="26" y="20" width="18" height="18"/>
+  </svg>
+  <h1>{{ title }}</h1>
+  <p>{{ text }}</p>
+  <p class="actions">
+    <a class="button" href="{{ url_for('home') }}">Go to the first page</a>
+    <a class="button quiet" href="{{ url_for('find_report') }}">Find my report</a>
+  </p>
+</section>
+{% endblock %}

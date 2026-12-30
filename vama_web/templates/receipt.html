@@ -1,0 +1,36 @@
+{# The receipt of a paid order, to print or to save as a PDF. The seller's name
+   stands as large as the name of the site, as the E-Commerce Rules ask from
+   1 January 2027. Expects: order, title, lines and paid_on (receipts.py). #}
+{% extends "base.html" %}
+{% block title %}Receipt {{ order.code }} | {{ site_name }}{% endblock %}
+{% block description %}The receipt of a paid order.{% endblock %}
+{% block tabs %}{% endblock %}
+{% block main %}
+<article class="sheet text">
+  <h1>Receipt</h1>
+  <p><strong>{{ site_name }}</strong>{% if business.name %}<br><strong>Sold by {{ business.name }}</strong>{% endif %}{% if business.address %}<br>{{ business.address }}{% endif %}{% if config.CONTACT %}<br>{{ config.CONTACT }}{% endif %}{% if business.phone and business.phone != config.CONTACT %}<br>{{ business.phone }}{% endif %}{% if business.gstin %}<br>GSTIN {{ business.gstin }}{% endif %}</p>
+  <p>Order number <strong class="order-code">{{ order.code }}</strong><br>Paid on {{ paid_on }}{% if order.name %}<br>Report for {{ order.name }}{% endif %}</p>
+  <p class="price"><span>{{ title }}</span><strong>{{ order.amount|rupees }}</strong></p>
+  {% if lines %}
+  <ul>
+    {% for line in lines %}
+    <li>{{ line }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <p class="price"><span>Total paid, all charges included</span><strong>{{ order.amount|rupees }}</strong></p>
+  {% if order.refunded %}
+  <p class="price"><span>Refunded</span><strong>{{ order.amount|rupees }}</strong></p>
+  {% endif %}
+  {% if test_mode %}
+  <p class="hint">Test mode: no real money was taken, so this is not a real receipt.</p>
+  {% elif business.gstin %}
+  <p class="hint">The total includes GST. This page is a receipt and not a tax invoice. Write to us if you need a tax invoice.</p>
+  {% else %}
+  <p class="hint">No GST is charged on this order.</p>
+  {% endif %}
+  <p class="hint">Delivered online, nothing is sent by post. The <a href="{{ url_for('refund_policy') }}">refund policy</a> applies to this order.</p>
+  <p class="hint no-print">To keep it, use Print in your browser and choose "Save as PDF".</p>
+  <p class="actions no-print"><a class="button quiet" href="{{ url_for('show_order', token=order.token) }}">Back to the order</a></p>
+</article>
+{% endblock %}

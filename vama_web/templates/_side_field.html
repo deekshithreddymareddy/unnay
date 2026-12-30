@@ -1,0 +1,14 @@
+{# The choice of groom or bride for the first of two people. Expects: values,
+   errors, legend and hint (why the count needs a side). #}
+{% from "_macros.html" import error %}
+<fieldset{% if errors.side %} class="has-error"{% endif %} aria-describedby="side-hint">
+  <legend>{{ legend }}</legend>
+  <div class="row one">
+    <div class="pair" role="radiogroup" aria-label="Groom or bride">
+      <input type="radio" id="groom" name="buyer_is" value="groom"{% if values.buyer_is == "groom" %} checked{% endif %}><label for="groom">Groom</label>
+      <input type="radio" id="bride" name="buyer_is" value="bride"{% if values.buyer_is == "bride" %} checked{% endif %}><label for="bride">Bride</label>
+    </div>
+  </div>
+  {{ error(errors, "side") }}
+  <p class="hint" id="side-hint">{{ hint }}</p>
+</fieldset>

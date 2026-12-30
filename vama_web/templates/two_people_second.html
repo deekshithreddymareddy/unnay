@@ -1,0 +1,57 @@
+{# Step 2 of a free tool for two people: the second person and the permission
+   box. Expects: tool (TwoPeople in two_people.py), second_endpoint, first (the
+   checked values of the first person), first_born, first_place, side, prefix,
+   and the second person's values, errors, choices, clock_choices and months. #}
+{% extends "base.html" %}
+{% from "_macros.html" import error %}
+{% from "_free_tools.html" import hidden_birth with context %}
+{% block title %}{{ tool.name }}: {{ tool.second_title|lower }} | {{ site_name }}{% endblock %}
+{% block description %}{{ tool.name }}, step 2 of 2: the birth details of the second person.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+  <script src="{{ url_for('static', filename='places.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+{% endblock %}
+
+{% macro wrong(name, hint) %}
+ aria-describedby="{{ name ~ '-error' if errors[name] else hint }}"{% if errors[name] %} aria-invalid="true"{% endif %}
+{% endmacro %}
+
+{% block main %}
+<form class="sheet narrow free first-person" action="{{ url_for(second_endpoint) }}" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  {{ hidden_birth(first, prefix) }}
+  <input type="hidden" name="buyer_is" value="{{ side }}">
+  <input type="hidden" name="change" value="yes">
+  <h1>{{ tool.name }}</h1>
+  <p class="hint">Step 2 of 2: {{ tool.second_title|lower }}.</p>
+  <p><strong>{{ tool.first_label }}:</strong> born {{ first_born }}, {{ first_place }}. Counted as the {{ side }}.</p>
+  <div><button class="button quiet" type="submit">{{ tool.change_label }}</button></div>
+</form>
+
+<form class="sheet narrow birth alone" action="{{ url_for(tool.answer_endpoint) }}" method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_ref_field.html" %}
+  {{ hidden_birth(first, prefix) }}
+  <input type="hidden" name="buyer_is" value="{{ side }}">
+  <h2>{{ tool.second_title }}</h2>
+  {% if errors %}
+  <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
+  {% else %}
+  <p class="hint">Counted as the {{ "bride" if side == "groom" else "groom" }} in the old tables.</p>
+  {% endif %}
+
+  {% with for_partner = true %}
+  {% include "_birth_fields.html" %}
+  {% endwith %}
+
+  <div class="field{% if errors.permission %} has-error{% endif %}">
+    <div class="row one"><label class="choice"><input type="checkbox" name="permission" value="yes" required{{ wrong("permission", "permission-hint") }}{% if values.permission == "yes" %} checked{% endif %}>{{ tool.permission }}</label></div>
+    {{ error(errors, "permission") }}
+    <p class="hint" id="permission-hint">We use these details only to {{ tool.purpose }}. We do not save them, and they are never sent to an AI service. Both people have to be {{ minimum_age }} or older.</p>
+  </div>
+
+  <button class="button" type="submit">{{ tool.button }}</button>
+</form>
+{% endblock %}

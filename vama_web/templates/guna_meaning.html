@@ -1,0 +1,88 @@
+{# What a Guna Milan score means. Expects what guna_meaning() in
+   guna_meaning.py gives: facts for all pairs, and answer for one score. #}
+{% extends "base.html" %}
+{% from "_star_field.html" import matching_offer with context %}
+{% block title %}What does your Guna Milan score mean? 18, 25 or 30 of 36 | {{ site_name }}{% endblock %}
+{% block description %}Type your score of 36 gunas and see how common it is, whether a 0 for Nadi or Bhakoot can hide in it, and why two apps give two totals.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
+{% endblock %}
+{% macro score_form(button) %}
+  <form class="star-form" action="{{ url_for('guna_meaning') }}" method="get" novalidate>
+    <div class="field{% if error %} has-error{% endif %}">
+      <label for="score">Your score, of {{ most }}</label>
+      <input id="score" name="score" inputmode="decimal" autocomplete="off" maxlength="20" value="{{ typed }}" required{% if error %} aria-invalid="true" aria-describedby="score-error"{% endif %}>
+      {% if error %}
+      <p class="error" id="score-error" role="alert">{{ error }}</p>
+      {% endif %}
+    </div>
+    <button class="button{% if answer %} quiet{% endif %}" type="submit">{{ button }}</button>
+  </form>
+{% endmacro %}
+{% block main %}
+<article class="sheet narrow free" aria-labelledby="meaning-title">
+  {% if answer %}
+  <h1 id="meaning-title">What does {{ answer.total }} of {{ most }} gunas mean?</h1>
+  <p class="result">{{ answer.common }}</p>
+  <p>{{ answer.place }} {{ answer.reading }}</p>
+  <p class="note-line">{{ answer.hidden }}</p>
+  <p class="actions"><a class="button" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></p>
+  {{ score_form("Look up another score") }}
+  {% else %}
+  <h1 id="meaning-title">What does your Guna Milan score mean?</h1>
+  <p>You have a total from an app, a website or an astrologer. Type it here and see how common it is and what it can hide.</p>
+  {{ score_form("Explain my score") }}
+  <p class="hint">Free, no sign-up. We ask for nothing but the number.</p>
+  {% endif %}
+</article>
+
+<section class="sheet narrow free" aria-labelledby="table-title">
+  <h2 id="table-title">How common is each score?</h2>
+  <p>Many families look for {{ usual_mark }} points. That is a custom, and the old verses we follow name no limit. {{ facts.reach_mark }} star pairs reach it, so passing the mark says less than it seems.</p>
+  <table>
+    <thead><tr><th scope="col">Score</th><th scope="col">Star pairs</th><th scope="col">Nadi is 0</th><th scope="col">Bhakoot is 0</th></tr></thead>
+    <tbody>
+      {% for row in facts.rows %}
+      <tr{% if answer and row.start <= score <= row.end %} class="current"{% endif %}><th scope="row">{{ row.name }}{% if answer and row.start <= score <= row.end %} <span class="tag">Yours</span>{% endif %}</th><td>{{ row.share }}</td><td>{{ row.nadi }}</td><td>{{ row.bhakoot }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="hint">We counted all {{ facts.pair_count }} pairs of the 27 birth stars with their four padas, each pair once. The highest total is {{ facts.highest }}. The numbers describe the points and say nothing about how couples live.</p>
+</section>
+
+<section class="sheet narrow free" aria-labelledby="ask-title">
+  <h2 id="ask-title">Three questions that tell you more</h2>
+  <h3>1. Which kootas have 0 points?</h3>
+  <p>Ask for the list of all eight kootas and not only for the total. Nadi has 8 points and Bhakoot 7, and families ask about these two first.</p>
+  <h3>2. Does an exception apply?</h3>
+  <p>The old books set some of these zeros aside. The points stay as they are, so the total does not show it.</p>
+  <h4>Nadi: {{ facts.nadi_set_aside }} zeros meet one</h4>
+  <ul class="plain-list">
+    {% for rule in nadi_rules %}
+    <li>{{ rule.condition }}{% if rule.weaker %} (a weaker rule){% endif %}</li>
+    {% endfor %}
+  </ul>
+  <h4>Bhakoot: {{ facts.bhakoot_set_aside }} zeros meet one</h4>
+  <ul class="plain-list">
+    {% for rule in bhakoot_rules %}
+    <li>{{ rule.condition }}</li>
+    {% endfor %}
+  </ul>
+  <p class="hint">From Muhurta Chintamani, chapter 6, Narada Samhita and Piyushadhara.</p>
+  <h3>3. What do the full charts say?</h3>
+  <p>The score compares two Moons and nothing else. Mangal dosha, the 7th house and the periods of both people are not in it.</p>
+  <p class="actions"><a class="button" href="{{ url_for('guna_milan') }}">See all eight kootas, free</a></p>
+  <p class="more"><a href="{{ url_for('star_match') }}">I know both birth stars</a><a href="{{ url_for('mangal_dosha') }}">Mangal dosha check</a><a href="{{ url_for('not_matching') }}">Kundli not matching?</a><a href="{{ url_for('compare_matches') }}">Compare several proposals</a></p>
+</section>
+
+<section class="sheet narrow free" aria-labelledby="differ-title">
+  <h2 id="differ-title">Why two apps give two scores</h2>
+  <ul class="plain-list">
+    <li><strong>Another Gana table.</strong> Some apps read Gana from a second table. It changes the total by 1 or 2 points for {{ facts.other_gana }} star pairs.</li>
+    <li><strong>Bride and groom swapped.</strong> Two of the old tables have one side for the bride and one for the groom. With the two in the wrong order, the total changes for {{ facts.turned }} star pairs.</li>
+    <li><strong>A different birth time or pada.</strong> The Moon needs about a day for one star and about six hours for one pada, so a wrong time can change the star itself.</li>
+  </ul>
+  <p class="more"><a href="{{ url_for('app_check') }}">Test your app with four made-up couples</a></p>
+</section>
+{{ matching_offer(report, "A score is one number about two Moons. The report reads both full charts and starts with a clear answer.") }}
+{% endblock %}
