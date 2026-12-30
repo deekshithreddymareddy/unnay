@@ -55,8 +55,8 @@ from .support import Again, support_point
 from .timing_words import (
     CLOSE_MARGIN, TINY, average_of, band_of, best_outside,
     best_months_of_year, coming_year, from_to, full_name, highest_months,
-    is_even, lead_is_clear, low_support_line, main_run, maha_change_lines,
-    maha_change_points,
+    is_even, is_quiet_second, lead_is_clear, low_support_line, main_run,
+    maha_change_lines, maha_change_points,
     months_text, nearest_stretch, next_good_run, next_year_line, number_text,
     overlaps, run_is_quieter, runs_in,
     rivals, score_range, sooner_note, span_is_wider, span_places,
@@ -1326,6 +1326,10 @@ def talk_lines(facts: dict) -> list[str]:
     """
     best = facts["timing"].best
     another = named_window(facts, "another")
+    # A next strongest stretch among the quieter months is no second choice:
+    # its own chapter says to keep the main asks for the strongest stretch.
+    if another is not None and is_quiet_second(another["role"]):
+        another = None
     good = separate_good(facts)
     if good is None:
         lines = [
@@ -1385,9 +1389,12 @@ def answer_section(facts: dict) -> dict:
         paragraphs.insert(0, near_line(facts))
     if another is not None:
         stretch = another["stretch"]
+        part = ""
+        if is_quiet_second(another["role"]):
+            part = f", {names.quiet_part.format(band=names.bands['quieter'])}"
         paragraphs.append(
             f"{another['role']['name']}, {apart_words(timing, stretch)}: "
-            f"{stretch.dates}, with {average_text(facts, stretch)}."
+            f"{stretch.dates}, with {average_text(facts, stretch)}{part}."
         )
     levels = band_counts_text(facts)
     low = low_support_line(timing, names)

@@ -165,6 +165,33 @@ class WindowNames:
         "No six months here reach 5.5 of 10, the mark our scale calls "
         "supportive; compare your months with each other."
     )
+    # Said of a named stretch when the table of all months calls some of
+    # its months by another name: quieter months in the strongest or the
+    # next strongest stretch, stronger ones in the quietest (inside_line).
+    # {months} is "March 2030" or "September and October 2027", {band} the
+    # word of the book for such a month.
+    inside_one: str = (
+        "Of its months, {months} is one of your {band} months by itself"
+    )
+    inside_many: str = (
+        "Of its months, {months} are among your {band} months by themselves"
+    )
+    # Added when the other months stand in one row.
+    inside_rest: str = "the support lies in {months}"
+    # Said when the whole next strongest stretch lies in the quieter third
+    # of the range, and what its line in the box of findings ends with.
+    another_quiet: str = (
+        "It has the most support apart from the strongest stretch, but its "
+        "months lie in the {band} third of your own range: the better part "
+        "of a quiet time."
+    )
+    quiet_part: str = "in the {band} part of your range"
+    # The same of the strongest stretch, when single months stand far above
+    # every six months in a row.
+    best_quiet: str = (
+        "Single months score higher, so these months lie in the {band} third "
+        "of your own range; no six months in a row have more support."
+    )
 
 
 NAMES = WindowNames()
@@ -679,6 +706,79 @@ def window_roles(timing, names: WindowNames = NAMES) -> list[dict]:
             })
     roles.sort(key=lambda role: role["stretch"].first)
     return roles
+
+
+def band_inside(timing, stretch, band: str) -> list[Month]:
+    """Takes a stretch and "stronger", "ordinary" or "quieter". Gives the
+    months of the stretch that are of this band by themselves, in date
+    order.
+    """
+    kinds = bands(timing)
+    found = []
+    for place in range(stretch.first, stretch.first + stretch.length):
+        if kinds[place] == band:
+            found.append(timing.months[place].month)
+    return found
+
+
+def quiet_inside(timing, stretch) -> list[Month]:
+    """Takes a stretch. Gives its months that are quieter by themselves:
+    those in the bottom third of the person's own range.
+    """
+    return band_inside(timing, stretch, "quieter")
+
+
+def is_quiet_second(role: dict) -> bool:
+    """True if a role is a next strongest stretch whose average lies in the
+    quieter third of the range: the best of what is left, and no more.
+    """
+    return role["role"] == "another" and role["band"] == "quieter"
+
+
+def inside_line(timing, role: dict, names: WindowNames = NAMES) -> str:
+    """Takes the role of a named stretch. Says what the table of all months
+    says of its months, where that differs from its name, or "".
+
+    A stretch is named by the total of its six months, so it can hold months
+    that are quieter by themselves: 2 to 5 of 100 strongest stretches and 20
+    of 100 next strongest ones (30 December 2026). The line names them, and
+    the months in which the support lies if they stand in one row. Where all
+    support stands in one place, the whole next strongest stretch lies in
+    the quieter third (3 of 100 reports), and the line says that instead.
+    The quietest stretch can hold a stronger month in the same way (1 or 2
+    of 100), and the line names it.
+    """
+    stretch = role["stretch"]
+    if role["role"] in ("quiet", "least"):
+        strong = band_inside(timing, stretch, "stronger")
+        if not strong:
+            return ""
+        words = names.inside_many if len(strong) > 1 else names.inside_one
+        text = words.format(
+            months=months_text(strong), band=names.bands["stronger"]
+        )
+        return f"{text}."
+    if role["role"] not in ("strongest", "another"):
+        return ""
+    quiet = quiet_inside(timing, stretch)
+    if not quiet:
+        return ""
+    band = names.bands["quieter"]
+    if role["band"] == "quieter":
+        if role["role"] == "strongest":
+            return names.best_quiet.format(band=band)
+        return names.another_quiet.format(band=band)
+    words = names.inside_many
+    if len(quiet) == 1:
+        words = names.inside_one
+    text = words.format(months=months_text(quiet), band=band)
+    rest = []
+    for scored in timing.months[stretch.first:stretch.first + stretch.length]:
+        if scored.month not in quiet:
+            rest.append(scored.month)
+    if len(runs_in(rest)) == 1:
+        text = f"{text}; {names.inside_rest.format(months=months_text(rest))}"
+    return f"{text}."
 
 
 def full_name(role: dict) -> str:

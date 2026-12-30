@@ -158,7 +158,7 @@ def test_title_and_shop_texts():
     assert REPORT.price == 39900
     assert REPORT.group == "Self & Destiny"
     assert 3 <= len(REPORT.inside) <= 5
-    assert (REPORT.pages, REPORT.graphics) == (60, 18)
+    assert (REPORT.pages, REPORT.graphics) == (61, 18)
 
 
 def test_the_first_lines_say_how_many_are_raja_yogas(made):

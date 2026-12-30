@@ -46,7 +46,8 @@ from .scenes import bars_scene
 from .support import Again
 from .timing_words import (
     HOW_NAMED, SUPPORTIVE, age_at, age_text, beats_best, breaks_text,
-    edge_line, lead_is_clear, low_support_line, maha_change_lines,
+    edge_line, is_quiet_second, lead_is_clear, low_support_line,
+    maha_change_lines,
     maha_change_points, nearest_stretch, next_year_line, overlaps, rivals,
     span_is_wider, span_places, window_roles,
 )
@@ -2779,7 +2780,10 @@ def try_role_lines(facts: dict) -> list[str]:
     lines = []
     roles = window_roles(facts["timing"], facts["book"]["topic"].names)
     for role in roles:
-        if role["role"] not in ("strongest", "another"):
+        # A next strongest stretch among the quieter months is left out.
+        if role["role"] not in ("strongest", "another") or is_quiet_second(
+            role
+        ):
             continue
         stretch = role["stretch"]
         lines.append(

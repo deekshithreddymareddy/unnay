@@ -99,7 +99,9 @@ def test_the_real_list_has_the_site_and_no_private_paper():
     if not (script.PROJECT / ".git").exists():
         pytest.skip("This folder does not use git")
     names = script.public_files(script.PROJECT)
-    assert {"app.py", "LICENSE", "vama_web/app.py"} <= set(names)
+    assert {
+        "app.py", "LICENSE", "vama_web/app.py", "Start Unnay Astro.bat",
+    } <= set(names)
     for private in ("BUSINESS_PLAN.md", "DECISIONS.md", "CLAUDE.md", ".env",
                     "PUBLISH_CHECKLIST.md", "KNOWN_ISSUES.md"):
         assert private not in names

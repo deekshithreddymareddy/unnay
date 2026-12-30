@@ -75,9 +75,9 @@ from .remedies import couple_chapter, person_reasons
 from .scenes import bars_scene, slope_scene, timeline_scene, year_scene
 from .timing_words import (
     NEAR_MONTHS, WAIT, average_of, band_in, band_of, bands, edge_line,
-    from_to, full_name, low_support_line, nearest_stretch, next_year_line,
-    score_range, sooner_rival, span_is_wider, span_places, strongest_is_soon,
-    wait_is_free, window_roles,
+    from_to, full_name, inside_line, low_support_line, nearest_stretch,
+    next_year_line, score_range, sooner_rival, span_is_wider, span_places,
+    strongest_is_soon, wait_is_free, window_roles,
 )
 from .timing_words import number_text as score_text
 from .topics.milan import (
@@ -3296,6 +3296,15 @@ def maha_lines(facts: dict) -> list[str]:
     return lines
 
 
+# The line on the months inside a window (timing_words.inside_line), in the
+# words of a book on two charts.
+INSIDE_COMMON = (
+    ("your own range", "the range of the common months"),
+    ("one of your", "one of the"), ("among your", "among the"),
+    (" months by ", " common months by "),
+)
+
+
 def when_section(facts: dict) -> dict:
     """Names the common windows in date order, each with the part both
     charts play in it, the coming year and today. Nothing here comes from
@@ -3314,10 +3323,17 @@ def when_section(facts: dict) -> dict:
     for window in facts["windows"]:
         role = window["role"]
         stretch = role["stretch"]
+        text = window_paragraph(facts, window)
+        # What the table of the common months says of the months inside.
+        inside = inside_line(timing, role, names)
+        for yours, common in INSIDE_COMMON:
+            inside = inside.replace(yours, common)
+        if inside:
+            text = f"{text} {inside}"
         lead = ""
         if role["role"] == "strongest":
             lead = strongest_text(facts["book"], role)
-        paragraphs += in_paragraphs(window_paragraph(facts, window), lead)
+        paragraphs += in_paragraphs(text, lead)
         found.append(
             f"{full_name(role)}: {stretch.dates}; common average "
             f"{score_text(common_average(facts, stretch))} of 10."

@@ -4,6 +4,15 @@
 
 The first public version.
 
+- New file `Start Unnay Astro.bat`: a double click starts the site on a
+  Windows computer and opens it in the browser.
+- All reports with dates: where a strongest or next strongest stretch holds
+  months that the table of months calls quieter, the chapter on dates names
+  them and says where the support lies (one report in five). A stronger
+  month inside the quietest stretch is named in the same way.
+- A next strongest stretch that lies among the buyer's quieter months is
+  called that, and is no longer offered as a second choice on the first page
+  of the Wealth, Business or Job, Kundli Yogas and Marriage Timing reports.
 - Sample page of the Kundli Yogas Report: says that most reports have 55 to
   63 pages. The sample has 65, and "yours may differ by a few" was not true
   of a chart with few yogas.

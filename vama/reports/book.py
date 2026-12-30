@@ -45,7 +45,8 @@ from .shadbala_part import shadbala_section
 from .support import clock_section, support_section
 from .timing_words import (
     HOW_NAMED, NEAR_MONTHS, age_text, average_of, band_of, bands,
-    beats_best, edge_line, far_tip_text, from_to, full_name, lead_is_clear,
+    beats_best, edge_line, far_tip_text, from_to, full_name, inside_line,
+    is_quiet_second, lead_is_clear,
     low_support_line, maha_change_lines, months_text, nearest_stretch,
     next_year_line, note_on, number_text, overlaps, rivals, score_range,
     span_is_wider, span_places, total_of, window_roles,
@@ -1019,9 +1020,14 @@ def window_found(facts: dict, role: dict) -> str:
     age = age_text(facts, stretch.start)
     age_part = f", from {age}" if age else ""
     average = number_text(average_of(facts["timing"], stretch))
+    part = ""
+    if is_quiet_second(role):
+        # The box says of what kind these months are, like the chapter.
+        names = facts["topic"].names
+        part = f", {names.quiet_part.format(band=names.bands['quieter'])}"
     return (
         f"{full_name(role)}: {stretch.dates}{age_part}; average {average} "
-        "of 10."
+        f"of 10{part}."
     )
 
 
@@ -1062,6 +1068,10 @@ def windows_section(facts: dict, how: tuple[str, ...]) -> dict:
             if not line:
                 line = "Even these months are ordinary for you."
             text += f" {line}"
+        # What the table of all months says of the months of this window.
+        inside = inside_line(timing, role, names)
+        if inside:
+            text = f"{text} {inside}"
         paragraphs += in_paragraphs(text, lead)
         found.append(window_found(facts, role))
         when.append(f"{role['name']} from {role['stretch'].dates}.")

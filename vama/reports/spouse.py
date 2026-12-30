@@ -3534,10 +3534,12 @@ def fits_section(facts: dict) -> dict:
         f"Meeting new people has the most support in your strongest stretch, "
         f"{main['dates']}.",
     ]
-    if facts["second"] is not None:
+    # A next strongest stretch in the quieter part of the range is no
+    # "good time"; the first page calls it by that name.
+    second = facts["second"]
+    if second is not None and second["band"] != "quieter":
         when.append(
-            "Introductions have another good time from "
-            f"{facts['second']['dates']}."
+            f"Introductions have another good time from {second['dates']}."
         )
     return section(
         "fits", "Moon stars that fit yours by Ashtakoota",

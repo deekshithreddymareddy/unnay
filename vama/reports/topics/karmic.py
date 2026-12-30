@@ -1827,6 +1827,16 @@ NAMES = WindowNames(
         "least": "Least", "also": "Also active",
     },
     bands={"stronger": "most active", "ordinary": "active", "quieter": "quiet"},
+    inside_rest="the activity lies in {months}",
+    another_quiet=(
+        "It is the most active time apart from the most active stretch, but "
+        "its months lie in the {band} third of your own range: good for "
+        "noticing the pattern."
+    ),
+    best_quiet=(
+        "Single months are more active, so these months lie in the {band} "
+        "third of your own range; no six months in a row are more active."
+    ),
     month_leads={
         "stronger": "{month} is one of your most active months{dasha}: a "
                     "good time to practise your Rahu side.",

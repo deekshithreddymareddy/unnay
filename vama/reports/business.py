@@ -55,8 +55,8 @@ from .scenes import LEFT, ROOM, SHORT_MONTHS, bars_scene
 from .support import Again
 from .timing_words import (
     HOW_NAMED, NAMES, NEAR_MONTHS, SUPPORTIVE, average_of, band_of,
-    highest_average, maha_change_lines, maha_change_points, number_text,
-    score_words, window_roles,
+    highest_average, is_quiet_second, maha_change_lines, maha_change_points,
+    number_text, score_words, window_roles,
 )
 from .topics.business import (
     BOSS_BY_SIGN, BUSINESS_RULES, CUSTOMERS, JOB_RULES, JOB_WEEK, KEEPS,
@@ -2277,9 +2277,11 @@ def windows_text(timing: Timing, name: str) -> str:
         f"of {score_words(average_of(timing, best), timing)}."
     )
     if "another" in roles:
-        text += (
-            f" {roles['another']['name']}: {roles['another']['stretch'].dates}."
-        )
+        another = roles["another"]
+        part = ""
+        if is_quiet_second(another):
+            part = f", {NAMES.quiet_part.format(band=NAMES.bands['quieter'])}"
+        text += f" {another['name']}: {another['stretch'].dates}{part}."
     if is_low(timing):
         text += (
             " No six months of this line reach 5.5, the mark our scale calls "
@@ -2292,7 +2294,9 @@ def windows_when(timing: Timing, name: str) -> str:
     """Takes the months of one path. Gives its windows for the "when" box."""
     roles = path_roles(timing)
     text = f"{name}: strongest {timing.best.dates}"
-    if "another" in roles:
+    # A next strongest stretch among the quieter months is no date to plan
+    # by, so the box leaves it out; the text above names it with that word.
+    if "another" in roles and not is_quiet_second(roles["another"]):
         text += f", then {roles['another']['stretch'].dates}"
     return f"{text}."
 

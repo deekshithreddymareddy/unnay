@@ -170,6 +170,9 @@ copy .env.example .env
 .venv\Scripts\python app.py
 ```
 
+Once that has run, a double click on `Start Unnay Astro.bat` starts the site
+on Windows and opens it in the browser. Close its window to stop the site.
+
 On Linux or macOS:
 
 ```bash

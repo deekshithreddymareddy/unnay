@@ -29,7 +29,8 @@ FOLDERS = ("docs", "scripts", "tests", "vama", "vama_web")
 FILES = (
     ".env.example", ".gitattributes", ".gitignore", "CHANGELOG.md",
     "CONTRIBUTING.md", "DEPLOY.md", "LICENSE", "NOTICE.md", "README.md",
-    "RULES.md", "SECURITY.md", "app.py", "requirements.txt", "serve.py",
+    "RULES.md", "SECURITY.md", "Start Unnay Astro.bat", "app.py",
+    "requirements.txt", "serve.py",
 )
 PRIVATE_WORDS = "instance/private-words.txt"
 # The settings of .env whose values nobody may see.
