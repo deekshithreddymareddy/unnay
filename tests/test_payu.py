@@ -160,6 +160,30 @@ def start_payment(shop) -> tuple[str, str]:
     return order, response.location
 
 
+def test_the_step_names_the_seller_that_payu_shows(payu_shop, monkeypatch):
+    """PayU prints the name of the account, which may not be the site's. A
+    buyer who is told before does not turn back at a strange name."""
+    monkeypatch.delenv("PAYU_SHOWN_NAME", raising=False)
+    order, step = start_payment(payu_shop)
+    assert "shows the seller as" not in payu_shop.page(step)
+    monkeypatch.setenv("PAYU_SHOWN_NAME", "  Payhip ")
+    page = " ".join(payu_shop.page(step).split())
+    assert "PayU's page shows the seller as “Payhip”." in page
+    assert "the payment is for this order at Unnay Astro." in page
+    # The same line when the form comes back with a mistake.
+    again = payu_shop.client.post(
+        step, data={"email": "nobody", "phone": "1"}
+    )
+    assert again.status_code == 400
+    assert "shows the seller as “Payhip”" in again.get_data(as_text=True)
+    # Only a plain, short name is shown.
+    for wrong in ("<b>Payhip</b>", "x" * 41, "Pay|hip", "-", ""):
+        monkeypatch.setenv("PAYU_SHOWN_NAME", wrong)
+        assert "shows the seller as" not in payu_shop.page(step)
+    monkeypatch.setenv("PAYU_SHOWN_NAME", "M & D's Shop-2")
+    assert "“M &amp; D&#39;s Shop-2”" in payu_shop.page(step)
+
+
 def test_the_order_page_names_the_ways_to_pay(payu_shop):
     page = payu_shop.page(payu_shop.order())
     assert "Pay with UPI, a card or net banking." in page

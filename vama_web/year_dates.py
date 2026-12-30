@@ -7,12 +7,28 @@ one go, only once, and only one at a time: fifty visitors who come together
 wait for one calculation, not for fifty. serve.py makes all cities ready in
 the background (see downloads.py). Only the rows are kept, because the full
 results would take ten times the memory.
+
+serve.py also keeps the rows on disk (keep_files_in), one file per city and
+year:
+
+    dates/<version of the rules>/<year>-<hash of the place>.json
+
+So a site that starts again reads them in a moment instead of working for a
+minute and a half while visitors wait. The version covers everything the
+dates depend on, so a change of a rule never shows dates of the old one. The
+files hold nothing about any person.
 """
 
 import calendar
+import hashlib
+import json
+import logging
 import threading
 import time
 from datetime import date, datetime
+from functools import lru_cache
+from importlib.metadata import version
+from pathlib import Path
 
 from vama.constants import NAKSHATRAS
 from vama.good_days import GoodDay, good_days
@@ -20,6 +36,10 @@ from vama.muhurta import Place, Window
 from vama.panchang import tithi_name
 from vama.waiting_times import EARLY, LATER, leo_part
 from vama.wedding_year import WEDDING, WeddingDay, month_reasons, wedding_year
+
+from .file_cache import files_hash, folders_in, remove_folder, write_whole
+
+log = logging.getLogger(__name__)
 
 # The occasions of vama/good_days.py that have pages (see muhurat_pages.py).
 ACTIVITIES = ("home", "vehicle", "business", "property", "naming", "job")
@@ -44,6 +64,12 @@ kept_years: dict[tuple[Place, int], dict[str, list[dict]]] = {}
 kept_lock = threading.Lock()
 # Between two cities the background work lets waiting visitors go first.
 PAUSE = 0.1
+
+DATES = "dates"
+# The packages that know the sky and the clocks.
+SKY_PACKAGES = ("pysweph", "tzdata")
+# Where the files are kept. None: nowhere, as in the tests and "python app.py".
+files_folder: Path | None = None
 
 
 # --- Rows --------------------------------------------------------------------
@@ -142,6 +168,84 @@ def occasion_months(activity: str, place: Place, year: int) -> list[dict]:
     return months
 
 
+# --- Files -------------------------------------------------------------------
+
+def keep_files_in(folder: Path | None) -> None:
+    """Takes the folder of the kept files (file_cache.py), or None. From now
+    on finished years are read from there and written to it."""
+    global files_folder
+    files_folder = None
+    if folder is not None:
+        # Worked out first: if it fails, no files are used, and visitors
+        # still get their dates.
+        rules_version()
+        files_folder = folder / DATES
+
+
+@lru_cache(maxsize=1)
+def rules_version() -> str:
+    """Gives a short hash of all that decides the dates: the rules and data
+    in vama/, this file, and the packages for the sky and the clocks. Nothing
+    else in vama_web/ counts, so a new version of a page keeps the files."""
+    packages = [f"{name} {version(name)}" for name in SKY_PACKAGES]
+    return files_hash(("vama",), Path(__file__).read_text("utf-8"), *packages)
+
+
+def year_file(place: Place, year: int) -> Path | None:
+    """Takes a place and a year. Gives the path of its file, or None if no
+    files are kept."""
+    if files_folder is None:
+        return None
+    where = repr((place.latitude, place.longitude, place.zone, place.name))
+    name = hashlib.sha256(where.encode()).hexdigest()[:16]
+    return files_folder / rules_version() / f"{year}-{name}.json"
+
+
+def read_year(place: Place, year: int) -> dict[str, list[dict]] | None:
+    """Takes a place and a year. Gives the months of each occasion from the
+    file, or None if there is no whole file."""
+    path = year_file(place, year)
+    if path is None:
+        return None
+    try:
+        months = json.loads(path.read_text("utf-8"))
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError):
+        log.warning("The file of dates %s could not be read", path.name)
+        return None
+    if (not isinstance(months, dict)
+            or set(months) != {WEDDING, *ACTIVITIES}
+            or any(not isinstance(item, list) or len(item) != 12
+                   for item in months.values())):
+        log.warning("The file of dates %s is not whole", path.name)
+        return None
+    return months
+
+
+def write_year(place: Place, year: int, months: dict[str, list[dict]]) -> None:
+    """Takes a place, a year and its months. Writes their file, if files are
+    kept."""
+    path = year_file(place, year)
+    if path is not None:
+        write_whole(path, json.dumps(months, ensure_ascii=False).encode())
+
+
+def remove_old_files(year: int) -> None:
+    """Takes this year. Deletes the files of years that are over and those
+    of other rules."""
+    if files_folder is None:
+        return
+    for folder in folders_in(files_folder):
+        if folder.name != rules_version():
+            remove_folder(folder)
+            continue
+        for path in folder.glob("*.json"):
+            shown = path.name.partition("-")[0]
+            if shown.isdigit() and int(shown) < year:
+                path.unlink(missing_ok=True)
+
+
 # --- One calculation for everybody -------------------------------------------
 
 def months_of(activity: str, place: Place, year: int) -> list[dict]:
@@ -152,14 +256,15 @@ def months_of(activity: str, place: Place, year: int) -> list[dict]:
     if kept is None:
         with kept_lock:
             # Another visitor may have asked for it in the meantime.
-            kept = kept_years.get(key)
+            kept = kept_years.get(key) or read_year(place, year)
             if kept is None:
                 kept = {WEDDING: wedding_months(
                     place, wedding_year(place, year)
                 )}
                 for name in ACTIVITIES:
                     kept[name] = occasion_months(name, place, year)
-                kept_years[key] = kept
+                write_year(place, year, kept)
+            kept_years[key] = kept
     return kept[activity]
 
 
@@ -177,6 +282,20 @@ def open_wedding_dates(place: Place, year: int) -> list[date]:
     ]
 
 
+def read_kept_years(places: list[Place], year: int) -> int:
+    """Takes the places with pages and this year. Reads the files of this
+    year and the next one, without working anything out. Gives how many
+    years of a city are ready."""
+    for shown in (year, year + 1):
+        for place in places:
+            if (place, shown) in kept_years:
+                continue
+            months = read_year(place, shown)
+            if months is not None:
+                kept_years.setdefault((place, shown), months)
+    return len(kept_years)
+
+
 def make_dates_ready(places: list[Place], year: int) -> int:
     """Takes the places with pages and this year. Works out this year and the
     next one, and forgets the years that are over. Gives how many years of a
@@ -190,4 +309,5 @@ def make_dates_ready(places: list[Place], year: int) -> int:
         for key in list(kept_years):
             if key[1] < year:
                 del kept_years[key]
+    remove_old_files(year)
     return len(kept_years)

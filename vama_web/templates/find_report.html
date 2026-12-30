@@ -24,16 +24,16 @@
     <legend>Date of birth in the report</legend>
     <div class="row date">
       <label><span>Day</span>
-        <input name="day" inputmode="numeric" maxlength="2" placeholder="15" value="{{ values.day }}" required></label>
+        <input name="day" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="15" value="{{ values.day }}" required></label>
       <label><span>Month</span>
-        <select name="month" required>
+        <select name="month" autocomplete="off" required>
           <option value="">Month</option>
           {% for name in months %}
           <option value="{{ loop.index }}" {% if values.month == loop.index|string %}selected{% endif %}>{{ name }}</option>
           {% endfor %}
         </select></label>
       <label><span>Year</span>
-        <input name="year" inputmode="numeric" maxlength="4" placeholder="1998" value="{{ values.year }}" required></label>
+        <input name="year" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="1998" value="{{ values.year }}" required></label>
     </div>
   </fieldset>
 

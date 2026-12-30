@@ -78,8 +78,16 @@ def code_version() -> str:
     site never sends a file drawn by an older one. Worked out once per
     process, which takes a fraction of a second.
     """
+    return files_hash(CODE_FOLDERS)
+
+
+def files_hash(folders: tuple[str, ...], *more: str) -> str:
+    """Takes folders of the project and more texts. Gives a short hash of
+    the code and data in the folders and of the texts."""
     digest = hashlib.sha256()
-    for folder in CODE_FOLDERS:
+    for text in more:
+        digest.update(text.encode() + b"\0")
+    for folder in folders:
         for path in sorted((PROJECT / folder).rglob("*")):
             parts = set(path.relative_to(PROJECT).parts)
             if not path.is_file() or parts & SKIPPED_PARTS:

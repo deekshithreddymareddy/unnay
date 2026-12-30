@@ -1,7 +1,8 @@
 {# PAYMENT_MODE=payu: the step before PayU's page. It asks for the email
    address and phone number PayU needs. With link_comes_by_mail the link of the
    paid order goes to the address too, unless no_mail is ticked. Expects:
-   rupees, trial_rupees, order_url, description, email, phone, email_error and phone_error (see
+   rupees, trial_rupees, order_url, description, email, phone, email_error and phone_error, and
+   shown_name, the seller name on PayU's page when it is not the site's (see
    payu_page.py). #}
 {% extends "base.html" %}
 {% block title %}Pay with PayU | {{ site_name }}{% endblock %}
@@ -36,6 +37,9 @@
     {% endif %}
     <button class="button wide">Continue to PayU</button>
   </form>
+  {% if shown_name %}
+  <p class="hint" id="shown-name">PayU's page shows the seller as “{{ shown_name }}”. That is the name on our PayU account, and the payment is for this order at {{ site_name }}.</p>
+  {% endif %}
   <p class="hint">On PayU's page you pay with UPI, a card or net banking. We never see those details. Afterwards PayU sends you back to your order page.</p>
   <p class="hint">To pay later, go <a href="{{ order_url }}">back to your order page</a>. Nothing is paid yet.</p>
 </section>

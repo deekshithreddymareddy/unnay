@@ -4,6 +4,13 @@
 
 The first public version.
 
+- The pages of good dates are fast at once after a restart of the server: the
+  dates of all cities are kept in files and no longer worked out each time.
+- Birth forms: the browser no longer offers earlier entries under the day,
+  year, hour and minutes of a birth, so the next person at a shared computer
+  or phone does not see them.
+- New setting `PAYU_SHOWN_NAME`: when PayU's payment page shows another
+  seller name than the site's, the step before it tells the buyer.
 - PDF for phones: the two very long tables (254 cities in Places and Travel,
   60 months in the Career Report) are now one small card of two lines per
   row, with a line above every twelve cards that says what a card holds.

@@ -206,6 +206,7 @@ the same names there as environment variables.
 | `SITE_URL` | The public address, for search engines, shared links and emails. |
 | `PAYMENT_MODE` | `test` gives pretend payments. A public site refuses to start with it. `payu`, `razorpay_link` and `manual_link` take real payments, see "Taking real payments". Anything else: nothing is on sale. |
 | `PAYU_KEY`, `PAYU_SALT`, `PAYU_ENV` | For `PAYMENT_MODE=payu`: the merchant key and salt from the PayU Dashboard, and `test` or `live`. The site does not start in that mode without all three, and a public site needs `live` and `SITE_URL`. |
+| `PAYU_SHOWN_NAME` | The seller name that PayU's payment page shows, when it is not the name of your site (PayU takes it from your account). The step before PayU's page then tells the buyer. Letters, digits, spaces and `. & ' -`, 40 at most. |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | For `PAYMENT_MODE=razorpay_link`. The site does not start in that mode without all three. |
 | `VAMA_PAYMENT_LINK` | For `PAYMENT_MODE=manual_link`: your payment page (`https://...`) or UPI link (`upi://pay?...`). |
 | `VAMA_CONTACT` | Support address on the contact page. Needed for real payments. |

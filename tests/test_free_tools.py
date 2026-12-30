@@ -270,8 +270,8 @@ def test_the_first_person_can_be_changed(site):
     data.pop("csrf_token")
     answer = site.client.post(SECOND, data=data)
     assert answer.status_code == 200
-    assert 'name="day" inputmode="numeric" maxlength="2" placeholder="15" ' \
-        'value="1"' in answer.text
+    assert 'name="day" inputmode="numeric" autocomplete="off" maxlength="2" ' \
+        'placeholder="15" value="1"' in answer.text
     assert 'id="bride" name="buyer_is" value="bride" checked' in answer.text
 
 

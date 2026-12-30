@@ -32,7 +32,7 @@ from .samples import (
     sample_report_for,
 )
 from .saved_charts import ChartStore, chart_from_birth
-from .year_dates import make_dates_ready
+from .year_dates import keep_files_in, make_dates_ready, read_kept_years
 
 log = logging.getLogger(__name__)
 
@@ -182,8 +182,21 @@ def start_making_samples_ready(app: Flask) -> threading.Thread:
     each new day would wait for the 70-page sample PDF to be drawn, one at a
     time. serve.py starts it; the tests and "python app.py" do not.
     """
+    def places_and_year() -> tuple[list, int]:
+        """Gives the cities with pages of good dates, and this year."""
+        return (list(app.extensions["city_places"].values()),
+                day_in_india(app.config["NOW"]()).year)
+
     def keep_samples_ready() -> None:
         """Makes the samples ready, then waits for the next day, forever."""
+        try:
+            # First of all, because it takes a moment and saves the first
+            # visitors a wait.
+            keep_files_in(app.extensions["file_cache"].folder)
+            log.info("Read the dates of %s city years",
+                     read_kept_years(*places_and_year()))
+        except Exception:
+            log.exception("Reading the kept dates failed")
         while True:
             started = time.monotonic()
             try:
@@ -195,10 +208,7 @@ def start_making_samples_ready(app: Flask) -> threading.Thread:
                 log.exception("Making the samples ready failed")
             started = time.monotonic()
             try:
-                count = make_dates_ready(
-                    list(app.extensions["city_places"].values()),
-                    day_in_india(app.config["NOW"]()).year,
-                )
+                count = make_dates_ready(*places_and_year())
                 log.info("The dates of %s city years are ready, after %.0f s",
                          count, time.monotonic() - started)
             except Exception:

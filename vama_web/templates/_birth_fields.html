@@ -1,6 +1,7 @@
 {# Date, time and place of a birth, for places.js and form.js. Expects: values,
    errors, choices, clock_choices and months (see birth_form.py). for_partner is
-   true on the page that asks for another person. On the page without a birth
+   true on the page that asks for another person; no field reads it any more,
+   since none offers the browser's earlier entries (see _date_field.html). On the page without a birth
    time parts_of_day holds the parts of the day and part the chosen one. #}
 {% from "_macros.html" import error %}
 {# The first wrong part gets the keyboard, so that nobody has to look for it. #}
@@ -30,9 +31,9 @@
   <legend>Time of birth</legend>
   <div class="row time">
     <label><span>Hour</span>
-      <input name="hour" inputmode="numeric" maxlength="2" placeholder="6" value="{{ values.hour }}" required{% if not no_ampm %}{{ wrong("time", true) }}{% endif %}></label>
+      <input name="hour" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="6" value="{{ values.hour }}" required{% if not no_ampm %}{{ wrong("time", true) }}{% endif %}></label>
     <label><span>Minutes</span>
-      <input name="minute" inputmode="numeric" maxlength="2" placeholder="30" value="{{ values.minute }}" required{% if not no_ampm %}{{ wrong("time") }}{% endif %}></label>
+      <input name="minute" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="30" value="{{ values.minute }}" required{% if not no_ampm %}{{ wrong("time") }}{% endif %}></label>
     <div class="pair" role="radiogroup" aria-label="AM or PM"{% if no_ampm %}{{ wrong("time") }}{% endif %}>
       <input type="radio" id="am" name="ampm" value="AM"{% if values.ampm == "AM" %} checked{% endif %}{% if no_ampm and first_wrong == "time" %} autofocus{% endif %}><label for="am">AM</label>
       <input type="radio" id="pm" name="ampm" value="PM" {% if values.ampm == "PM" %}checked{% endif %}><label for="pm">PM</label>

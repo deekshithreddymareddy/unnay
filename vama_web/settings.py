@@ -23,6 +23,9 @@ PAYMENT_MODE       how payments are taken (see payments.py):
                    2027-01-15. Without it, or after that day, the site
                    takes the real prices.
                    Anything else, also nothing: nothing is on sale.
+PAYU_SHOWN_NAME    the seller name that PayU's payment page shows, when it is
+                   not the name of the site (PayU takes it from the account).
+                   The step before PayU's page then tells the buyer.
 AI_WRITING         "on" lets Claude write the reports, and
 ANTHROPIC_API_KEY  is the key for that (both are read in vama/writer.py).
 VAMA_LEGAL_NAME, VAMA_ADDRESS and more
@@ -62,6 +65,8 @@ PAYU_MODE = "payu"
 PAYU_KEY_SHAPE = re.compile(r"[A-Za-z0-9]{4,64}")
 # The salt is a longer secret. A pipe or a space in it would break the hash.
 PAYU_SALT_SHAPE = re.compile(r"[^|\s]{8,512}")
+# A name as PayU prints it: letters, digits and a few signs, 40 at most.
+SHOWN_NAME_SHAPE = re.compile(r"[A-Za-z0-9][A-Za-z0-9 .&'-]{0,39}")
 # Razorpay's key ids start with one of these.
 RAZORPAY_KEY_STARTS = ("rzp_test_", "rzp_live_")
 # A payment page, or a UPI link such as upi://pay?pa=name@bank&pn=Name.
@@ -225,6 +230,13 @@ def payu_from_environment() -> PayUCheckout:
         values["PAYU_KEY"], values["PAYU_SALT"], env,
         trial_paise=trial_paise_from_environment(),
     )
+
+
+def payu_shown_name() -> str:
+    """Gives the seller name that PayU's page shows (PAYU_SHOWN_NAME), or ""
+    when it is not set or is not a plain name of 40 letters at most."""
+    name = " ".join(read_setting("PAYU_SHOWN_NAME").split())
+    return name if SHOWN_NAME_SHAPE.fullmatch(name) else ""
 
 
 def trial_paise_from_environment() -> int | None:

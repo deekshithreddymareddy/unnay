@@ -402,3 +402,27 @@ def test_every_page_can_pause_its_animation(pages):
     for address, page in pages.items():
         assert page.count('id="still"') == 1, address
         assert page.count("motion.js") == 1, address
+
+
+TYPED_BIRTH_FIELDS = {"day", "year", "hour", "minute"}
+A_FIELD = re.compile(r"<input\b[^>]*>")
+
+
+def test_no_birth_field_offers_what_was_typed_before(pages):
+    """A browser keeps what was typed into a field and offers it to the next
+    person at the same computer or phone. Birth details are private, and
+    many people type their family's here, so the typed fields of a birth
+    tell the browser not to do that."""
+    checked = set()
+    for address, page in pages.items():
+        for field in A_FIELD.findall(page):
+            name = re.search(r'\bname="([^"]*)"', field)
+            if name is None or name.group(1) not in TYPED_BIRTH_FIELDS:
+                continue
+            if re.search(r'\btype="(hidden|date)"', field):
+                # A chosen calendar day, not a typed birth.
+                continue
+            assert 'autocomplete="off"' in field, (address, field)
+            checked.add(name.group(1))
+        assert "bday-" not in page, address
+    assert checked == TYPED_BIRTH_FIELDS

@@ -48,7 +48,7 @@ from .payments import (
     LONGEST_PAYU_EMAIL, PAYU_PAGE_PATH, Checkout, PaymentError, PayUCheckout,
 )
 from .plain_digits import plain_digits
-from .settings import DEVELOPMENT
+from .settings import DEVELOPMENT, payu_shown_name
 
 log = logging.getLogger(__name__)
 
@@ -217,6 +217,8 @@ def add_payu_pages(
             "email": "", "phone": "",
             "email_error": "", "phone_error": "",
             "no_mail": request.form.get("no_mail") == "yes",
+            # Read now, so that a change needs no new start of the tests.
+            "shown_name": payu_shown_name(),
         }
         if request.method == "GET":
             return render_template("payu_pay.html", **details)
