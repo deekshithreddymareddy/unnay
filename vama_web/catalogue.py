@@ -168,7 +168,7 @@ def reasons_to_trust(source_url: str) -> list[dict]:
          "text": "No frightening predictions, no gemstones, no paid pujas. "
                  "The remedies in our reports are simple and free."},
         {"icon": "lock", "title": "Your details stay private",
-         "text": "No sign-up, no advertising, no tracking. Free kundlis are "
+         "text": "No sign-up, no ads on the site, no tracking. Free kundlis are "
                  f"deleted after {KEEP_DAYS} days, unless you order a report."},
         open_source,
     ]

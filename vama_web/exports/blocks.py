@@ -28,6 +28,17 @@ LEAST_WIDTH = 130
 # A phone page takes a table with many columns up to this share of its width:
 # a little over 1, so that one long cell may take a second line.
 ONE_LINE_ROOM = 1.06
+# On the narrow phone page a very long table with short cells becomes one
+# slim card of two lines for each row (slim_cards). Full cards, with the name
+# of the column before every cell, would fill dozens of pages: 36 for the 254
+# cities and 11 for the 60 months. A table of up to three dozen rows keeps the
+# full cards, which need no key.
+SLIM_FROM_ROWS = 40
+SLIM_LONGEST_CELL = 60
+# The line that names the columns comes again after this many slim cards,
+# about once on every page.
+SLIM_LEGEND_EVERY = 12
+DOT = " \u00b7 "
 # A table up to this height is never split over two pages.
 WHOLE_TABLE = 110
 # When a box goes on on the next page, each part is at least this high.
@@ -604,6 +615,52 @@ def row_cards(head: list[str], rows: list[list[str]]) -> list[Flowable]:
     if cards:
         cards[-1].after = 14
     return cards
+
+
+def reads_slim(rows: list[list[str]]) -> bool:
+    """Takes the rows of a table. Tells whether slim cards suit it: many
+    rows, every cell short, and no cell empty before the last column, so
+    that the cells of a card always stand in the order of the columns."""
+    if len(rows) < SLIM_FROM_ROWS:
+        return False
+    for row in rows:
+        if any(len(str(cell)) > SLIM_LONGEST_CELL for cell in row):
+            return False
+        if not all(str(cell).strip() for cell in row[:-1]):
+            return False
+    return True
+
+
+def slim_legend(head: list[str]) -> TextBlock:
+    """Takes the head of a table. Gives the line that says what a slim card
+    holds, such as "Each card: Month, then Support, Score and Hours."."""
+    rest = DOT.join(plain(name) for name in head[1:])
+    return rich_text(
+        f"Each card: {bold(head[0])}, then {rest}.", "card legend"
+    )
+
+
+def slim_cards(head: list[str], rows: list[list[str]]) -> list[Flowable]:
+    """Takes the texts of a long table with short cells. Gives one slim card
+    for each row.
+
+    The first cell is the title of the card. The other cells follow in one
+    line, in the order of the columns and without their names. A line before
+    the first card names the columns, and comes again every
+    SLIM_LEGEND_EVERY cards. An empty last cell is left out.
+    """
+    blocks: list[Flowable] = []
+    for number, row in enumerate(rows):
+        if number % SLIM_LEGEND_EVERY == 0:
+            blocks.append(slim_legend(head))
+        lines = [rich_text(bold(row[0]), "strong cell")]
+        rest = [plain(cell) for cell in row[1:] if str(cell).strip()]
+        if rest:
+            lines.append(rich_text(DOT.join(rest), "cell"))
+        blocks.append(Box(lines, PAPER, padding=6, after=4))
+    if rows:
+        blocks[-1].after = 14
+    return blocks
 
 
 def side_by_side(

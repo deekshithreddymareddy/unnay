@@ -183,6 +183,8 @@ def styles() -> dict[str, ParagraphStyle]:
         style("head cell", BOLD, 9, 12, WHITE),
         style("right head cell", BOLD, 9, 12, WHITE, alignment=2),
         style("note", BODY, 9, 12.4, MUTED),
+        style("card legend", BODY, 9, 12.4, MUTED, spaceBefore=4,
+              spaceAfter=4, keepWithNext=1),
         style("closing note", BODY, 9, 12.4, MUTED, spaceBefore=8),
         style("right note", BODY, 9.5, 13.5, MUTED, alignment=2),
         style("tiny cell", BODY, 9, 12.5),

@@ -164,7 +164,7 @@
   {% if referrals %}
   <div class="owner-table wide" role="region" aria-label="Links, scrolls sideways on a small screen" tabindex="0">
     <table>
-      <thead><tr><th scope="col">Link</th><th scope="col" class="number">Visits</th><th scope="col" class="number">Kundlis</th><th scope="col" class="number">Order pages</th><th scope="col" class="number">Payments done</th><th scope="col" class="number">Sales, {{ days }} days</th><th scope="col" class="number">Sales, since the start</th></tr></thead>
+      <thead><tr><th scope="col">Link</th><th scope="col" class="number">Visits</th><th scope="col" class="number">Kundlis</th><th scope="col" class="number">Free answers</th><th scope="col" class="number">Order pages</th><th scope="col" class="number">Payments done</th><th scope="col" class="number">Sales, {{ days }} days</th><th scope="col" class="number">Sales, since the start</th></tr></thead>
       <tbody>
         {% for line in referrals %}
         <tr>
@@ -172,6 +172,7 @@
             <form method="post" action="{{ url_for('owner_links', key=owner_key) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="code" value="{{ line.code }}"><button class="link-button" name="action" value="close" aria-label="Close the link {{ line.code }}">Close</button></form>{% endif %}</th>
           <td class="number">{{ line.visits }}</td>
           <td class="number">{{ line.kundli }}</td>
+          <td class="number">{{ line.answers }}</td>
           <td class="number">{{ line.orders }}</td>
           <td class="number">{{ line.done }}</td>
           <td class="number">{{ line.sold }}<small>{{ line.money|rupees }}</small></td>
@@ -181,7 +182,7 @@
       </tbody>
     </table>
   </div>
-  <p class="hint">Visits count who came in through the link, once until they close their browser. Your own clicks in this browser do not count: to try a link, open it in a private window. Kundlis and orders count those who came with the code in the link or in its cookie, which lasts 30 days. Payouts are made by hand, after the refund window. Each partner must label their posts as an ad or affiliate link.</p>
+  <p class="hint">Visits count who came in through the link, once until they close their browser. Your own clicks in this browser do not count: to try a link, open it in a private window. Kundlis, free answers and orders count those who came with the code in the link or in its cookie, which lasts 30 days. A free answer is the answer page of a free tool, such as the marriage check. Payouts are made by hand, after the refund window. Each partner must label their posts as an ad or affiliate link.</p>
   <p class="hint">To lead people straight to a free tool, open that tool, copy its address and put the end of your link behind it, such as <code>/when-will-i-marry?ref=DIWALI-REEL</code>.</p>
   {% else %}
   <p>No links yet.</p>

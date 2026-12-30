@@ -21,8 +21,8 @@ from .birth_pages import (
 )
 from .blocks import (
     Box, ContentsLine, Heading, Picture, bold, fits_the_phone, line_box,
-    note_box, plain, planet_picture, rich_text, row_cards, side_by_side,
-    table_blocks, tag, text,
+    note_box, plain, planet_picture, reads_slim, rich_text, row_cards,
+    side_by_side, slim_cards, table_blocks, tag, text,
 )
 from .chapters import (
     ChapterTop, boxes_in_least_room, cards_blocks, found_box, section_boxes,
@@ -487,13 +487,15 @@ def add_table(writer: Writer, table: dict) -> None:
 
     On the narrow phone page, a table with more than three columns becomes
     one small card for each row, so that nobody has to zoom. One with short
-    cells, such as "Yes" and "No", stays a table.
+    cells, such as "Yes" and "No", stays a table. A long one, such as the 60
+    months, gets slim cards of two lines, or it would fill a dozen pages.
     """
     if (
         writer.layout.is_narrow and len(table["head"]) > MOST_PHONE_COLUMNS
         and not fits_the_phone(table["head"], table["rows"], writer.width)
     ):
-        writer.add(*row_cards(table["head"], table["rows"]))
+        cards = slim_cards if reads_slim(table["rows"]) else row_cards
+        writer.add(*cards(table["head"], table["rows"]))
         return
     # A table marked "whole" (such as the ten dates) stays on one page.
     writer.add(*table_blocks(

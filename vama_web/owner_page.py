@@ -313,6 +313,7 @@ def by_referral(
             "link": f"{address}/?{REF_FIELD}={code}",
             "visits": counted[ARRIVAL],
             "kundli": counted[KUNDLI],
+            "answers": counted[RESULT],
             "orders": counted[ORDER],
             "done": counted[PAYMENT_DONE],
             "sold": len(sold),

@@ -4,6 +4,7 @@ import re
 
 import pytest
 from test_owner_stats import BROWSER, KEY, counted, shop, table  # noqa: F401
+from test_web_shop import BIRTH
 
 from vama_web.arrivals import SOURCES, source_of, source_of_site
 from vama_web.counts import ARRIVAL
@@ -129,6 +130,38 @@ def test_the_owner_makes_uses_and_closes_a_link(shop):  # noqa: F811
         shop, action="close", code="DIWALI-REEL")
     for wrong in ("", "ab", "two words", "x" * 30, "<b>"):
         assert "Nothing was made" in press(shop, action="make", code=wrong)
+
+
+def test_an_ad_link_to_a_free_tool_counts_each_step(shop):  # noqa: F811
+    """Two ads lead to the same free tool, each with a link of its own. The
+    owner sees per link who came, who got the answer and who went on to an
+    order page."""
+    for code in ("META-1", "META-2"):
+        assert "The link is ready" in press(shop, action="make", code=code)
+    head = BROWSER | {"User-Agent": INSTAGRAM, "Sec-Fetch-Site": "none"}
+    visitor = shop.app.test_client()
+    # The ad's own click id comes with the link.
+    asked = visitor.get("/when-will-i-marry?ref=META-1&fbclid=abc",
+                        headers=head).get_data(as_text=True)
+    assert 'name="ref" value="META-1"' in asked
+    answer = visitor.post("/when-will-i-marry", headers=head,
+                          data=BIRTH | {"ref": "META-1"})
+    form = answer.get_data(as_text=True).split(
+        'action="/order/from-tool"')[1].split("</form>")[0]
+    fields = dict(re.findall(r'name="([\w-]+)" value="([^"]*)"', form))
+    assert fields["ref"] == "META-1"
+    assert visitor.post("/order/from-tool", data=fields,
+                        headers=head).status_code == 303
+    # The other ad brought somebody who only looked.
+    new_visitor(shop)("/when-will-i-marry?ref=META-2", headers=head)
+
+    page = shop.page(f"/owner/stats?key={KEY}")
+    rows = table(page, "codes-title")
+    assert rows["Link"][:4] == [
+        "Visits", "Kundlis", "Free answers", "Order pages"]
+    numbers = {name.split()[0]: cells[:5] for name, cells in rows.items()}
+    assert numbers["META-1"] == ["1", "0", "1", "1", "0"]
+    assert numbers["META-2"] == ["1", "0", "0", "0", "0"]
 
 
 def test_the_links_need_the_key(shop):  # noqa: F811

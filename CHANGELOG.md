@@ -4,6 +4,15 @@
 
 The first public version.
 
+- PDF for phones: the two very long tables (254 cities in Places and Travel,
+  60 months in the Career Report) are now one small card of two lines per
+  row, with a line above every twelve cards that says what a card holds.
+  Places and Travel has 138 phone pages instead of 151.
+- Owner's page, "Your links": new column "Free answers", so that a link to a
+  free tool shows how many visitors got the answer.
+- Privacy page: says that the site shows no advertising and holds no code of
+  an advertising company, and that the site itself may be advertised
+  elsewhere.
 - New file `Start Unnay Astro.bat`: a double click starts the site on a
   Windows computer and opens it in the browser.
 - All reports with dates: where a strongest or next strongest stretch holds

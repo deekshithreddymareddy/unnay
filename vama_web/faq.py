@@ -69,7 +69,8 @@ def questions_and_answers(ai_writes: bool, sales_on: bool) -> list[dict]:
                 "They are saved so that your private link keeps working. A "
                 f"free kundli is deleted after {KEEP_DAYS} days, unless you "
                 "start an order for it. There is no sign-up, no advertising "
-                "and no visitor tracking, and we do not sell details."
+                "on the site and no visitor tracking, and we do not sell "
+                "details."
             ),
             "link": "privacy", "link_text": "Read the privacy page",
         },

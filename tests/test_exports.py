@@ -27,7 +27,10 @@ from vama_web.bundle import BUNDLE_ID
 from vama_web.exports import (
     kundli_pdf, look, report_file, report_pdf, scene_art, share_image,
 )
-from vama_web.exports.blocks import fits_the_phone, wanted_widths
+from vama_web.exports.blocks import (
+    DOT, SLIM_FROM_ROWS, SLIM_LEGEND_EVERY, SLIM_LONGEST_CELL, Box,
+    fits_the_phone, reads_slim, slim_cards, wanted_widths,
+)
 from vama_web.exports.chapters import PETALS, ChapterTop
 from vama_web.exports.flow import Kept
 from vama_web.exports.pages import (
@@ -553,10 +556,90 @@ def test_phone_tables_become_cards_with_every_cell(chart, reports):
     )
     for item in wide:
         head = item["table"]["head"]
+        if reads_slim(item["table"]["rows"]):
+            continue
         for row in item["table"]["rows"]:
             for name, cell in zip(head[1:], row[1:]):
                 if cell.strip():
                     assert squeeze(f"{name}: {cell}") in found, (name, cell)
+
+
+def long_table(rows: int) -> tuple[list[str], list[list[str]]]:
+    """Takes a number of rows. Gives a table of cities with short cells."""
+    head = ["City", "Country", "Closest line", "Distance"]
+    return head, [
+        [f"City {number}", "India", "Venus rising line, for love",
+         f"{number * 10} km"]
+        for number in range(1, rows + 1)
+    ]
+
+
+def test_only_a_very_long_table_with_short_cells_reads_slim():
+    head, rows = long_table(SLIM_FROM_ROWS)
+    assert reads_slim(rows)
+    assert not reads_slim(rows[1:])
+    # One long cell needs its own line under the name of its column.
+    long_cell = [list(row) for row in rows]
+    long_cell[5][2] = "x" * (SLIM_LONGEST_CELL + 1)
+    assert not reads_slim(long_cell)
+    # An empty cell in the middle would move the later cells one place up.
+    gap = [list(row) for row in rows]
+    gap[7][1] = ""
+    assert not reads_slim(gap)
+    # The last cell may be empty, like a month without a move in the sky.
+    open_end = [list(row) for row in rows]
+    open_end[7][-1] = " "
+    assert reads_slim(open_end)
+
+
+def test_a_slim_card_holds_a_row_in_two_lines():
+    head, rows = long_table(SLIM_FROM_ROWS)
+    rows[1][-1] = ""
+    blocks = slim_cards(head, rows)
+    cards = [block for block in blocks if isinstance(block, Box)]
+    legends = [block for block in blocks if not isinstance(block, Box)]
+    assert len(cards) == len(rows)
+    # The line that names the columns comes again about once a page.
+    assert len(legends) == -(-len(rows) // SLIM_LEGEND_EVERY)
+    assert blocks.index(legends[1]) == SLIM_LEGEND_EVERY + 1
+    for legend in legends:
+        assert legend.getPlainText() == (
+            "Each card: City, then Country \u00b7 Closest line \u00b7 Distance."
+        )
+    first, second = cards[0].blocks, cards[1].blocks
+    assert [line.getPlainText() for line in first] == [
+        "City 1", "India \u00b7 Venus rising line, for love \u00b7 10 km",
+    ]
+    # The empty last cell is left out, and no dot is left behind.
+    assert second[1].getPlainText() == (
+        "India \u00b7 Venus rising line, for love"
+    )
+    assert DOT.strip() == "\u00b7"
+
+
+def test_the_60_months_get_slim_cards_on_the_phone(chart, reports):
+    """Every month is still there with all its cells, the columns are named
+    on the page, and the short tables keep their full cards."""
+    report = reports["career"]
+    months = next(item["table"] for item in report.sections
+                  if item["heading"] == "All 60 months")
+    assert reads_slim(months["rows"])
+    found = whole_text(
+        report_pdf([report], chart, "", TODAY, layout="phone")
+    )
+    legend = squeeze(
+        f"Each card: {months['head'][0]}, then "
+        f"{DOT.join(months['head'][1:])}."
+    )
+    assert found.count(legend) == -(-60 // SLIM_LEGEND_EVERY)
+    for row in months["rows"]:
+        rest = DOT.join(cell for cell in row[1:] if cell.strip())
+        assert squeeze(f"{row[0]}{rest}") in found, row
+    # No card of this table names a column before its cell any more.
+    assert squeeze(f"{months['head'][3]}:") not in found
+    # The wide page keeps the table: its head stands there once per page.
+    wide = whole_text(report_pdf([report], chart, "", TODAY))
+    assert "Eachcard:" not in wide
 
 
 def test_a4_stays_the_default(chart, reports):

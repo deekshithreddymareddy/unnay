@@ -292,11 +292,11 @@ def test_the_page_adds_up_steps_and_sales(shop):
     del codes["Link"]
     [(code, numbers)] = codes.items()
     assert code == "PRIYA Priya, Instagram http://localhost/?ref=PRIYA Close"
-    # Visits, kundlis, order pages and payments done; then the sales of the
-    # period and since the start. Everything after the first kundli has the
-    # cookie.
+    # Visits, kundlis, answers of free tools, order pages and payments done;
+    # then the sales of the period and since the start. Everything after the
+    # first kundli has the cookie.
     sold = rupees_text(2 * spouse.price + 99900)
-    assert numbers == ["1", "2", "5", "4", f"3 {sold}", f"3 {sold}"]
+    assert numbers == ["1", "2", "0", "5", "4", f"3 {sold}", f"3 {sold}"]
 
     funnel = table(page, "funnel-title")
     assert list(funnel) == ["Step", *EVENTS.values()]
@@ -388,4 +388,21 @@ def test_the_privacy_page_explains_codes_and_counts(shop):
     assert "30 days" in page
     assert "daily totals" in page
     assert "no internet address" in page
+
+
+def test_the_privacy_page_is_true_while_advertisements_run(shop):
+    """An advertisement on another website leads here by a link with a code.
+    The page says so, and the site still loads nothing from anybody else."""
+    answer = shop.client.get("/privacy")
+    page = " ".join(answer.get_data(as_text=True).split())
+    assert "We show no advertising on this site" in page
+    assert "We may advertise" in page and "on other websites and apps" in page
+    assert "or one of our own advertisements" in page
+    # Nothing of an advertising company can run or be loaded here.
+    rules = answer.headers["Content-Security-Policy"]
+    for part in ("script-src 'self'", "img-src 'self'", "connect-src 'self'"):
+        assert part in rules
+    # The short promises elsewhere say the same thing.
+    assert "no ads on the site" in shop.page("/")
+    assert "do not use advertising" not in page
 
