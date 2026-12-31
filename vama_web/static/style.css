@@ -126,8 +126,8 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 /* Seen only when it is reached with the keyboard. */
 .skip { position: absolute; left: 1rem; top: -4rem; z-index: 20; padding: .6rem 1rem; border-radius: var(--round-small); background: var(--night); color: #fff; font-weight: 600; }
 .skip:focus { top: .5rem; }
-.top { background: #fff; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 4rem; padding: .5rem var(--side); }
-.top nav { display: flex; gap: clamp(.8rem, 3vw, 1.75rem); }
+.top { background: #fff; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 .75rem; min-height: 4rem; padding: .5rem var(--side); }
+.top nav { display: flex; flex-wrap: wrap; gap: 0 clamp(.8rem, 3vw, 1.75rem); }
 .top a { display: inline-flex; align-items: center; min-height: 2.75rem; white-space: nowrap; }
 .top nav a { color: var(--ink); font-size: 1rem; font-weight: 600; text-decoration: none; }
 .top nav a:hover { color: var(--primary); }
@@ -257,7 +257,7 @@ select { appearance: none; padding-right: 2rem; background-image: linear-gradien
 .coordinates summary, .as-list summary { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; font-weight: 600; }
 .coordinates > * + * { margin-top: .45rem; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; position: relative; }
-.pair input, .chart > input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pair input, .kundli-parts > input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .pair label { display: grid; place-items: center; min-height: 3rem; border: 1px solid var(--field); background: var(--input); font-weight: 600; cursor: pointer; }
 .pair label:first-of-type { border-radius: 8px 0 0 8px; border-right: 0; }
 .pair label:last-of-type { border-radius: 0 8px 8px 0; }
@@ -330,14 +330,14 @@ main:has(#style-south:checked, .pick-south:checked) :is(.take-away, .by-style) .
 .kept li a { flex: 1; display: flex; align-items: center; min-height: 2.75rem; font-weight: 600; overflow-wrap: anywhere; }
 .text-button { min-height: 2.75rem; padding: 0 .3rem; border: 0; background: none; color: var(--muted); font: inherit; font-size: var(--size-small); text-decoration: underline; cursor: pointer; }
 
-.chart { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.kundli-parts { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .styles { display: flex; flex-wrap: wrap; gap: .5rem; }
 .styles label { display: inline-grid; place-items: center; min-height: 2.75rem; padding: 0 .9rem; border: 1px solid var(--field); border-radius: 99px; background: var(--raised); font-weight: 600; cursor: pointer; }
 .styles label:hover { border-color: var(--primary); }
 /* The switch is reached with Tab through its hidden radio: the whole pill comes into view. */
-.chart > input { scroll-margin: 7.75rem 0 4rem; }
+.kundli-parts > input { scroll-margin: 7.75rem 0 4rem; }
 .chart-sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; align-content: start; }
-.chart-sheet > h2 { margin: 0; }
+.chart-sheet > h2, .chart-sheet > h3 { margin: 0; }
 .chart-frame { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; width: 100%; max-width: 34rem; margin: 0 auto; }
 .chart-frame > svg { grid-area: 1 / 1; width: 100%; }
 /* The border needs room, so phones show the chart alone. */
@@ -349,6 +349,8 @@ main:has(#style-south:checked, .pick-south:checked) :is(.take-away, .by-style) .
 .pick-north:checked ~ .chart-row .north, .pick-south:checked ~ .chart-row .south { display: block; }
 .chart-notes { display: grid; gap: .5rem; align-content: start; }
 .chart-notes p { max-width: 60ch; }
+/* A wide table moves sideways in its own box when the letters are very large. */
+.chart-notes > .as-list, .question > .as-list { overflow-x: auto; }
 .as-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .3rem 0; border-top: 1px solid var(--line); }
 .house { fill: var(--house); stroke: var(--primary); stroke-width: 1.6; stroke-linejoin: round; }
 .house.lagna { fill: var(--lagna); }
@@ -393,7 +395,7 @@ main:has(#style-south:checked, .pick-south:checked) :is(.take-away, .by-style) .
 .now strong { font: 600 1.375rem/1.15 var(--display); display: block; }
 .dashas { margin-top: .5rem; }
 .dashas details { border-top: 1px solid var(--line); }
-.dashas summary { display: flex; align-items: center; gap: .7rem; min-height: 3.25rem; }
+.dashas summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .7rem; min-height: 3.25rem; }
 .dashas .planet { width: 2rem; height: 2rem; }
 .dashas summary small { color: var(--muted); font-size: var(--size-small); }
 .dashas summary span, .dashas li span { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
@@ -448,16 +450,13 @@ html:has(.sections) { scroll-padding-top: 4.5rem; }
 .dashas details[open] > ul, .cycles details[open] > dl, .faq details[open] > p, .asked details[open] > .answer, .coordinates[open] > .row, .as-list[open] > ul { animation: appear .25s ease-out; }
 
 /* Free questions */
-.questions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-.questions > .hint { margin-top: -.9rem; }
 .question, .question > div:not(.now) { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; align-content: start; }
 .why { padding: .9rem 1rem; border-radius: var(--round-small); background: var(--paper); }
 .why h4 { margin-top: 0; }
-/* On the kundli page the reasons can be folded, and fold.js does it on phones. */
+/* On the kundli page fold.js folds the reasons. */
 details.why > summary { display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; margin-block: -.5rem; }
 details.why > summary h4 { margin: 0; }
 details.why > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; padding-top: .9rem; }
-.question > h3 { font-size: 1.375rem; }
 .question h4 { margin: .3rem 0 -.4rem; font: 600 1.125rem/1.2 var(--display); }
 .question p { max-width: 70ch; }
 .question .deeper { max-width: none; }
@@ -548,7 +547,7 @@ details.why > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: .
 .found strong { display: block; color: var(--gold-ink); font-size: var(--size-small); }
 @media (max-width: 39.99rem) {
   /* Twelve parts of the free kundli, by name. */
-  .tools.brief-tools { grid-template-columns: repeat(2, minmax(min-content, 1fr)); gap: .8rem .75rem; padding-inline: .9rem; }
+  .tools.brief-tools { grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr)); gap: .8rem .75rem; padding-inline: .9rem; }
   .brief-tools li { gap: .55rem; }
   .brief-tools p { display: none; }
   .brief-tools h3 { font-size: 1rem; }
@@ -919,13 +918,13 @@ main:has(.pick-south:checked) .cover-chart .south { display: block; width: 94%; 
   .intro.short > *, .intro.short.beside > * { max-width: none; margin-inline: 0; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   /* Browsers move a whole grid to the next page instead of splitting it. */
-  main, .reading, .one-report, .report, .report section, .overview, .questions { display: block; }
-  main > *, .overview > *, .questions > *, .reading > *, .one-report > *, .report section > * { margin-bottom: .9rem; }
+  main, .reading, .one-report, .report, .report section, .overview, .kundli-parts, .with-planets { display: block; }
+  main > *, .overview > *, .kundli-parts > *, .lines > *, .reading > *, .one-report > *, .report section > * { margin-bottom: .9rem; }
   .report section { margin-bottom: 1.4rem; }
   .one-report > * + * { margin-top: 0; }
   .window, .ai-label, .year, .yoga-bars li, .from-chart, tr, figure, .facts, .panchang, .chart-sheet, .planets li, .key-points, .focus li, .rows li, .why, .notes { break-inside: avoid; }
   /* Two charts fit side by side, and no chart is larger than half a page. */
-  .chart, .chart-row:not(.one) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chart-row:not(.one) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .chart-frame, .chart-row.one .chart-frame { max-width: 9cm; }
   .planet-details, .deeper { display: none; }
   .dashas .current > summary { margin: 0; }
@@ -971,18 +970,15 @@ main:has(.pick-south:checked) .cover-chart .south { display: block; width: 94%; 
   .hero p { margin-inline: 0; }
   /* On a low screen the whole wheel is still in view. */
   .sky { max-width: clamp(15rem, 100vh - 22.5rem, 24rem); justify-self: center; }
-  .chart { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .styles { grid-column: 1 / -1; }
+  /* The birth chart on the left, the same planets as a list on the right. */
+  .with-planets { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 2.5rem; }
+  .with-planets > h2 { grid-column: 1 / -1; }
+  .with-planets > #planets { grid-area: 2 / 2 / 4 / 3; }
   .tools, .reasons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sheet { padding: 1.75rem; }
   .facts div { padding: 1rem 1.5rem; }
   .brief div { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 1.5rem; }
-  .planets li { grid-template-columns: 2.75rem 12rem minmax(0, 1fr) 5rem; gap: 1.25rem; }
-  .where { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
-  .planets .where > span { color: var(--ink); font-size: inherit; }
-  /* A free answer: what it means on the left, the reasons on the right. */
-  .question { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
-  .question > h3, .question > .now, .question > .full, .question > .deeper, .question > .bars { grid-column: 1 / -1; }
+  .planets li { grid-template-columns: 2.75rem 6rem minmax(0, 1fr) auto; gap: .9rem; padding: .5rem 0; }
   .text th { width: 8.5rem; }
   .parts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.5rem; }
   .parts li { flex-direction: column; }
@@ -1010,7 +1006,7 @@ main:has(.pick-south:checked) .cover-chart .south { display: block; width: 94%; 
   .sky { grid-area: 1 / 2; }
   .hero p { grid-column: 1 / -1; max-width: none; margin: 0; font-size: var(--size-small); line-height: 1.4; }
   .still { grid-column: 1 / -1; justify-self: start; margin: 0; }
-  html:has(.sections) { scroll-padding-top: 7.75rem; }
+  html:has(.sections) { scroll-padding-top: 4.5rem; }
   .cycles summary > span:last-child { margin-left: 0; width: 100%; }
   .dashas summary small { display: none; }
   .top .wide { display: none; }
@@ -1103,7 +1099,42 @@ main:has(.pick-south:checked) .cover-chart .south { display: block; width: 94%; 
 .fold-button small { display: none; }
 /* A button does not take the font of its heading by itself. */
 .fold-button, .fold-button > span { font: inherit; color: inherit; text-align: inherit; }
+/* The kundli page: a card of lines (.lines). Each line names a part and shows
+   it after a tap, on every screen. */
+.lines > [data-fold] { margin: 0; border-top: 1px solid var(--line); padding-bottom: 1.25rem; }
+.lines > [data-fold] > h3 { margin: 0; font: 600 1.125rem/1.3 var(--body); padding-top: 1rem; }
+.lines > .hint + [data-fold], .lines > .more + [data-fold] { margin-top: .75rem; }
+.lines > [data-fold]:last-child:not(.folded) { padding-bottom: 0; }
+@media screen {
+  .lines .fold-button { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%; min-height: 3.5rem; padding: .4rem 0; border: 0; background: none; cursor: pointer; }
+  .lines .fold-button::after { content: ""; flex: none; width: .55rem; height: .55rem; margin: 0 .4rem 0 .2rem; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(2px) rotate(225deg); }
+  .lines .fold-button:hover > span { color: var(--primary); }
+  .lines .fold-button small { font: 400 var(--size-small)/1.35 var(--body); color: var(--muted); }
+  .lines > [data-fold]:has(> :first-child > .fold-button) > h3 { padding-top: 0; }
+  .lines > .folded { padding-bottom: 0; }
+  .lines > .folded > :not(:first-child) { display: none !important; }
+  .lines > .folded .fold-button[aria-expanded=false]::after { transform: translateY(-2px) rotate(45deg); }
+  .lines > .folded .fold-button[aria-expanded=false] small { display: block; }
+}
+@media screen and (min-width: 40rem) {
+  /* What the check found stands at the end of its line. */
+  .lines .fold-button > span { flex: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; }
+  .lines .fold-button small { text-align: right; }
+  .as-list li > span { text-align: right; }
+}
 @media screen and (max-width: 39.99rem) {
+  /* All dates of the dasha list begin at one edge. At the right edge a long
+     one broke in two, and the list looked like a zigzag. */
+  .dashas summary { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; padding-block: .4rem; }
+  .dashas summary .planet, .dashas summary::after { grid-row: 1 / 3; align-self: center; }
+  .dashas summary::after { grid-column: 3; }
+  .dashas summary strong { grid-area: 1 / 2; line-height: 1.25; }
+  .dashas summary span { grid-area: 2 / 2; }
+  .dashas ul { padding-right: 0; }
+  .dashas li, .parts li { display: grid; grid-template-columns: 4.75rem minmax(0, 1fr); gap: .5rem; align-items: baseline; }
+  .dashas summary span, .dashas li span { margin-left: 0; text-align: left; }
+  /* All parts of a kundli in one row. */
+  .sections { gap: 0 .5rem; justify-content: space-between; }
   .tabs { position: fixed; inset: auto 0 0; z-index: 7; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0 .25rem env(safe-area-inset-bottom); background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -4px 16px -8px var(--shadow); }
   .tabs a { display: grid; justify-items: center; align-content: center; gap: .1rem; min-height: 3.5rem; color: var(--muted); font-size: .8125rem; line-height: 1.2; font-weight: 600; text-decoration: none; white-space: nowrap; }
   .tabs svg { width: 1.45rem; height: 1.45rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -1125,6 +1156,12 @@ main:has(.pick-south:checked) .cover-chart .south { display: block; width: 94%; 
   .sheet.folded { padding-block: .55rem .5rem; }
   .sheet > :first-child > .fold-button { margin-block: -.3rem; }
   .sheet.folded > :first-child > .fold-button { margin-block: 0; }
+
+  /* The first page: the reasons to trust by name. The rules page has the rest. */
+  .reasons { grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr)); gap: 1rem .75rem; }
+  .reasons li { align-items: center; gap: .55rem; }
+  .reasons p { display: none; }
+  .reasons h3 { font-size: 1rem; }
 
   /* The first page: twelve questions in two columns, by name. */
   .question-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .75rem; padding: .7rem .9rem .5rem; }

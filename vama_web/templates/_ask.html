@@ -7,7 +7,7 @@
   <div class="asked">
     {% for item in asked %}
     {% set kind = kinds[item.report] %}
-    <details id="ask-{{ item.id }}"{% if loop.first %} open{% endif %}>
+    <details id="ask-{{ item.id }}">
       <summary>{{ item.question }}</summary>
       <div class="answer">
         {% if item.number and item.number_first %}

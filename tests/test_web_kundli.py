@@ -676,10 +676,8 @@ def test_unknown_wanted_report_is_ignored(shop_client):
 # --- Free questions --------------------------------------------------------
 
 def questions_part(page):
-    """Takes the kundli page. Gives only the Free questions section."""
-    return re.search(
-        r'<section class="questions".*?</section>', page, re.DOTALL
-    ).group()
+    """Takes the kundli page. Gives only the free checks of the chart."""
+    return page.split('id="questions"')[1].split('id="tables"')[0]
 
 
 def test_free_questions_come_after_dasha_and_before_reports(database):

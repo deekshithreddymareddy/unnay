@@ -26,14 +26,15 @@
 })();
 
 // Long pages are short on a phone: a part with data-fold shows only its heading
-// until it is tapped. Without this script, on wide screens and on paper every
-// part is open, so the page itself holds nothing back.
+// until it is tapped. On the kundli page this is so on every screen for the
+// parts in a card of lines (class "lines"), because all of them at once were
+// twenty screens. Without this script and on paper every part is open, and on
+// wide screens so are all others, so the page itself holds nothing back.
 //
 // The first child of such a part is its heading. The words in data-fold stand
 // beside the heading and say what is inside, such as "3 reports from ₹299".
 (() => {
-  if (!matchMedia("(max-width: 39.99rem)").matches) return;
-
+  const phone = matchMedia("(max-width: 39.99rem)").matches;
   const parts = [];
   const set = (part, open) => {
     part.classList.toggle("folded", !open);
@@ -46,7 +47,7 @@
     history.replaceState({ ...history.state, open }, "");
   };
 
-  for (const part of document.querySelectorAll("[data-fold]")) {
+  for (const part of document.querySelectorAll(phone ? "[data-fold]" : ".lines > [data-fold]")) {
     const heading = part.firstElementChild;
     if (!heading || !/^H[2-4]$/.test(heading.tagName)) continue;
     const button = document.createElement("button");

@@ -163,7 +163,7 @@
   {% endif %}
 </section>
 
-<section class="offers" aria-labelledby="free-title">
+<section class="offers" data-fold="{{ free_tools|length }} parts" aria-labelledby="free-title">
   <h2 id="free-title">What your free kundli holds</h2>
   <ul class="tools brief-tools">
     {% for tool in free_tools %}

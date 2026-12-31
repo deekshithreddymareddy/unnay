@@ -15,8 +15,9 @@ year:
 
 So a site that starts again reads them in a moment instead of working for a
 minute and a half while visitors wait. The version covers everything the
-dates depend on, so a change of a rule never shows dates of the old one. The
-files hold nothing about any person.
+dates depend on, so a change of a rule never shows dates of the old one. A
+change in the texts of the reports keeps the files. They hold nothing about
+any person.
 """
 
 import calendar
@@ -37,7 +38,9 @@ from vama.panchang import tithi_name
 from vama.waiting_times import EARLY, LATER, leo_part
 from vama.wedding_year import WEDDING, WeddingDay, month_reasons, wedding_year
 
-from .file_cache import files_hash, folders_in, remove_folder, write_whole
+from .file_cache import (
+    code_behind, files_in, folders_in, hash_of, remove_folder, write_whole,
+)
 
 log = logging.getLogger(__name__)
 
@@ -66,6 +69,8 @@ kept_lock = threading.Lock()
 PAUSE = 0.1
 
 DATES = "dates"
+# What the rules read besides code: old clocks, and where the planets are.
+DATA_FOLDERS = ("vama/data", "vama/ephe")
 # The packages that know the sky and the clocks.
 SKY_PACKAGES = ("pysweph", "tzdata")
 # Where the files are kept. None: nowhere, as in the tests and "python app.py".
@@ -184,11 +189,16 @@ def keep_files_in(folder: Path | None) -> None:
 
 @lru_cache(maxsize=1)
 def rules_version() -> str:
-    """Gives a short hash of all that decides the dates: the rules and data
-    in vama/, this file, and the packages for the sky and the clocks. Nothing
-    else in vama_web/ counts, so a new version of a page keeps the files."""
+    """Gives a short hash of all that decides the dates: the rules in vama/
+    that this file uses, their data, this file, and the packages for the sky
+    and the clocks. Nothing else counts, so a new version of a page or of a
+    report keeps the files."""
+    here = Path(__file__)
     packages = [f"{name} {version(name)}" for name in SKY_PACKAGES]
-    return files_hash(("vama",), Path(__file__).read_text("utf-8"), *packages)
+    return hash_of(
+        [*code_behind(here), *files_in(*DATA_FOLDERS)],
+        here.read_text("utf-8"), *packages,
+    )
 
 
 def year_file(place: Place, year: int) -> Path | None:

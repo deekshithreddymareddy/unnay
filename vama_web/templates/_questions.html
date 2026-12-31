@@ -1,4 +1,5 @@
-{# The four free questions on the kundli page. All answers come from rules. #}
+{# The free checks on the kundli page. All answers come from rules. The line of a
+   closed check already names its result. #}
 
 {# The line under each answer that points to the matching paid report, and says
    what the report adds. #}
@@ -15,11 +16,13 @@
 {% endif %}
 {% endmacro %}
 
-<section class="questions" id="questions" aria-labelledby="questions-title">
-  <h2 id="questions-title">Free answers</h2>
-  <p class="hint">Worked out from your chart by fixed rules. No AI is used here. Each answer is a tendency, not a prediction.{% if not adult %} This chart is for someone under 18, so read the life areas as ones that grow with age.{% endif %}</p>
+<section class="sheet lines" id="questions" aria-labelledby="questions-title">
+  <h2 id="questions-title">Checks of your chart</h2>
+  <p class="hint">Free. Tap a line to see why. No AI is used here. Each answer is a tendency, not a prediction.{% if not adult %} This chart is for someone under 18, so read the life areas as ones that grow with age.{% endif %}</p>
 
-  <article class="sheet question" id="question-dasha" data-fold>
+  {% include "_sade_sati.html" %}
+
+  <article class="question" id="question-dasha" data-fold="{% if questions.dasha %}{{ questions.dasha.maha.lord }} and {{ questions.dasha.antar.lord }}{% endif %}">
     <h3>What does my current dasha period mean for me?</h3>
     {% set answer = questions.dasha %}
     {% if answer %}
@@ -56,7 +59,7 @@
     {{ deeper(questions.dasha_report, "goes through your next five years of work, month by month") }}
   </article>
 
-  <article class="sheet question" id="question-strength" data-fold>
+  <article class="question" id="question-strength" data-fold="{{ questions.strength.ranking[0].names }}">
     <h3>Which is my strongest planet?</h3>
     {% set answer = questions.strength %}
     <div class="now">
@@ -121,7 +124,7 @@
     {{ deeper(questions.strength_report, "ranks the yogas of your chart by power and says when each one is active") }}
   </article>
 
-  <article class="sheet question" id="question-manglik" data-fold>
+  <article class="question" id="question-manglik" data-fold="{{ questions.manglik.result }}">
     <h3>Do I have Manglik dosha?</h3>
     {% set answer = questions.manglik %}
     <div>
@@ -157,7 +160,7 @@
     {{ deeper(questions.manglik_report, "checks Mars in both charts of a couple, next to the 36 gunas") }}
   </article>
 
-  <article class="sheet question" id="question-kala-sarpa" data-fold>
+  <article class="question" id="question-kala-sarpa" data-fold="{{ kala_sarpa.result }}">
     <h3>Is there a Kala Sarpa in my chart?</h3>
     {% set answer = kala_sarpa %}
     <div>
@@ -180,4 +183,29 @@
     </div>
     </details>
   </article>
+
+{% if remedies %}
+<section class="part" id="remedies" data-fold="{{ "Two small acts" if remedies|length > 1 else "One small act" }}, free to do" aria-labelledby="remedies-title">
+  <h3 id="remedies-title">Simple remedies</h3>
+  <p>Old astrology books answer a difficult time with small acts: the name of the planet, and some food given away.</p>
+  <div class="remedies">
+    {% for item in remedies %}
+    <article>
+      {{ planet(item.planet) }}
+      <div>
+        <h3>{{ item.planet }}</h3>
+        <p>{{ item.on_page }}</p>
+        {% if item.beside %}
+        <p class="hint">{{ item.beside }}</p>
+        {% endif %}
+        <p class="mantra"><span lang="sa">{{ item.mantra.script }}</span> <strong lang="sa-Latn">{{ item.mantra.latin }}</strong> <small>{{ item.mantra.meaning }}</small></p>
+        <p><strong>Say</strong> {{ item.say }}</p>
+        <p><strong>Give</strong> {{ item.give }}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="hint">This is tradition and optional, and nobody can promise a result. There is nothing to buy: no stone and no puja. <a href="{{ url_for('method', _anchor='method-remedies') }}">Where this comes from</a></p>
+</section>
+{% endif %}
 </section>

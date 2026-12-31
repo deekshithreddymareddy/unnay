@@ -34,6 +34,7 @@ day they were made or when their chart is deleted. cleanup.py calls it once a
 day. Samples of an older code version or of another day go too.
 """
 
+import ast
 import hashlib
 import json
 import logging
@@ -78,24 +79,69 @@ def code_version() -> str:
     site never sends a file drawn by an older one. Worked out once per
     process, which takes a fraction of a second.
     """
-    return files_hash(CODE_FOLDERS)
+    return hash_of(files_in(*CODE_FOLDERS))
 
 
-def files_hash(folders: tuple[str, ...], *more: str) -> str:
-    """Takes folders of the project and more texts. Gives a short hash of
-    the code and data in the folders and of the texts."""
+def files_in(*folders: str) -> list[Path]:
+    """Takes folders of the project. Gives the files of code and data in
+    them."""
+    return [
+        path for folder in folders
+        for path in sorted((PROJECT / folder).rglob("*"))
+        if path.is_file()
+        and not set(path.relative_to(PROJECT).parts) & SKIPPED_PARTS
+        and path.suffix not in (".pyc", ".db")
+    ]
+
+
+def code_behind(start: Path) -> list[Path]:
+    """Takes a Python file of the project. Gives the files of vama/ that it
+    imports, that those import, and so on, and the packages they are in."""
+    found: set[Path] = set()
+    open_files = [start]
+    while open_files:
+        path = open_files.pop()
+        for node in ast.walk(ast.parse(path.read_text("utf-8"))):
+            for imported in imported_files(path, node):
+                if imported not in found:
+                    found.add(imported)
+                    open_files.append(imported)
+    return sorted(found)
+
+
+def imported_files(path: Path, node: ast.AST) -> set[Path]:
+    """Takes a file and a piece of its code. Gives the files of vama/ that
+    the piece imports, with the __init__.py of each package on the way."""
+    if isinstance(node, ast.Import):
+        names = [name.name for name in node.names]
+    elif isinstance(node, ast.ImportFrom):
+        package = path.relative_to(PROJECT).parent.parts
+        above = package[:len(package) - node.level + 1] if node.level else ()
+        base = ".".join((*above, *([node.module] if node.module else [])))
+        # "from . import sky" takes a file, "from .sky import moon" a name.
+        names = [base, *(f"{base}.{name.name}" for name in node.names)]
+    else:
+        return set()
+    files = set()
+    for name in names:
+        parts = name.split(".")
+        if parts[0] != "vama":
+            continue
+        files.add((PROJECT / Path(*parts)).with_suffix(".py"))
+        files |= {PROJECT / Path(*parts[:end]) / "__init__.py"
+                  for end in range(1, len(parts) + 1)}
+    return {file for file in files if file.is_file()}
+
+
+def hash_of(paths: list[Path], *more: str) -> str:
+    """Takes files of the project and more texts. Gives a short hash of all
+    of them."""
     digest = hashlib.sha256()
     for text in more:
         digest.update(text.encode() + b"\0")
-    for folder in folders:
-        for path in sorted((PROJECT / folder).rglob("*")):
-            parts = set(path.relative_to(PROJECT).parts)
-            if not path.is_file() or parts & SKIPPED_PARTS:
-                continue
-            if path.suffix in (".pyc", ".db"):
-                continue
-            digest.update(path.relative_to(PROJECT).as_posix().encode())
-            digest.update(path.read_bytes())
+    for path in paths:
+        digest.update(path.relative_to(PROJECT).as_posix().encode())
+        digest.update(path.read_bytes())
     return digest.hexdigest()[:12]
 
 

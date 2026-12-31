@@ -250,7 +250,7 @@ def test_the_remedy_of_the_kundli_page_agrees_with_its_point_table(shop):
     further down called Venus the weakest, with no word on why."""
     page = unescape(shop.page(shop.kundli()))
     assert "<span>Weakest</span><strong>Venus</strong>" in page
-    remedies = page.split('<section class="sheet" id="remedies"')[1]
+    remedies = page.split('id="remedies"')[1]
     remedies = remedies.split("</section>")[0]
     assert "Mercury has the least strength: 94% of what" in remedies
     assert (

@@ -150,15 +150,48 @@ def test_all_chart_text_is_at_least_12_pixels(open_home, width):
         assert min(sizes) >= 12, (style, min(sizes))
 
 
-def test_charts_are_side_by_side_on_desktop_only(open_home):
+def test_the_planets_stand_beside_the_chart_on_desktop_only(open_home):
     page = open_home(DESKTOP)
     open_kundli(page)
-    first, second = box(page, "#d1"), box(page, "#d9")
-    assert first["y"] == second["y"]
-    assert first["x"] + first["width"] < second["x"]
+    chart, planets = box(page, "#d1 .chart-frame"), box(page, "#planets")
+    assert chart["x"] + chart["width"] < planets["x"]
+    assert planets["y"] < chart["y"] + 40
     page.set_viewport_size({"width": PHONE, "height": HEIGHT})
-    first, second = box(page, "#d1"), box(page, "#d9")
-    assert first["y"] + first["height"] < second["y"]
+    chart, planets = box(page, "#d1 .chart-frame"), box(page, "#planets")
+    assert chart["y"] + chart["height"] < planets["y"]
+
+
+@pytest.mark.parametrize("width", [PHONE, 768, DESKTOP])
+def test_the_kundli_page_reads_from_top_to_bottom(open_home, width):
+    """The owner called the old page piled up and mixed: on a computer it had
+    twenty screens in two columns, all open (31 December 2026)."""
+    page = open_home(width)
+    open_kundli(page, folded=True)
+    parts = [box(page, f"#{name}") for name in (
+        "overview", "d1", "ask", "brief", "dasha", "questions", "tables",
+        "reports",
+    )]
+    for above, below in zip(parts, parts[1:]):
+        assert above["y"] + above["height"] <= below["y"]
+        assert abs(above["x"] - below["x"]) < 1
+    # All free parts together, from the birth details to the reports.
+    assert parts[-1]["y"] < 6.5 * HEIGHT
+
+
+def test_the_dates_of_the_dasha_list_begin_at_one_edge(open_home):
+    page = open_home(PHONE)
+    open_kundli(page)
+    page.locator(".dashas details").nth(1).locator("summary").click()
+    edges = page.evaluate("""() => [...document.querySelectorAll(
+      ".dashas details[open] li span, .parts li > span")].map((e) => {
+        const box = e.getBoundingClientRect();
+        const line = parseFloat(getComputedStyle(e).lineHeight);
+        return [e.closest("ul, ol").className, Math.round(box.left),
+                box.height < 1.5 * line];
+      })""")
+    assert len(edges) >= 18
+    assert [edge for edge in edges if not edge[2]] == []
+    assert len({(name, left) for name, left, _ in edges}) == 2
 
 
 def test_tapping_a_planet_shows_its_details(open_home):
@@ -281,15 +314,15 @@ def test_all_section_links_are_on_the_screen(open_home, width):
     page = open_home(width)
     open_kundli(page)
     links = page.locator(".sections a")
-    assert links.count() == 9
+    assert links.count() == 7
     rows = set()
-    for number in range(9):
+    for number in range(7):
         place = links.nth(number).bounding_box()
         assert place["x"] >= 0
         assert place["x"] + place["width"] <= width
         assert place["height"] >= 44
         rows.add(place["y"])
-    assert len(rows) <= 2
+    assert len(rows) == 1
     page.click(".sections >> text=Reports")
     page.wait_for_timeout(1200)
     bar = box(page, ".sections")
@@ -1091,16 +1124,16 @@ def test_price_and_button_share_a_line_on_a_phone(open_home, width, on_kundli):
             assert part["height"] >= 44
 
 
-def test_reasons_are_folded_on_a_phone_only(open_home):
-    for width, is_open in ((PHONE, False), (DESKTOP, True)):
-        page = open_home(width)
-        open_kundli(page)
-        reasons = page.locator("#questions details.why")
-        assert reasons.count() == 4
-        table = reasons.first.locator("table")
-        assert table.is_visible() == is_open
-        reasons.first.locator("summary").click()
-        assert table.is_visible() != is_open
+@pytest.mark.parametrize("width", [PHONE, DESKTOP])
+def test_reasons_open_with_a_tap(open_home, width):
+    page = open_home(width)
+    open_kundli(page)
+    reasons = page.locator("#questions details.why")
+    assert reasons.count() == 4
+    table = reasons.first.locator("table")
+    assert not table.is_visible()
+    reasons.first.locator("summary").click()
+    assert table.is_visible()
 
 
 def test_reasons_are_open_without_javascript(open_home):
@@ -1116,22 +1149,27 @@ def folded(page):
     return page.locator(".folded").count()
 
 
-def test_long_parts_are_folded_on_a_phone_only(open_home):
-    page = open_home(DESKTOP)
-    open_kundli(page, folded=True)
-    assert folded(page) == 0
-    assert page.locator("#d9 .north").is_visible()
+def test_long_parts_of_the_first_page_are_folded_on_a_phone_only(open_home):
+    assert folded(open_home(DESKTOP)) == 0
+    assert folded(open_home(PHONE)) > 0
 
-    page = open_home(PHONE)
+
+@pytest.mark.parametrize("width", [PHONE, DESKTOP])
+def test_long_parts_of_a_kundli_open_with_a_tap(open_home, width):
+    page = open_home(width)
     open_kundli(page, folded=True)
-    assert folded(page) > 0
-    planets = page.locator("[data-fold]:has(.planets)").last
-    assert not planets.locator(".planets").is_visible()
-    button = planets.locator(".fold-button").first
-    assert button.get_attribute("aria-expanded") == "false"
-    button.click()
-    assert planets.locator(".planets").is_visible()
-    assert button.get_attribute("aria-expanded") == "true"
+    assert not page.locator("#d9 .north").is_visible()
+    # The birth chart is open. On a phone its list of planets is not.
+    assert page.locator("#d1 .north").is_visible()
+    assert page.locator("#planets .planets").is_visible() == (width == DESKTOP)
+    # The line of a closed check already says what was found.
+    line = page.locator("#question-manglik .fold-button")
+    found = page.locator("#question-manglik .result").text_content()
+    assert line.locator("small").inner_text() == found
+    assert line.get_attribute("aria-expanded") == "false"
+    line.click()
+    assert page.locator("#question-manglik .result").is_visible()
+    assert line.get_attribute("aria-expanded") == "true"
 
 
 @pytest.mark.parametrize("on_kundli", [False, True])
@@ -1201,8 +1239,8 @@ def test_a_link_opens_the_folded_part_it_leads_to(open_home):
     page = open_home(PHONE)
     open_kundli(page, folded=True)
     assert not page.locator("#planets .planets").is_visible()
-    page.click(".sections >> text=Planets")
-    assert page.locator("#planets .planets").is_visible()
+    page.goto(page.url.split("#")[0] + "#planets")
+    playwright_api.expect(page.locator("#planets .planets")).to_be_visible()
     # The same from another page, and with the Back button.
     address = page.url.split("#")[0]
     page.goto("about:blank")

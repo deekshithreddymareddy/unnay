@@ -4,6 +4,14 @@
 
 The first public version.
 
+- The kundli page has one order from top to bottom on every screen: chart and
+  planets, seven questions, a summary, the dasha of now, checks whose line
+  already names the result, more charts. Long parts open with a tap.
+- On phones all dates of a dasha list begin at one edge, the links to the parts
+  of a kundli stand in one row, and the first page is shorter. No page is wider
+  than the screen when a phone is set to large letters.
+- The pages of good dates stay fast after an update that does not change the
+  rules of the dates.
 - Marriage reports for buyers under 21 name the legal age for a marriage in
   India, and Kundli Matching the day from which a young groom can marry.
 - Love or Arranged and Career: advice for buyers from 45 on fits their age.
