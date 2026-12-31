@@ -10,6 +10,10 @@ The first public version.
 - On phones all dates of a dasha list begin at one edge, the links to the parts
   of a kundli stand in one row, and the first page is shorter. No page is wider
   than the screen when a phone is set to large letters.
+- Find my report also takes the longer number of a payment, which a buyer who
+  lost the page may find in a message about it.
+- On phones no date or time in a table breaks in two, and the links below an
+  answer stand one per line.
 - The pages of good dates stay fast after an update that does not change the
   rules of the dates.
 - Marriage reports for buyers under 21 name the legal age for a marriage in

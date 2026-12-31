@@ -186,7 +186,7 @@ def test_the_page_of_each_rashi(database, rashi):
     check_wording(page)
     assert "None" not in page
     assert "Rahu Kaal:" in page and "Good for today:" in page
-    assert "Mon, 15 Mar" in page and "Sun, 21 Mar" in page
+    assert "Mon, 15\u00a0Mar" in page and "Sun, 21\u00a0Mar" in page
     assert f'href="/rashifal/2027/{rashi}"' in page
 
 
@@ -201,7 +201,7 @@ def test_the_day_begins_at_midnight_in_india(database):
 def test_the_last_day_of_the_year(database):
     site = site_at(database, 2026, 12, 31, 12)
     page = site.client.get("/rashifal/today/mesha").text
-    assert "Thu, 7 Jan" in page
+    assert "Thu, 7\u00a0Jan" in page
 
 
 def test_an_unknown_rashi_and_the_ways_in(site):

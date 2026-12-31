@@ -128,6 +128,8 @@
 /* The table of all scores (guna_meaning.html). */
 .free tr.current > * { background: var(--marigold-pale); }
 .free tr.current .tag { white-space: nowrap; }
+/* A period begins where the row above ends, so a phone leaves "From" out. */
+@media (max-width: 30rem) { .from-until :is(th, td):nth-child(2) { display: none; } }
 
 /* All free tools on one page (tool_list.html). */
 .free-list .note-line { margin-top: 1rem; padding: .9rem 1rem; border-radius: var(--round-small); background: var(--marigold-pale); }

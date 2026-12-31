@@ -34,7 +34,7 @@
     <thead><tr><th scope="col">Part</th><th scope="col">Yours</th><th scope="col">Holds for a birth from</th></tr></thead>
     <tbody>
       {% for row in answer.hours %}
-      <tr><th scope="row">{{ row.name }}</th><td>{{ row.value }}</td><td>{{ row.hours }}</td></tr>
+      <tr><th scope="row">{{ row.name }}</th><td>{{ row.value }}</td><td>{{ row.hours|whole }}</td></tr>
       {% endfor %}
     </tbody>
   </table>

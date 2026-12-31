@@ -11,6 +11,9 @@ import secrets
 ALPHABET = "23456789ABCDEFGHJKMNPQRSTVWXYZ"
 LENGTH = 8
 PREFIX = "VA"
+# A payment has the order number and this many random letters behind it, such
+# as VA-7K3M-9QX2-4F7HQ2XK9MPA (new_txnid in payments.py).
+PAYMENT_LETTERS = 12
 
 CODE_SHAPE = re.compile(f"[{ALPHABET}]{{{LENGTH}}}")
 # Spaces and every kind of hyphen that a phone may write.
@@ -39,13 +42,18 @@ def read_code(typed: str) -> str:
     """Takes a typed order number. Gives it as it is saved, or "" if it is bad.
 
     Small letters are fine, and "VA" and the hyphens can be left out. "Order
-    number" before it and a full stop after it do not matter.
+    number" before it and a full stop after it do not matter. The number of a
+    payment, which a message about it may show, gives its order number.
     """
     typed = WORDS_BEFORE.sub("", typed[:40].upper().strip())
     letters = SEPARATORS.sub("", SIGNS_AFTER.sub("", typed))
     # The length is checked too, because the random part can begin with VA.
     if len(letters) == len(PREFIX) + LENGTH and letters.startswith(PREFIX):
         letters = letters[len(PREFIX):]
+    elif len(letters) == len(PREFIX) + LENGTH + PAYMENT_LETTERS and (
+        letters.startswith(PREFIX)
+    ):
+        letters = letters[len(PREFIX):len(PREFIX) + LENGTH]
     if not CODE_SHAPE.fullmatch(letters):
         return ""
     return with_hyphens(letters)

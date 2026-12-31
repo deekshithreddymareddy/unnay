@@ -20,10 +20,10 @@
   {% for table in facts.tables %}
   <table class="pair-table">
     <caption>{% if facts.same %}Groom on the left, bride at the top{% else %}Groom {{ table.groom }}, bride {{ table.bride }}{% endif %}</caption>
-    <thead><tr><th scope="col">{{ "Groom" if facts.same else table.groom }}</th>{% for star in table.stars %}<th scope="col">{{ star }}</th>{% endfor %}</tr></thead>
+    <thead><tr><th scope="col">{{ "Groom" if facts.same else table.groom }}</th>{% for star in table.stars %}<th scope="col">{{ star|whole }}</th>{% endfor %}</tr></thead>
     <tbody>
       {% for row in table.rows %}
-      <tr><th scope="row">{{ row.star }}</th>{% for cell in row.cells %}<td><a{% if cell.best %} class="best"{% endif %} href="{{ url_for('star_match', groom=cell.groom, bride=cell.bride) }}" aria-label="{{ cell.words }}: {{ cell.total }}">{{ cell.total }}</a></td>{% endfor %}</tr>
+      <tr><th scope="row">{{ row.star|whole }}</th>{% for cell in row.cells %}<td><a{% if cell.best %} class="best"{% endif %} href="{{ url_for('star_match', groom=cell.groom, bride=cell.bride) }}" aria-label="{{ cell.words }}: {{ cell.total }}">{{ cell.total }}</a></td>{% endfor %}</tr>
       {% endfor %}
     </tbody>
   </table>

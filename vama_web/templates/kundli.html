@@ -258,7 +258,7 @@
   <p><strong>{{ time_check.answer }}</strong></p>
   <dl class="panchang">
     {% for row in time_check.rows %}
-    <div><dt>{{ row.name }}</dt><dd>{{ row.value }}<small>{{ row.hours }}</small></dd></div>
+    <div><dt>{{ row.name }}</dt><dd>{{ row.value }}<small>{{ row.hours|whole }}</small></dd></div>
     {% endfor %}
   </dl>
   <p class="hint">Each part stays the same for a birth between these two times. {{ time_check.dasha }}</p>

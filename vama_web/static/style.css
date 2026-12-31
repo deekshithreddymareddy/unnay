@@ -172,7 +172,7 @@ summary::-webkit-details-marker { display: none; }
 .birth .error.cleared { visibility: hidden; }
 .retro { color: var(--red); font-weight: 600; text-decoration: none; }
 /* The only button style. "quiet" is for the second choice next to a full one. */
-.button { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3rem; padding: .4rem 1.4rem; border: 0; border-radius: var(--round-small); background: var(--primary); color: var(--on-primary); font: 600 1.0625rem/1.2 var(--body); text-align: center; text-decoration: none; cursor: pointer; transition: background .15s, box-shadow .15s; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3rem; padding: .4rem 1.4rem; border: 0; border-radius: var(--round-small); background: var(--primary); color: var(--on-primary); font: 600 1.0625rem/1.2 var(--body); text-align: center; text-wrap: balance; text-decoration: none; cursor: pointer; transition: background .15s, box-shadow .15s; }
 .button:hover { background: var(--primary-lit); }
 .button .icon { width: 1.4rem; height: 1.4rem; padding: 0; background: none; box-shadow: none; stroke: currentColor; stroke-width: 2; }
 .button.wide { width: 100%; }
@@ -502,6 +502,8 @@ details.why > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: .
 .reasons p { line-height: 1.45; margin-top: .15rem; }
 .more { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
 .more a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+/* On a phone each link has its own line, not two here and one there. */
+@media (max-width: 30rem) { .more:has(> :nth-child(3)) { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; row-gap: 0; } }
 /* Links that stand alone have the colour of the buttons; inside a text they are underlined. */
 :is(.more, .card-foot, .deeper) a { color: var(--primary); text-decoration-color: rgb(161 29 59 / .35); text-decoration-thickness: 1px; }
 :is(.more, .card-foot, .deeper) a:hover { text-decoration-color: currentColor; }

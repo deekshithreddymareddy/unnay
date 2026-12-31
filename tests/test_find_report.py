@@ -12,7 +12,7 @@ from test_web_shop import CODE, Shop
 
 from vama_web.find_report import MOST_WRONG_TRIES, TRIES_WINDOW
 from vama_web.order_code import ALPHABET, new_code, read_code
-from vama_web.payments import TestPayments
+from vama_web.payments import TestPayments, new_txnid
 from vama_web.rate_limit import DEFAULT_LIMITS, WINDOW
 
 BORN = {"day": "1", "month": "6", "year": "1995"}
@@ -73,6 +73,18 @@ def test_words_around_a_copied_number_do_not_matter(typed):
     assert read_code(typed) == "VA-7K3M-9QX2"
 
 
+def test_the_number_of_a_payment_gives_its_order_number():
+    """PayU knows a payment by the order number with 12 letters behind it. A
+    buyer who lost the page may have only that number, in a message."""
+    code = new_code()
+    number = new_txnid(code)
+    assert number.startswith(code) and len(number) == 25
+    for typed in (number, number.lower(), number.replace("-", ""),
+                  f"{number}."):
+        assert read_code(typed) == code
+    assert read_code(number[:-1]) == read_code(number + "A") == ""
+
+
 def test_nothing_is_guessed_between_two_numbers():
     assert read_code("VA-7K3M-9QX2 VA-7K3M-9QX3") == ""
 
@@ -103,7 +115,8 @@ def test_the_right_details_lead_to_the_order(shop):
     code = shop.saved(order).code
     page = shop.page("/find-report")
     assert 'action="/find-report"' in page and "Find my report" in page
-    for typed in (code, code.lower(), code[3:].replace("-", "")):
+    for typed in (code, code.lower(), code[3:].replace("-", ""),
+                  new_txnid(code)):
         response = ask(shop, typed)
         assert (response.status_code, response.location) == (303, order)
     response = ask(shop, code, day="01", month="06")

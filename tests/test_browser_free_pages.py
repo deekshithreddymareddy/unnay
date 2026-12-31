@@ -11,6 +11,7 @@ from test_web_all_pages import PUBLIC_PAGES
 
 FREE_PAGES = [path for path in PUBLIC_PAGES
               if not path.startswith("/sample-report")]
+BIG_PHONE = 412
 TOO_WIDE = "document.documentElement.scrollWidth - innerWidth"
 # Fills the birth form of the page like a visitor and sends it.
 SEND = """(birth) => {
@@ -64,6 +65,49 @@ def test_every_free_answer_fits(open_home, width):  # noqa: F811
         if page.evaluate(TOO_WIDE) > 0:
             wide.append(path)
     assert wide == []
+
+
+# Gives every date, time and span of a table that runs over two lines.
+IN_TWO = r"""() => {
+    const months = "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*";
+    const piece = new RegExp(
+        `\\d{1,2}\\s${months}(?:\\s\\d{4})?|${months}\\s\\d{4}` +
+        "|\\d{1,2}:\\d\\d\\s[AP]M", "g");
+    const found = [];
+    for (const cell of document.querySelectorAll("main :is(td, th, dd)")) {
+        const walk = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) for (const part of walk.currentNode.data.matchAll(piece)) {
+            const range = document.createRange();
+            range.setStart(walk.currentNode, part.index);
+            range.setEnd(walk.currentNode, part.index + part[0].length);
+            const tops = [...range.getClientRects()].map((box) => Math.round(box.top));
+            if (new Set(tops).size > 1) found.push(part[0]);
+        }
+    }
+    return found;
+}"""
+
+
+@pytest.mark.parametrize("path", [
+    "/mahadasha", "/kundli-without-birth-time", "/rashi-nakshatra",
+])
+def test_a_phone_breaks_no_date_in_two(open_home, path):  # noqa: F811
+    page = open_home(PHONE)
+    page.goto(page.url.rstrip("/") + path)
+    with page.expect_navigation():
+        page.evaluate(SEND, BIRTH | {"part": "day"})
+    page.evaluate("document.querySelectorAll('details').forEach((one) => { one.open = true; })")
+    assert page.locator("main table").count() > 0
+    assert page.evaluate(IN_TWO) == []
+
+
+def test_the_links_of_an_answer_stand_in_one_column(open_home):  # noqa: F811
+    """On a phone two stood in one row and one in the next."""
+    page = open_home(BIG_PHONE)
+    page.goto(page.url.rstrip("/") + "/bhakoot-dosha?groom=ashwini-2&bride=ashwini-2")
+    links = page.locator(".more").first.locator("a").evaluate_all(
+        "links => links.map((link) => Math.round(link.getBoundingClientRect().left))")
+    assert len(links) > 2 and len(set(links)) == 1
 
 
 def test_the_form_stands_at_the_top_of_a_wide_screen(open_home):  # noqa: F811

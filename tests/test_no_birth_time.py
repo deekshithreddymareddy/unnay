@@ -76,8 +76,8 @@ def test_the_page_for_each_part_of_the_day(site, part):
     check_wording(page)
     assert "What your birth date shows" in page and "None" not in page
     hours = re.findall(r'<th scope="row">([^<]+ to [^<]+)</th>', page)
-    first = {"day": "Midnight", "night": "Midnight", "morning": "6:00 AM",
-             "afternoon": "12:00 PM", "evening": "6:00 PM"}[part]
+    first = {"day": "Midnight", "night": "Midnight", "morning": "6:00\u00a0AM",
+             "afternoon": "12:00\u00a0PM", "evening": "6:00\u00a0PM"}[part]
     assert hours[0].startswith(first)
     assert ("the whole day" in page) <= (part == "day")
     # Nothing is sold here, and nothing is saved.

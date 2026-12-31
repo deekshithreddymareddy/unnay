@@ -41,7 +41,7 @@
     <thead><tr><th scope="col">Day</th><th scope="col">For {{ rashi }}</th></tr></thead>
     <tbody>
       {% for row in week %}
-      <tr><th scope="row">{{ row.day }}</th><td>{{ row.line }}</td></tr>
+      <tr><th scope="row">{{ row.day|whole }}</th><td>{{ row.line }}</td></tr>
       {% endfor %}
     </tbody>
   </table>

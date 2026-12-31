@@ -35,6 +35,13 @@ def build_index() -> dict[str, dict]:
     return index
 
 
+MONTHS = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec"
+# "15 Sep 2002", "Sep 2002", "5:08 AM", "2 to 4": each is read as one word.
+ONE_PIECE = re.compile(
+    rf"\b\d{{1,2}} (?:{MONTHS})[a-z]*(?: \d{{4}})?|\b(?:{MONTHS})[a-z]* \d{{4}}"
+    r"|\b\d{1,2}:\d\d [AP]M|\b\d+ to \d+\b"
+)
+
 PATTERN = build_pattern()
 ENTRY_OF_FORM = build_index()
 
@@ -61,6 +68,15 @@ def mark_words(text: str) -> Markup:
     return html + escape(text[position:])
 
 
+def keep_whole(text: str) -> str:
+    """Takes the text of a narrow table cell. Gives it with every date, time
+    and span held together, so that a phone never breaks one in two."""
+    held = ONE_PIECE.sub(
+        lambda found: found.group().replace(" ", "\u00a0"), str(text),
+    )
+    return Markup(held) if isinstance(text, Markup) else held
+
+
 def start_report() -> str:
     """Forgets which words were marked, because a new report begins."""
     g.words_in_report = set()
@@ -76,5 +92,6 @@ def words_on_page() -> list[dict]:
 def add_words(app: Flask) -> None:
     """Takes the app. Lets its templates mark and list the words."""
     app.jinja_env.filters["words"] = mark_words
+    app.jinja_env.filters["whole"] = keep_whole
     app.jinja_env.globals["start_report_words"] = start_report
     app.jinja_env.globals["words_on_page"] = words_on_page

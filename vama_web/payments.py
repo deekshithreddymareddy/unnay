@@ -31,7 +31,7 @@ from flask import Request
 
 from vama.brand import SITE_NAME
 
-from .order_code import ALPHABET
+from .order_code import ALPHABET, PAYMENT_LETTERS
 
 log = logging.getLogger(__name__)
 
@@ -517,7 +517,7 @@ PAYU_PAGE_PATH = "/payu/pay"
 # PayU takes 25 characters at most: the order number, a hyphen and 12
 # random letters, such as VA-7K3M-9QX2-4F7HQ2XK9MPA.
 TXNID_LONGEST = 25
-TXNID_RANDOM_LETTERS = 12
+TXNID_RANDOM_LETTERS = PAYMENT_LETTERS
 TXNID_SHAPE = re.compile(r"[A-Za-z0-9-]{1,25}")
 # PayU's limits: productinfo 100 characters, firstname 60 (20 in the test
 # system), email 50.

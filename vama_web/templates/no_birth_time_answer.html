@@ -18,7 +18,7 @@
     <thead><tr><th scope="col">Born from</th><th scope="col">Nakshatra</th><th scope="col">Rashi</th></tr></thead>
     <tbody>
       {% for row in answer.rows %}
-      <tr><th scope="row">{{ row.hours }}</th><td><a href="{{ url_for('learn_page', slug=row.slug) }}">{{ row.star }}</a> pada {{ row.pada }}</td><td>{{ row.rashi }}</td></tr>
+      <tr><th scope="row">{{ row.hours|whole }}</th><td><a href="{{ url_for('learn_page', slug=row.slug) }}">{{ row.star }}</a> pada {{ row.pada }}</td><td>{{ row.rashi }}</td></tr>
       {% endfor %}
     </tbody>
   </table>
@@ -41,7 +41,7 @@
       <thead><tr><th scope="col">Born from</th><th scope="col">Lagna</th></tr></thead>
       <tbody>
         {% for row in answer.lagnas %}
-        <tr><th scope="row">{{ row.hours }}</th><td>{{ row.name }}</td></tr>
+        <tr><th scope="row">{{ row.hours|whole }}</th><td>{{ row.name }}</td></tr>
         {% endfor %}
       </tbody>
     </table>
