@@ -1,16 +1,17 @@
 """The free page /when-will-i-find-love: "When will I find love?".
 
-It shows the half-year in which the strongest time for meeting somebody by
-yourself begins, how many of the next twelve months favour it, the same for
-introductions, and the place to which most of four planets point. All of it
-comes from the Love or Arranged Marriage Report (vama/reports/love.py), so the
-page and the report always agree. The months are only in the report, and the
-page says so.
+It shows how many of the next twelve months favour meeting somebody by
+yourself and where most of them lie, the half-year in which the strongest time
+of the next five years begins, the same for introductions, and the place to
+which most of four planets point. All of it comes from the Love or Arranged
+Marriage Report (vama/reports/love.py), so the page and the report always
+agree. The months are only in the report, and the page says so.
 
 The page promises nobody a partner and tells nobody to wait. As with the tools
 in free_tools.py, nothing typed here is saved.
 """
 
+from collections import Counter
 from datetime import date, datetime
 
 from flask import Flask, render_template, request, url_for
@@ -67,17 +68,23 @@ def strongest(best: Stretch) -> str:
 
 def nearest(line: list) -> dict:
     """Takes the months of a line. Gives how many of the next twelve have more
-    support than the rest, and in which half-year they lie."""
+    support than the rest, in which half-year they lie, and the half-year with
+    most of them, or all that share the first place."""
     found = [item.month for item in best_months_of_year(line[:NEXT_MONTHS])]
     if not found:
         return {
-            "count": 0,
+            "count": 0, "best": "",
             "text": "The next twelve months are alike for it, so any of them "
                     "is as good as the others.",
         }
     verb = "has" if len(found) == 1 else "have"
+    halves = Counter(f"the {half_year(month)}" for month in found)
+    most = max(halves.values())
     return {
         "count": len(found),
+        "best": join_words(
+            [name for name, count in halves.items() if count == most]
+        ),
         "text": f"Of the next twelve months, {len(found)} {verb} more "
                 f"support than the rest. {halves_text(found)}",
     }
@@ -128,6 +135,9 @@ def love_answer(chart: Chart, now: datetime) -> dict:
             planets.append(with_the(name))
     return {
         "strongest": strongest(paths["own_best"]),
+        # Most people have their strongest half-year years away. The answer
+        # then begins with the best time of the coming year.
+        "far": paths["own_best"].first >= NEXT_MONTHS,
         "quiet": paths["own_best"].average < SUPPORTIVE,
         "near": nearest(paths["own"]),
         "planets": join_words(planets),

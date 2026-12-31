@@ -89,6 +89,14 @@ def test_the_time_for_love_is_the_one_of_the_report(now):
                 assert answer[words] == f"from the {half_year(best.start)}"
         near = best_months_of_year(paths["own"][:NEXT_MONTHS])
         assert answer["near"]["count"] == len(near)
+        assert answer["far"] == (paths["own_best"].first >= NEXT_MONTHS)
+        halves = [f"the {half_year(item.month)}" for item in near]
+        named = [half for half in dict.fromkeys(halves)
+                 if half in answer["near"]["best"]]
+        assert bool(near) == bool(named)
+        for half in dict.fromkeys(halves):
+            is_most = halves.count(half) == max(map(halves.count, halves))
+            assert (half in named) == is_most
         titles = [place["title"].lower() for place in answer["places"]]
         assert titles == [
             title.lower() for title in top_settings(facts_of(chart, now))
@@ -139,6 +147,36 @@ def test_even_months_are_called_alike():
     line = facts_of(PERSON, NOW)["paths"]["own"]
     even = nearest([line[0]] * NEXT_MONTHS)
     assert even["count"] == 0 and "alike" in even["text"]
+    assert even["best"] == ""
+
+
+def test_a_time_years_away_does_not_open_the_answer(site):
+    """Seven of ten people read "Strongest time: from the first half of 2031"
+    as their first line, and the good months of this year only below it."""
+    from flask import render_template
+
+    seen = set()
+    for chart in people(40, 23, NOW):
+        answer = love_answer(chart, NOW)
+        with site.client.application.test_request_context(LOVE):
+            page = unescape(render_template(
+                "find_love_answer.html", answer=answer,
+                first=dict.fromkeys(("name", *BIRTH), "1"),
+                report=find_report("love"),
+            ))
+        first = re.search(r'class="dates">(.*?)</p>', page).group(1)
+        far = answer["far"] and bool(answer["near"]["best"])
+        seen.add(far)
+        if far:
+            assert "Your best time in the coming year" in page
+            assert first.lower() == answer["near"]["best"]
+            assert first.startswith("The ")
+            assert ("The strongest time of the next five years runs "
+                    f"{answer['strongest']}.") in page
+        else:
+            assert first == f"Strongest time: {answer['strongest']}"
+            assert "next five years" not in page
+    assert seen == {True, False}
 
 
 # --- The pages ---------------------------------------------------------------

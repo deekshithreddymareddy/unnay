@@ -11,8 +11,15 @@
 <article class="sheet narrow free" aria-labelledby="answer-title">
   <h1 id="answer-title">When will I find love?</h1>
   <section class="window" aria-label="Your answer">
+    {% if answer.far and answer.near.best %}
+    <p>Your best time in the coming year</p>
+    <p class="dates">{{ answer.near.best[0]|upper }}{{ answer.near.best[1:] }}</p>
+    <p><strong>{{ answer.near.text }}</strong></p>
+    <p>The strongest time of the next five years runs {{ answer.strongest }}. That is no reason to wait: people fall in love in every month.</p>
+    {% else %}
     <p class="dates">Strongest time: {{ answer.strongest }}</p>
     <p><strong>{{ answer.near.text }}</strong></p>
+    {% endif %}
   </section>
   <h2>Meeting someone by yourself</h2>
   <p>These months follow {{ answer.planets }}. They rule your 5th house of romance and your 11th of friends, or stand for affection and for the first step. They count for more while their dasha runs, and Jupiter and Saturn in the sky add a little.</p>

@@ -12,6 +12,11 @@ The first public version.
   than the screen when a phone is set to large letters.
 - A buyer inside the Instagram or Facebook app reads what to do if a UPI app
   does not open from there.
+- "When will I find love?" begins with the best time of the coming year when the
+  strongest time of the next five years is further away.
+- The Love or Arranged Marriage Report also names the better months of the coming
+  year for a search of your own and for an introduction, not only the best
+  half-year, which for most people begins later.
 - The visits on the owner's page leave out the site's own watch and Meta's
   computers, which open the page of an ad many times to check it.
 - The owner's page of visitors and sales begins with a short table, also for

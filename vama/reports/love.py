@@ -1260,18 +1260,76 @@ def meeting_lines(facts: dict) -> list[str]:
 
     A reader who is seeing someone gets the nearest months for a talk at
     home, not the best time for a first meeting. Otherwise the best
-    half-year of each way of meeting, said once if they are the same.
+    half-year of each way of meeting, said once if they are the same, and
+    before a half-year that is more than a year away the nearest months.
     """
     if facts["status"] in TOGETHER_HELPS:
         return [talk_line(facts)]
     own_dates = facts["paths"]["own_best"].dates
     family_dates = facts["paths"]["family_best"].dates
     if own_dates == family_dates:
-        return [f"Both ways of meeting peak together: {own_dates}."]
+        nearest = [*nearest_line(facts, "own"), *nearest_line(facts, "family")]
+        if line_months(facts, "own") == line_months(facts, "family"):
+            nearest = nearest_line(facts, "own", "both ways of meeting")
+        return [
+            *nearest, f"Both ways of meeting peak together: {own_dates}.",
+        ]
     return [
+        *nearest_line(facts, "own"),
         f"Best half-year for a meeting of your own: {own_dates}.",
+        *nearest_line(facts, "family"),
         f"Best half-year for an introduction: {family_dates}.",
     ]
+
+
+# --- The better months of the coming year ------------------------------------
+
+WAYS = {"own": "a meeting of your own", "family": "an introduction"}
+
+
+def is_next_year(facts: dict, line: str) -> bool:
+    """Takes "own" or "family". True if the best half-year of that line begins
+    after the coming twelve months."""
+    return facts["paths"][f"{line}_best"].first >= timing_words.NEXT_MONTHS
+
+
+def nearest_line(facts: dict, line: str, words: str = "") -> list[str]:
+    """Takes "own" or "family", and other words for it. Gives the line with
+    the nearest months of a way of meeting whose best half-year is still far
+    away, or nothing."""
+    months = line_months(facts, line)
+    if not months or not is_next_year(facts, line):
+        return []
+    return [
+        f"Nearest months with more support for {words or WAYS[line]}: "
+        f"{timing_words.months_text(months)}."
+    ]
+
+
+def year_lines(facts: dict) -> list[str]:
+    """Names the better months of the coming year for both ways of meeting.
+    The free page "When will I find love?" counts them and says that they are
+    named here (vama_web/find_love.py)."""
+    own, family = line_months(facts, "own"), line_months(facts, "family")
+    if own and own == family:
+        return [
+            "Months with more support than the rest of the coming year, for "
+            f"both ways: {timing_words.months_text(own)}."
+        ]
+    lines = []
+    for months, words in ((own, "your own search"),
+                          (family, "introductions")):
+        if months:
+            lines.append(
+                "Months with more support than the rest of the coming year, "
+                f"for {words}: {timing_words.months_text(months)}."
+            )
+        else:
+            lines.append(
+                f"For {words} the twelve months from {talk_year(facts)} are "
+                "even, so any of them is as good as the others."
+            )
+    return lines
 
 
 # --- Talks at home: the nearest good months ----------------------------------
@@ -1283,17 +1341,18 @@ NO_WAIT = (
 )
 
 
-def talk_months(facts: dict) -> list:
-    """Gives the nearest good months for a talk at home: the best months of
-    the family line within its first twelve months, compared with those twelve
-    months only (timing_words.best_months_of_year). Empty if they are even.
+def line_months(facts: dict, line: str) -> list:
+    """Takes "own" or "family". Gives the best months of that line within its
+    first twelve months, compared with those twelve months only
+    (timing_words.best_months_of_year). Empty if they are even.
     """
-    year = facts["paths"]["family"][:timing_words.NEXT_MONTHS]
-    run = timing_words.best_months_of_year(year)
-    months = []
-    for item in run:
-        months.append(item.month)
-    return months
+    year = facts["paths"][line][:timing_words.NEXT_MONTHS]
+    return [item.month for item in timing_words.best_months_of_year(year)]
+
+
+def talk_months(facts: dict) -> list:
+    """Gives the nearest good months for a talk at home."""
+    return line_months(facts, "family")
 
 
 def talk_year(facts: dict) -> str:
@@ -2423,6 +2482,16 @@ def bridge_section(
     )
 
 
+def closer_line(facts: dict) -> list[str]:
+    """Gives the nearest months of the romance line, if its best half-year is
+    more than a year away."""
+    months = line_months(facts, "own")
+    if not months or not is_next_year(facts, "own"):
+        return []
+    return ["In the coming year the romance line has more support in "
+            f"{timing_words.months_text(months)} than in the other months."]
+
+
 def bridge_sections(facts: dict) -> list[dict]:
     """Gives the sections on the two mixed ways."""
     paths = facts["paths"]
@@ -2441,7 +2510,8 @@ def bridge_sections(facts: dict) -> list[dict]:
         bridge_section(
             facts, "to_love", "An introduction that becomes love",
             BRIDGES_TO_LOVE,
-            ["For getting closer to somebody who was introduced to you, the "
+            [*closer_line(facts),
+             "For getting closer to somebody who was introduced to you, the "
              "romance line has the most support from "
              f"{paths['own_best'].dates}."],
             ("If others introduce you to someone, ask for time with the two "
@@ -2528,6 +2598,16 @@ def path_links_line(links: dict, words: str) -> str:
     return f"Link points for {words}: {', '.join(texts)}"
 
 
+def soon_and_best(facts: dict, line: str) -> str:
+    """Takes "own" or "family". Gives the best half-year of that line, and
+    before it the better months of the coming year if it begins later."""
+    best = facts["paths"][f"{line}_best"].dates
+    months = line_months(facts, line)
+    if not months or not is_next_year(facts, line):
+        return best
+    return f"{timing_words.months_text(months)}, and most of all {best}"
+
+
 def paths_section(facts: dict) -> dict:
     """Gives the section with the two lines of months."""
     paths = facts["paths"]
@@ -2545,8 +2625,8 @@ def paths_section(facts: dict) -> dict:
             str(row["own"]), str(row["family"]), PATH_NAMES[row["leads"]],
         ])
     when = [
-        f"Accept more invitations: {own_best.dates}.",
-        f"Be open to introductions: {family_best.dates}.",
+        f"Accept more invitations: {soon_and_best(facts, 'own')}.",
+        f"Be open to introductions: {soon_and_best(facts, 'family')}.",
     ]
     found = [
         f"Best half-year for your own search: {own_best.dates}, with "
@@ -2556,13 +2636,15 @@ def paths_section(facts: dict) -> dict:
     ]
     # The same dates for both are said once, in the found box.
     if own_best.dates == family_best.dates:
-        when = []
+        if not is_next_year(facts, "own"):
+            when = []
         found = [
             f"Both ways peak together: {own_best.dates}, with "
             f"{timing_words.number_text(own_best.average)} of 10 for your own "
             f"search and {timing_words.number_text(family_best.average)} for "
             "introductions on average.",
         ]
+    found += year_lines(facts)
     table = None
     if rows:
         table = {
@@ -2590,6 +2672,10 @@ def paths_section(facts: dict) -> dict:
             f"half-year of each line only up to {paths['search_end']}, which "
             f"covers the marriage windows of the chapter \"{WHEN}\" and at "
             "least two years.",
+            "The months with more support than the rest are compared with the "
+            f"coming year only, {talk_year(facts)}. They are your nearest "
+            "chance and not always strong months, so nobody has to wait for "
+            "a half-year that is still far away.",
             *window_texts,
         ],
         [

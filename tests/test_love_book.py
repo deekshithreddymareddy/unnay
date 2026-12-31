@@ -969,12 +969,44 @@ def test_both_ways_peaking_together_is_said_once(made):
             seen += 1
             assert f"Both ways of meeting peak together: " \
                    f"{paths['own_best'].dates}." in answer
-            assert len(found) == 1 and found[0].startswith(
-                "Both ways peak together")
-            assert section_of(text, "paths")["when"] == []
+            assert found[0].startswith("Both ways peak together")
+            far = paths["own_best"].first >= 12
+            assert bool(section_of(text, "paths")["when"]) == far
         else:
-            assert len(found) == 2
+            assert found[0].startswith("Best half-year for your own search")
+            assert found[1].startswith("Best half-year for introductions")
     assert seen > 0
+
+
+def test_the_better_months_of_the_coming_year_are_named(made):
+    """The free page "When will I find love?" says how many they are and that
+    this report names them. It named only the best half-year, which for seven
+    of ten people begins more than a year away."""
+    far = {True: 0, False: 0}
+    for facts, text in made:
+        section = section_of(text, "paths")
+        found = " ".join(section["found"])
+        answer = " ".join(section_of(text, "answer")["when"])
+        when = " ".join(section["when"])
+        for line in ("own", "family"):
+            year = facts["paths"][line][:12]
+            best = timing_words.best_months_of_year(year)
+            assert [item.month for item in best] == (
+                love.line_months(facts, line))
+            if not best:
+                assert "are even, so any of them" in found
+                continue
+            named = timing_words.months_text([item.month for item in best])
+            assert named in found
+            later = facts["paths"][f"{line}_best"].first >= 12
+            far[later] += 1
+            if later:
+                assert f"{named}, and most of all" in when
+                if facts["status"] not in love.TOGETHER_HELPS:
+                    assert "with more support for" in answer
+                    assert named in answer
+        assert "good months" not in found
+    assert far[True] > 0 and far[False] > 0
 
 
 def test_a_result_in_the_middle_is_not_called_a_lean(made):
