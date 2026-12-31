@@ -11,6 +11,7 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 
 import pytest
+from flask.testing import FlaskClient
 from test_free_tools import BIRTH
 from test_gifts import RecordingPayments, open_gift, paid_gift
 from test_packs import paid_pack, use
@@ -22,8 +23,8 @@ from vama_web import create_app
 from vama_web.bundle import rupees_text
 from vama_web.counts import (
     EVENTS, FREE_PAGES, HOME, KUNDLI, ORDER, PAGE, PAGE_OF_ANSWER, PAGE_ORDER,
-    PAYMENT_DONE, PAYMENT_STARTED, RESULT, CountStore, india_day, is_robot,
-    product_key,
+    PAYMENT_DONE, PAYMENT_STARTED, RESULT, CountStore, india_day, is_from_meta,
+    is_robot, product_key,
 )
 from vama_web.orders import OrderStore
 from vama_web.owner_page import (
@@ -93,8 +94,32 @@ def test_robots_and_scripts_are_not_visitors():
     assert not is_robot(BROWSER["User-Agent"])
     for browser in ("", "Googlebot/2.1", "Mozilla/5.0 (compatible; bingbot)",
                     "facebookexternalhit/1.1", "curl/8.0", "python-requests",
-                    "Mozilla/5.0 HeadlessChrome/120"):
+                    "Mozilla/5.0 HeadlessChrome/120", "Unnay site watch",
+                    "meta-externalads/1.1"):
         assert is_robot(browser), browser
+
+
+@pytest.mark.parametrize("address, metas", [
+    ("173.252.70.12", True), ("31.13.127.9", True), ("57.145.26.1", True),
+    ("2a03:2880:f00a::1", True), ("::ffff:69.171.230.5", True),
+    ("49.37.10.20", False), ("2409:4070::1", False), ("127.0.0.1", False),
+    ("", False), (None, False), ("not an address", False),
+])
+def test_the_computers_of_meta_are_known(address, metas):
+    assert is_from_meta(address) is metas
+
+
+def test_metas_checks_of_an_ad_are_no_visits(shop):
+    """On the first day of the ad Meta opened its page more than a hundred
+    times, with the names of normal browsers."""
+    for address in ("173.252.70.12", "49.37.10.20"):
+        FlaskClient(shop.app).get(
+            "/when-will-i-find-love?ref=PRIYA&fbclid=x", headers=BROWSER,
+            environ_base={"REMOTE_ADDR": address})
+    short = table(stats(shop).text, "short-title")
+    assert short["Came to the site"] == ["1", "1"]
+    free = table(stats(shop).text, "free-title")
+    assert free["When will I find love?"][0] == "1"
 
 
 def test_names_and_shares():

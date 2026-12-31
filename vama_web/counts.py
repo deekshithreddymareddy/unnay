@@ -24,13 +24,15 @@ which of them people look for and which of them bring orders:
 - page_order: a new order was made with the button under that answer.
 
 And where the visits come from (arrivals.py):
-- arrival: a visit began on one of the public pages.
+- arrival: a visit began on one of the public pages. Known search robots and
+  Meta's own computers, which check the page of an ad, are left out.
 """
 
 import logging
 import sqlite3
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from ipaddress import ip_address, ip_network
 from pathlib import Path
 
 from flask import Flask, current_app, request
@@ -183,7 +185,21 @@ GIFT_PREFIX = "gift:"
 ROBOT_WORDS = (
     "bot", "crawl", "spider", "slurp", "preview", "fetch", "monitor",
     "facebookexternalhit", "headless", "python", "curl", "wget",
+    "meta-external", "meta-webindexer",
+    "site watch",  # our own scripts/watch_site.py, every ten minutes
 )
+# The computers of Meta (AS32934, from https://ipinfo.io/AS32934 and
+# https://bgp.he.net/as32934 on 31 December 2026). They open the page of an ad
+# again and again to check it, with the names of normal browsers. People who
+# tap an ad come from the network of their phone company, never from these.
+META_NETWORKS = tuple(ip_network(network) for network in (
+    "31.13.24.0/21", "31.13.64.0/18", "45.64.40.0/22", "57.141.0.0/16",
+    "57.144.0.0/14", "66.220.144.0/20", "69.63.176.0/20", "69.171.224.0/19",
+    "74.119.76.0/22", "102.132.96.0/20", "103.4.96.0/22", "129.134.0.0/16",
+    "157.240.0.0/16", "163.70.128.0/17", "173.252.64.0/18",
+    "179.60.192.0/22", "185.60.216.0/22", "185.89.216.0/22",
+    "2620:0:1c00::/40", "2a03:2880::/32",
+))
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS daily_counts (
@@ -218,6 +234,19 @@ def is_robot(browser: str) -> bool:
     if not browser:
         return True
     return any(word in browser for word in ROBOT_WORDS)
+
+
+def is_from_meta(address: str | None) -> bool:
+    """Takes the internet address of a request. Gives True if it is one of
+    Meta's own computers. The address is only looked at, never stored."""
+    try:
+        visitor = ip_address(address or "")
+    except ValueError:
+        return False
+    # An IPv4 address can come written as an IPv6 one, such as ::ffff:1.2.3.4.
+    visitor = getattr(visitor, "ipv4_mapped", None) or visitor
+    return any(visitor in network for network in META_NETWORKS
+               if network.version == visitor.version)
 
 
 @dataclass(frozen=True)
@@ -305,7 +334,8 @@ def add_counts(app: Flask, store: CountStore) -> None:
             # A form with mistakes comes back with another status.
             count(RESULT, PAGE_OF_ANSWER[endpoint])
         elif request.method == "GET" and response.mimetype == "text/html":
-            if is_robot(request.headers.get("User-Agent", "")):
+            if (is_robot(request.headers.get("User-Agent", ""))
+                    or is_from_meta(request.remote_addr)):
                 return response
             if is_arrival(request, brings_code=bool(typed_ref())):
                 count(ARRIVAL, source_of(request.headers, request.args))

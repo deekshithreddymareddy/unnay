@@ -13,7 +13,7 @@
 {% block main %}
 <section class="sheet owner stack" aria-labelledby="owner-title">
   <h1 id="owner-title">Owner stats</h1>
-  <p>{% if first != today %}{{ first }} to {% endif %}{{ today }}, days in India. The counts are numbers per day only: no birth details, internet addresses or visitor ids are kept. Known search robots are left out of the visits.</p>
+  <p>{% if first != today %}{{ first }} to {% endif %}{{ today }}, days in India. The counts are numbers per day only: no birth details, internet addresses or visitor ids are kept. Known robots, the site's own watch and Meta's computers, which check the page of an ad, are left out of the visits.</p>
   <p><a class="button quiet" href="{{ url_for('owner_reviews', key=owner_key) }}">Reviews to check ({{ reviews_waiting() }})</a> <a class="button quiet" href="{{ url_for('owner_orders', key=owner_key) }}">Help a buyer ({{ orders_waiting() }} waiting)</a></p>
   {% if test_mode %}
   <p class="hint">Test mode: the payments here are pretend payments, and no money was taken.</p>
