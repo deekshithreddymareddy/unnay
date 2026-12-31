@@ -121,3 +121,46 @@ def test_the_form_stands_at_the_top_of_a_wide_screen(open_home):  # noqa: F811
         form, first = page.evaluate(TOPS)
         assert form == first, path
         assert form < 120, path
+
+
+def test_the_love_form_asks_one_thing_at_a_time(open_home):  # noqa: F811
+    """Of the first 35 people from our ad nobody sent the form: on a phone it
+    was longer than the screen and its button stood below it."""
+    page = open_home(SMALL_PHONE)
+    page.set_viewport_size({"width": SMALL_PHONE, "height": 640})
+    page.goto(page.url.rstrip("/") + "/when-will-i-find-love")
+    form = page.locator("form.birth")
+    go_on = form.locator("> button[type=button]")
+    send = form.locator("> button[type=submit]")
+    focused = "document.activeElement.name"
+    tabs = page.locator(".tabs").bounding_box()["y"]
+    box = go_on.bounding_box()
+    assert box["y"] + box["height"] < tabs  # on the first screen
+    assert not form.locator("[name=hour]").is_visible()
+    assert not send.is_visible()
+
+    page.fill("[name=day]", "3")
+    go_on.click()
+    assert "day, month and year" in form.locator("#date-error").inner_text()
+    assert page.evaluate(focused) == "month"
+    page.select_option("[name=month]", "2")
+    page.fill("[name=year]", "1998")
+    page.keyboard.press("Enter")  # goes on and does not send the form
+    assert page.evaluate(focused) == "hour"
+
+    page.fill("[name=hour]", "11")
+    page.fill("[name=minute]", "45")
+    go_on.click()
+    assert form.locator("#time-error").inner_text() == "Choose AM or PM."
+    page.click("label[for=pm]")
+    go_on.click()
+    assert page.evaluate(focused) == "place_text"
+    assert send.is_visible() and not go_on.is_visible()
+    assert form.locator("[name=day]").is_visible()  # can still be changed
+
+    page.type("#place-text", "Hyder")
+    page.locator("#place-list li").first.click()
+    with page.expect_navigation():
+        send.click()
+    assert "coming year" in page.locator("main .window").inner_text().lower() or (
+        "Strongest time" in page.locator("main .window").inner_text())

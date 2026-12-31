@@ -11,7 +11,7 @@
   // Takes a marked part of the form, such as the date, and unmarks it.
   const clearError = (part) => {
     if (!part.classList.contains("has-error")) return;
-    part.classList.remove("has-error");
+    part.classList.remove("has-error", "no-ampm");
     const message = part.querySelector(":scope > .error");
     part.querySelectorAll("[aria-invalid]").forEach((element) => {
       element.removeAttribute("aria-invalid");

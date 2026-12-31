@@ -246,6 +246,21 @@ def test_many_answers_read_well(site, path, template, make):
     assert len(kinds) >= 4
 
 
+def test_the_form_opens_in_steps_and_comes_back_complete(site):
+    """steps.js shows the date first. A form with a mistake comes back without
+    it, so that every marked field can be seen."""
+    page = site.client.get(LOVE).text
+    assert 'alone stepwise"' in page and "steps.js" in page
+    for name in ("day", "month", "year", "hour", "minute", "ampm",
+                 "place_text"):  # all there for a browser without scripts
+        assert f'name="{name}"' in page
+    assert "Example of an answer" in page
+    assert re.search("the (first|second) half of 20[0-9]{2}</strong>", page)
+    page = site.client.post(LOVE, data={**BIRTH, "minute": ""}).text
+    assert "Please fix the marked details" in page
+    assert "stepwise" not in page and "steps.js" not in page
+
+
 @pytest.mark.parametrize("path", [LOVE, PARENTS])
 def test_children_and_bad_dates_get_the_form_again(site, path):
     for changes in (

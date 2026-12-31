@@ -12,6 +12,9 @@ The first public version.
   than the screen when a phone is set to large letters.
 - A buyer inside the Instagram or Facebook app reads what to do if a UPI app
   does not open from there.
+- The form of "When will I find love?" asks one thing at a time: the date, then
+  the time, then the place. Its button stands on the first screen of a phone,
+  and an example shows what an answer looks like.
 - "When will I find love?" begins with the best time of the coming year when the
   strongest time of the next five years is further away.
 - The Love or Arranged Marriage Report also names the better months of the coming

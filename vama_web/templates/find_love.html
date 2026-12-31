@@ -1,6 +1,8 @@
 {# The free page "When will I find love?": the birth form. Expects: values,
-   errors, choices, clock_choices, months, report and share (the share in
-   find_love.py). #}
+   errors, choices, clock_choices, months, report, share (the share in
+   find_love.py) and example (a half-year for the example of an answer).
+   The page of our ads leads here, so the form opens in steps (steps.js). A
+   form with mistakes comes back complete. #}
 {% extends "base.html" %}
 {% from "_free_tools.html" import free_here, paid_extra with context %}
 {% block title %}When will I find love? Free kundli check | {{ site_name }}{% endblock %}
@@ -9,13 +11,14 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='free_tools.css') }}">
   <script src="{{ url_for('static', filename='places.js') }}" defer></script>
   <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+  {% if not errors %}<script src="{{ url_for('static', filename='steps.js') }}" defer></script>{% endif %}
 {% endblock %}
 {% block main %}
-<form class="sheet narrow birth alone" action="{{ url_for('find_love_answer') }}" method="post" novalidate>
+<form class="sheet narrow birth alone{% if not errors %} stepwise{% endif %}" action="{{ url_for('find_love_answer') }}" method="post" novalidate>
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {% include "_ref_field.html" %}
   <h1>When will I find love?</h1>
-  <p>See when your chart favours meeting someone, whether by yourself or by an introduction, and where that may be.</p>
+  <p>See when your kundli favours meeting your spouse, by yourself or by an introduction, and where that may be.</p>
   {% if errors %}
   <p class="error" id="form-error" role="alert">Please fix the marked details below.</p>
   {% else %}
@@ -29,6 +32,10 @@
   {{ free_here("the half-years with most support, and where you may meet") }}
   <button class="button" type="submit">Show my free answer</button>
   <p class="hint after">For ages {{ minimum_age }} and over.</p>
+  <div class="answer-example">
+    <p class="hint">Example of an answer</p>
+    <p>Your best time in the coming year: <strong>the {{ example }}</strong>. Where you may meet: in professional life, such as at a conference or in a joint project.</p>
+  </div>
   {{ paid_extra(report, "the months for romance and for an introduction, by name") }}
 </form>
 

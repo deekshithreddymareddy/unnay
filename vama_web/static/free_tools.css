@@ -180,6 +180,11 @@
 .free-here .tag { margin-right: .3rem; }
 .birth .paid-extra { margin-top: .9rem; padding-top: .7rem; border-top: 1px solid var(--line); }
 
+/* A form that opens in steps (steps.js), and an example of its answer. */
+.stepwise > .step-count { text-align: center; }
+.answer-example { display: grid; gap: .15rem; margin-top: .3rem; padding: .7rem .9rem; border-radius: var(--round-small); background: var(--marigold-pale); line-height: 1.4; }
+.answer-example p { margin: 0; }
+
 /* What the paid report has worked out for the chart of a free answer. */
 .in-report { padding: .9rem 1rem; border-radius: var(--round-small); background: var(--plain); }
 .in-report h3 { margin: 0; }

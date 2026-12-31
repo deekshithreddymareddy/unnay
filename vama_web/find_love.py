@@ -26,9 +26,11 @@ from vama.reports.timing_words import (
     NEXT_MONTHS, SUPPORTIVE, best_months_of_year,
 )
 from vama.reports.topics.love import SETTINGS
+from vama.spouse_timing import Month
 from vama.topic_timing import Stretch
 
 from .birth_form import BirthForm
+from .file_cache import day_in_india
 from .found import has_lines
 from .free_tools import LOVE_ID, form_parts, listing, months, read_adult
 from .in_report import lines_of
@@ -161,9 +163,11 @@ def add_find_love(app: Flask, places: PlaceIndex) -> None:
     def form_page(form: BirthForm | None = None, status: int = 200,
                   listed: dict | None = None):
         """Takes a form with errors, or None. Gives the page with the form."""
+        today = day_in_india(app.config["NOW"]())
         page = render_template(
             "find_love.html", months=months(), report=report,
             share=STRONGEST_IN_ONE_YEAR, **form_parts(form),
+            example=half_year(Month(today.year, today.month) + 6),
             **(listed or {}),
         )
         return page, status
