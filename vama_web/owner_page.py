@@ -45,8 +45,10 @@ from .settings import HOW_TO_MAKE_A_KEY, key_problem, read_setting
 
 OWNER_KEY_SETTING = "VAMA_OWNER_KEY"
 # How many days the page can show. The first page shows DEFAULT_PERIOD.
-PERIODS = (7, 30, 90, 365)
+PERIODS = (1, 7, 30, 90, 365)
 DEFAULT_PERIOD = 30
+# How many links with a code stand beside everybody at the top of the page.
+LINKS_IN_SHORT = 3
 # Longer than any key. What is longer is not even compared.
 LONGEST_KEY = 200
 
@@ -95,6 +97,11 @@ def first_day(now: datetime, days: int) -> str:
     many days up to today, in India, such as "2026-11-11"."""
     today = now.astimezone(INDIA).date()
     return (today - timedelta(days=days - 1)).isoformat()
+
+
+def period_label(days: int) -> str:
+    """Takes one of PERIODS. Gives it in words, such as "last 7 days"."""
+    return "today" if days == 1 else f"last {days} days"
 
 
 def day_label(day: str) -> str:
@@ -324,6 +331,39 @@ def by_referral(
     return lines
 
 
+def in_short(
+    rows: list[CountRow], period: list[Sale], links: list[dict],
+) -> dict:
+    """Takes the count rows, the paid orders and the lines of the codes
+    (by_referral), all of the period. Gives the table at the top of the page:
+    its heads, and one line per step with everybody's number and that of each
+    link that brought someone."""
+    totals = step_totals(rows)
+    sold = [sale for sale in period if is_money(sale)]
+    everybody = {
+        "visits": totals[ARRIVAL], "kundli": totals[KUNDLI],
+        "answers": totals[RESULT], "orders": totals[ORDER],
+        "sold": len(sold), "money": sum(sale.amount for sale in sold),
+    }
+    used = [link for link in links if link["visits"] or link["sold"]]
+    used.sort(key=lambda link: -link["visits"])
+    columns = [everybody, *used[:LINKS_IN_SHORT]]
+    steps = (
+        ("Came to the site", lambda line: line["visits"]),
+        ("Read a free answer or kundli",
+         lambda line: line["answers"] + line["kundli"]),
+        ("Opened an order page", lambda line: line["orders"]),
+        ("Paid", lambda line: line["sold"]),
+    )
+    return {
+        "links": [{"code": link["code"], "label": link["label"]}
+                  for link in columns[1:]],
+        "steps": [(label, [number(line) for line in columns])
+                  for label, number in steps],
+        "money": [line["money"] for line in columns],
+    }
+
+
 # --- The page ---------------------------------------------------------------
 
 def add_owner_pages(
@@ -352,9 +392,13 @@ def add_owner_pages(
         ever = orders.sales()
         period = [sale for sale in ever if india_day(
             datetime.fromisoformat(sale.paid_at)) >= first]
+        links = by_referral(
+            referrals.all(), rows, period, ever, site_address(app)
+        )
         return render_template(
             "owner_stats.html",
             owner_key=owner_key, days=days, periods=PERIODS,
+            when=period_label(days), short=in_short(rows, period, links),
             first=day_label(first), today=day_label(india_day(now)),
             events=list(EVENTS.values()),
             funnel=funnel(rows),
@@ -368,9 +412,7 @@ def add_owner_pages(
                 datetime.combine(date.fromisoformat(first), time(), INDIA)
                 .astimezone(timezone.utc)
             ),
-            referrals=by_referral(
-                referrals.all(), rows, period, ever, site_address(app)
-            ),
+            referrals=links,
         )
 
 

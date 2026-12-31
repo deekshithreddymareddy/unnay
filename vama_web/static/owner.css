@@ -13,6 +13,8 @@
    page wider. */
 .owner-table { overflow-x: auto; }
 .owner-table.wide table { min-width: 34rem; }
+/* The numbers at the top, larger than in the tables below. */
+.owner-short td { font-size: 1.25rem; font-weight: 700; }
 .owner-table.wide:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .owner-table th[scope="row"] { font-weight: 600; }
 .owner-table .number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }

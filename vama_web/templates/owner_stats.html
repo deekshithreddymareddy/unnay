@@ -1,7 +1,7 @@
 {# The owner's page /owner/stats (owner_page.py): daily counts, sales and
    referral codes. Only the owner, with the key, sees it. It holds nothing
-   about a single buyer. Expects: owner_key, days, periods, first, today,
-   events, funnel, daily, products, free_pages, sources, money and
+   about a single buyer. Expects: owner_key, days, periods, when, short, first,
+   today, events, funnel, daily, products, free_pages, sources, money and
    referrals; link_done and link_failed (owner_links.py). #}
 {% extends "base.html" %}
 {% block title %}Owner stats | {{ site_name }}{% endblock %}
@@ -13,7 +13,7 @@
 {% block main %}
 <section class="sheet owner stack" aria-labelledby="owner-title">
   <h1 id="owner-title">Owner stats</h1>
-  <p>{{ first }} to {{ today }}, days in India. The counts are numbers per day only: no birth details, internet addresses or visitor ids are kept. Known search robots are left out of the visits.</p>
+  <p>{% if first != today %}{{ first }} to {% endif %}{{ today }}, days in India. The counts are numbers per day only: no birth details, internet addresses or visitor ids are kept. Known search robots are left out of the visits.</p>
   <p><a class="button quiet" href="{{ url_for('owner_reviews', key=owner_key) }}">Reviews to check ({{ reviews_waiting() }})</a> <a class="button quiet" href="{{ url_for('owner_orders', key=owner_key) }}">Help a buyer ({{ orders_waiting() }} waiting)</a></p>
   {% if test_mode %}
   <p class="hint">Test mode: the payments here are pretend payments, and no money was taken.</p>
@@ -21,15 +21,31 @@
   <p class="hint">Reports are not on sale at the moment.</p>
   {% endif %}
   <nav class="owner-period" aria-label="Period">
-    <span>Show the last</span>
+    <span>Show</span>
     {% for period in periods %}
     {% if period == days %}
-    <a class="button" href="{{ url_for('owner_stats', key=owner_key, days=period) }}" aria-current="page">{{ period }} days</a>
+    <a class="button" href="{{ url_for('owner_stats', key=owner_key, days=period) }}" aria-current="page">{{ "Today" if period == 1 else period ~ " days" }}</a>
     {% else %}
-    <a class="button quiet" href="{{ url_for('owner_stats', key=owner_key, days=period) }}">{{ period }} days</a>
+    <a class="button quiet" href="{{ url_for('owner_stats', key=owner_key, days=period) }}">{{ "Today" if period == 1 else period ~ " days" }}</a>
     {% endif %}
     {% endfor %}
   </nav>
+</section>
+
+<section class="sheet owner stack" aria-labelledby="short-title">
+  <h2 id="short-title">In short, {{ when }}</h2>
+  <div class="owner-table owner-short">
+    <table>
+      <thead><tr><th scope="col">Visitors who</th><th scope="col" class="number">Everybody</th>{% for link in short.links %}<th scope="col" class="number">{{ link.code }}{% if link.label %}<small>{{ link.label }}</small>{% endif %}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for label, numbers in short.steps %}
+        <tr><th scope="row">{{ label }}</th>{% for number in numbers %}<td class="number">{{ number }}</td>{% endfor %}</tr>
+        {% endfor %}
+        <tr><th scope="row">Money</th>{% for amount in short.money %}<td class="number">{{ amount|rupees }}</td>{% endfor %}</tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">{% if short.links %}Each column with a code is one of <a href="#codes">your links</a>, such as the link of an ad. {% else %}When somebody comes through one of <a href="#codes">your links</a>, such as the link of an ad, it gets a column of its own here. {% endif %}Reload the page for the newest numbers.</p>
 </section>
 
 <section class="sheet owner stack" aria-labelledby="funnel-title">
@@ -49,7 +65,7 @@
 </section>
 
 <section class="sheet owner stack" aria-labelledby="sources-title">
-  <h2 id="sources-title">Where visits come from, last {{ days }} days</h2>
+  <h2 id="sources-title">Where visits come from, {{ when }}</h2>
   {% if sources %}
   <div class="owner-table">
     <table>
@@ -71,7 +87,7 @@
   <h2 id="money-title">Money</h2>
   <div class="owner-table">
     <table>
-      <thead><tr><th scope="col">Orders</th><th scope="col" class="number">Last {{ days }} days</th><th scope="col" class="number">Since the start</th></tr></thead>
+      <thead><tr><th scope="col">Orders</th><th scope="col" class="number">{{ when|capitalize }}</th><th scope="col" class="number">Since the start</th></tr></thead>
       <tbody>
         {% for line in money %}
         <tr>
@@ -88,7 +104,7 @@
 
 {% if failures %}
 <section class="sheet owner stack" aria-labelledby="failures-title">
-  <h2 id="failures-title">Payments that did not go through, last {{ days }} days</h2>
+  <h2 id="failures-title">Payments that did not go through, {{ when }}</h2>
   <div class="owner-table">
     <table>
       <thead><tr><th scope="col">What the payment company says</th><th scope="col" class="number">Times</th><th scope="col" class="number">Orders paid later</th></tr></thead>
@@ -104,7 +120,7 @@
 {% endif %}
 
 <section class="sheet owner stack" aria-labelledby="products-title">
-  <h2 id="products-title">By product, last {{ days }} days</h2>
+  <h2 id="products-title">By product, {{ when }}</h2>
   {% if products %}
   <div class="owner-table wide" role="region" aria-label="Products, scrolls sideways on a small screen" tabindex="0">
     <table>
@@ -123,7 +139,7 @@
 </section>
 
 <section class="sheet owner stack" aria-labelledby="free-title">
-  <h2 id="free-title">Free pages, last {{ days }} days</h2>
+  <h2 id="free-title">Free pages, {{ when }}</h2>
   {% if free_pages %}
   <div class="owner-table wide" role="region" aria-label="Free pages, scrolls sideways on a small screen" tabindex="0">
     <table>
@@ -164,7 +180,7 @@
   {% if referrals %}
   <div class="owner-table wide" role="region" aria-label="Links, scrolls sideways on a small screen" tabindex="0">
     <table>
-      <thead><tr><th scope="col">Link</th><th scope="col" class="number">Visits</th><th scope="col" class="number">Kundlis</th><th scope="col" class="number">Free answers</th><th scope="col" class="number">Order pages</th><th scope="col" class="number">Payments done</th><th scope="col" class="number">Sales, {{ days }} days</th><th scope="col" class="number">Sales, since the start</th></tr></thead>
+      <thead><tr><th scope="col">Link</th><th scope="col" class="number">Visits</th><th scope="col" class="number">Kundlis</th><th scope="col" class="number">Free answers</th><th scope="col" class="number">Order pages</th><th scope="col" class="number">Payments done</th><th scope="col" class="number">Sales, {{ when }}</th><th scope="col" class="number">Sales, since the start</th></tr></thead>
       <tbody>
         {% for line in referrals %}
         <tr>

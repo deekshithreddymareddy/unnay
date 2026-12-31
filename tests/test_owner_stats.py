@@ -28,7 +28,7 @@ from vama_web.counts import (
 from vama_web.orders import OrderStore
 from vama_web.owner_page import (
     DEFAULT_PERIOD, OWNER_KEY_SETTING, first_day, is_owner_key,
-    owner_key_problem, percent, product_label, read_period,
+    owner_key_problem, percent, period_label, product_label, read_period,
 )
 from vama_web.payments import TestPayments
 from vama_web.referrals import ReferralStore
@@ -109,6 +109,8 @@ def test_names_and_shares():
     assert product_key("spouse", False) == "spouse"
     assert percent(1, 3) == "33%" and percent(5, 0) == "-"
     assert read_period("7") == 7 and read_period("365") == 365
+    assert read_period("1") == 1 and period_label(1) == "today"
+    assert period_label(7) == "last 7 days"
     for typed in (None, "", "8", "-7", "seven", "30000"):
         assert read_period(typed) == DEFAULT_PERIOD
 
@@ -261,6 +263,16 @@ def test_the_page_adds_up_steps_and_sales(shop):
     use(shop, credit_order, pack_code)
 
     page = stats(shop).text
+    # The table at the top: everybody, then the link that brought someone.
+    short = table(page, "short-title")
+    taken = rupees_text(2 * spouse.price + 99900)
+    assert short.pop("Visitors who") == ["Everybody", "PRIYA Priya, Instagram"]
+    assert short == {
+        "Came to the site": ["1", "1"],
+        "Read a free answer or kundli": ["2", "2"],
+        "Opened an order page": ["5", "5"], "Paid": ["3", "3"],
+        "Money": [taken, taken],
+    }
     money = table(page, "money-title")
     paid = rupees_text(2 * spouse.price + 99900)
     career = rupees_text(find_report("career").price)
@@ -305,6 +317,19 @@ def test_the_page_adds_up_steps_and_sales(shop):
     # A share above 100% is explained on the page.
     assert "A share can pass 100%" in page
     assert "gift, pack and upgrade orders start without a kundli" in page
+
+
+def test_the_top_of_the_page_shows_today(shop):
+    shop.client.get("/?ref=PRIYA", headers=BROWSER)
+    shop.now += timedelta(days=1)
+    today = shop.client.get("/owner/stats", query_string={
+        "key": KEY, "days": "1"}).text
+    assert "In short, today" in today and "In short, last 7 days" not in today
+    # Nobody came today, so no link has a column.
+    assert table(today, "short-title")["Came to the site"] == ["0"]
+    week = shop.client.get("/owner/stats", query_string={
+        "key": KEY, "days": "7"}).text
+    assert table(week, "short-title")["Came to the site"] == ["1", "1"]
 
 
 def test_free_pages_exist_and_have_one_name(database):

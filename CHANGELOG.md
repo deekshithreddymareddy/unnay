@@ -12,6 +12,8 @@ The first public version.
   than the screen when a phone is set to large letters.
 - A buyer inside the Instagram or Facebook app reads what to do if a UPI app
   does not open from there.
+- The owner's page of visitors and sales begins with a short table, also for
+  today alone, with the links that brought someone beside everybody.
 - Find my report also takes the longer number of a payment, which a buyer who
   lost the page may find in a message about it.
 - The email with the link of an order names what was bought, says how to open
