@@ -41,6 +41,7 @@
   <p class="hint" id="shown-name">PayU's page shows the seller as “{{ shown_name }}”. That is the name on our PayU account, and the payment is for this order at {{ site_name }}.</p>
   {% endif %}
   <p class="hint">On PayU's page you pay with UPI, a card or net banking. We never see those details. Afterwards PayU sends you back to your order page.</p>
+  {% include "_inside_app.html" %}
   <p class="hint">To pay later, go <a href="{{ order_url }}">back to your order page</a>. Nothing is paid yet.</p>
 </section>
 {% endblock %}

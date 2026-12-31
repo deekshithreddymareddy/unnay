@@ -1,0 +1,7 @@
+{# For a visitor who reads the page inside Instagram, Facebook or another app:
+   the window of such an app may not open a UPI app from PayU's page. Expects:
+   inside_app (payu_page.py), "" in a normal browser; and on_order_page, true
+   where the page itself is the one to open in Chrome. #}
+{% if inside_app %}
+<p class="hint" data-inside-app>You are inside {{ inside_app }}. If your UPI app does not open from PayU's page, {{ "open this page" if on_order_page else "come back to your order page, open it" }} in Chrome or Safari and pay there. The menu with three dots at the top has that choice.</p>
+{% endif %}

@@ -10,6 +10,7 @@
   {% else %}
   <p>If you have already paid, wait a minute and reload this page. Otherwise you can continue.</p>
   {% endif %}
+  {% with on_order_page = true %}{% include "_inside_app.html" %}{% endwith %}
   <form method="post" action="{{ url_for('pay', token=order.token) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button class="button wide">{{ "I have not paid yet: pay now" if payment_waiting else "Continue payment" }}</button>

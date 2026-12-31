@@ -69,6 +69,10 @@ SITES = {
 # Words in the names of the browsers inside these apps.
 APP_BROWSERS = {"instagram": "instagram", "fban/": "facebook",
                 "fbav/": "facebook"}
+# What a visitor reads for them (app_around).
+APP_NAMES = {"instagram": "the Instagram app", "facebook": "the Facebook app"}
+# Android puts this into the name of the browser inside any other app.
+INSIDE_AN_APP = "; wv)"
 # These parts of an address hold a secret. Who opens one is no new visitor.
 PRIVATE_PARTS = ("token", "code", "payment_id")
 # The pages of the owner and the steps of a payment.
@@ -120,6 +124,20 @@ def source_of(headers: Mapping[str, str], query: Mapping[str, str]) -> str:
     if "fbclid" in query:
         return "facebook"
     return source
+
+
+def app_around(headers: Mapping[str, str]) -> str:
+    """Takes the headers of a request. Gives the app whose own browser shows
+    the page, such as "the Instagram app", or "" for a normal browser.
+
+    Such a window can open a UPI app only if its maker built that in (PayU's
+    page on WebViews, https://docs.payu.in/docs/webview-for-mobile-apps).
+    """
+    browser = headers.get("User-Agent", "").lower()
+    for word, name in APP_BROWSERS.items():
+        if word in browser:
+            return APP_NAMES[name]
+    return "another app" if INSIDE_AN_APP in browser else ""
 
 
 def is_arrival(request: Request, brings_code: bool) -> bool:

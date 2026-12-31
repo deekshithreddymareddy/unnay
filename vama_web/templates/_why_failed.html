@@ -4,3 +4,4 @@
 <p>The payment company says: “{{ payment_reason }}”</p>
 {% endif %}
 <p>Another UPI app, a card or net banking often works at once.</p>
+{% with on_order_page = true %}{% include "_inside_app.html" %}{% endwith %}

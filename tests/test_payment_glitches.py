@@ -20,6 +20,7 @@ from test_payu import (
 from werkzeug.serving import make_server
 
 from vama_web import create_app
+from vama_web.arrivals import app_around
 from vama_web.orders import OrderStore
 from vama_web.payment_watch import (
     WATCH_DAYS, PaymentWatch, start_payment_watch, wait_for,
@@ -160,6 +161,39 @@ def test_the_step_before_payu_leads_back_to_the_order(shop):
     back = step.replace("/pay/", "/back/")
     assert f'href="{back}"' in shop.page(step)
     assert shop.client.get(back).location == order
+
+
+INSTAGRAM = ("Mozilla/5.0 (Linux; Android 14; SM-A146B; wv) Version/4.0 "
+             "Chrome/131.0 Mobile Safari/537.36 Instagram 360.0 Android")
+
+
+@pytest.mark.parametrize("browser, name", [
+    (INSTAGRAM, "the Instagram app"),
+    ("Mozilla/5.0 (iPhone) Mobile/15E148 [FBAN/FBIOS;FBAV/490.0]",
+     "the Facebook app"),
+    ("Mozilla/5.0 (Linux; Android 14; SM-A146B; wv) Chrome/131.0",
+     "another app"),
+    ("Mozilla/5.0 (Linux; Android 10; K) Chrome/131.0 Mobile", ""),
+    ("", ""),
+])
+def test_the_app_around_a_page_is_known(browser, name):
+    assert app_around({"User-Agent": browser} if browser else {}) == name
+
+
+def test_a_buyer_inside_an_app_reads_what_to_do(shop, fake):
+    """A visitor of an ad pays inside Instagram, whose window may not open a
+    UPI app from PayU's page."""
+    order, step = start_payment(shop)
+    assert "You are inside" not in shop.page(step) + shop.page(order)
+    shop.client.environ_base["HTTP_USER_AGENT"] = INSTAGRAM
+    assert "You are inside the Instagram app." in shop.page(step)
+    assert "come back to your order page, open it in Chrome" in (
+        shop.page(step))
+    # The order page itself is the one to open there.
+    sent = form_for_payu(shop, step)
+    assert "open this page in Chrome or Safari" in shop.page(order)
+    fake.settle(sent["txnid"], "499.00")
+    assert "You are inside" not in shop.page(order)
 
 
 # --- A payment that is not finished ------------------------------------------

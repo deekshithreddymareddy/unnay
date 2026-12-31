@@ -40,6 +40,7 @@ from flask import (
     url_for,
 )
 
+from .arrivals import app_around
 from .info_pages import site_address
 from .mailer import read_address
 from .orders import Order, OrderStore
@@ -142,9 +143,11 @@ def add_payu_pages(
     @app.context_processor
     def payu_facts() -> dict:
         """Lets the privacy page say what PayU gets, and how long the pass
-        cookie stays."""
+        cookie stays, and the pages before a payment name the app around
+        them (_inside_app.html)."""
         return {"payu_on": True, "payu_pass_hours": PASS_HOURS,
-                "link_comes_by_mail": can_mail_links(app)}
+                "link_comes_by_mail": can_mail_links(app),
+                "inside_app": app_around(request.headers) if request else ""}
 
     def waiting_order(payment_id: str) -> Order:
         """Takes a txnid. Gives its order, or the 404 page."""
