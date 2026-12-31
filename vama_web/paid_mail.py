@@ -16,8 +16,6 @@ from datetime import datetime, timedelta
 
 from flask import Flask
 
-from vama.brand import SITE_NAME
-
 from .mailer import MailError
 from .orders import Order
 
@@ -57,6 +55,7 @@ class PaidMail:
             return 0
         mailer = self._app.config["MAILER"]
         orders = self._app.extensions["orders"]
+        subject_of = self._app.extensions["order_mail_subject"]
         sent = 0
         for token, paid_at, last in orders.paid_with_address():
             # Asked again for each one: a slow mail account takes a while.
@@ -76,7 +75,7 @@ class PaidMail:
                     base_url=self._app.config["SITE_URL"]
                 ):
                     text = self._text_of(order)
-                mailer.send(address, f"{SITE_NAME} order {order.code}",
+                mailer.send(address, subject_of(order),
                             f"Thank you, your payment has arrived.\n\n{text}",
                             now)
             except MailError as error:

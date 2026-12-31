@@ -21,8 +21,6 @@ from datetime import datetime, timedelta
 
 from flask import Flask, abort, redirect, render_template, request, url_for
 
-from vama.brand import SITE_NAME
-
 from .counts import INDIA, PAYMENT_DONE, count, product_key
 from .mailer import MailError, read_address
 from .offers import product_as_sold
@@ -140,7 +138,7 @@ def add_manual_payments(
         if not address or mailer is None:
             return "none"
         try:
-            mailer.send(address, f"{SITE_NAME} order {order.code}",
+            mailer.send(address, app.extensions["order_mail_subject"](order),
                         mail_text(order), now())
         except MailError as error:
             log.error("Order %s: email not sent: %s", order.code, error)

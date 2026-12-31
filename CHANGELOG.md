@@ -12,6 +12,10 @@ The first public version.
   than the screen when a phone is set to large letters.
 - Find my report also takes the longer number of a payment, which a buyer who
   lost the page may find in a message about it.
+- The email with the link of an order names what was bought, says how to open
+  it and whom to ask, and comes from "Unnay Astro", not from a bare address.
+- In a chart with four or more planets in one house, no name touches the planet
+  below it.
 - On phones no date or time in a table breaks in two, and the links below an
   answer stand one per line.
 - The pages of good dates stay fast after an update that does not change the

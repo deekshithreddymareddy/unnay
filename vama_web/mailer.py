@@ -12,7 +12,9 @@ import smtplib
 import ssl
 from datetime import datetime
 from email.message import EmailMessage
-from email.utils import format_datetime, make_msgid
+from email.utils import format_datetime, formataddr, make_msgid
+
+from vama.brand import SITE_NAME
 
 from .settings import read_setting
 
@@ -92,7 +94,8 @@ class Mailer:
         if not read_address(address):
             raise MailError("The address is not valid")
         message = EmailMessage()
-        message["From"] = self._sender
+        # With the name of the site, or the inbox shows a bare address.
+        message["From"] = formataddr((SITE_NAME, self._sender))
         message["To"] = address
         message["Subject"] = subject
         message["Date"] = format_datetime(now)

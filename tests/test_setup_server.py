@@ -180,11 +180,25 @@ def test_the_site_accepts_the_same_gst_numbers():
 
 
 def test_mail(typed):
-    typed("smtp.example.org", "25", "587", "me", "pass word", "secret",
-          "orders@example.org", "no", "me@example.org")
+    typed("orders@example.org", "smtp.example.org", "25", "587", "me",
+          "pass word", "secret", "no", "me@example.org")
     new = setup.with_mail({})
     assert new["MAIL_PORT"] == "587" and new["MAIL_PASSWORD"] == "secret"
+    assert new["MAIL_FROM"] == "orders@example.org"
     assert new["VAMA_ALERT_EMAIL"] == "me@example.org"
+
+
+def test_gmail_needs_only_the_app_password(typed):
+    # Google shows it in four groups. The normal password never fits.
+    shop = "shop" + "@gmail.com"
+    typed(shop, "MyNormalPassword1", "abcd efgh\u00a0ijkl mnop",
+          "me@example.org")
+    assert setup.with_mail({"SITE_URL": "https://example.org"}) == {
+        "SITE_URL": "https://example.org", "MAIL_HOST": "smtp.gmail.com",
+        "MAIL_PORT": "587", "MAIL_USER": shop,
+        "MAIL_FROM": shop, "MAIL_PASSWORD": "abcdefghijklmnop",
+        "VAMA_ALERT_EMAIL": "me@example.org",
+    }
 
 
 def test_the_privacy_page_and_the_server_name_the_same_days():

@@ -825,7 +825,7 @@ def test_the_link_comes_by_email_once_paid(by_hand, mailer):
     [message] = mailer.sent
     code = by_hand.saved(order).code
     assert message["to"] == "asha@example.com"
-    assert message["subject"] == f"{SITE_NAME} order {code}"
+    assert message["subject"] == f"Your {SITE_NAME} report, order {code}"
     assert f"Order number: {code}" in message["text"]
     assert order in message["text"]
     assert not by_hand.saved(order).mail_waiting

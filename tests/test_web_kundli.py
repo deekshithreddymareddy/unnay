@@ -357,6 +357,17 @@ def test_chart_text_is_12_pixels_on_a_small_phone():
             assert arrange(region, count)[0].font == FONT
 
 
+def test_a_name_does_not_touch_the_picture_below_it():
+    """Four planets in a side house once looked like one pile: the ring of
+    Saturn cut into the name of Jupiter above it."""
+    for region in (*NORTH.values(), *SOUTH.values()):
+        for count in range(2, 7):
+            tops = sorted({cell.y for cell in arrange(region, count)})
+            height = arrange(region, count)[0].height
+            for above, below in itertools.pairwise(tops):
+                assert below - (above + height) >= 2.9
+
+
 def test_border_shows_each_sign_beside_its_own_house():
     scorpio = 7
     signs = border_signs(scorpio)

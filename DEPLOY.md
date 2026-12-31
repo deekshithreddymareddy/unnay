@@ -56,7 +56,9 @@ and delete copies older than 14 days there too.
 **Your details.** To change your name, address, phone, grievance officer or GST number, or to write
 down the day of the yearly dark-pattern check: `setup_server.py --details`.
 
-**Emails.** `setup_server.py --mail` asks for a mail account (SMTP) and for your own address. The site
+**Emails.** `setup_server.py --mail` asks for a mail account (SMTP) and for your own address. For a Gmail address
+it needs only an app password (https://myaccount.google.com/apppasswords), which ends when the password
+of the Google account changes. The site
 can then send buyers their order link, and the server can warn you. At the end a test mail goes to
 your own address: if none comes, the password or the server name is wrong, so run it again. So that the mails do not land in
 spam, add the SPF, DKIM and DMARC records that your mail company names at your domain company.

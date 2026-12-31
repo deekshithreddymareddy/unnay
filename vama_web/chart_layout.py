@@ -12,6 +12,9 @@ FONT = 16.5
 LARGEST_PICTURE, SMALLEST_PICTURE = 40, 11
 SMALLEST_FONT = 9  # only for seven or more planets in one house
 EDGE = 3.0  # space kept clear along the lines
+# Space between a name and the picture below it. Without it, four planets in a
+# side house look like one pile.
+ROW_SPACE = 3.0
 
 Point = tuple[float, float]
 
@@ -113,27 +116,30 @@ def _row(region: Region, top: float, height: float):
 
 
 def _try_size(
-    region: Region, count: int, picture: float, font: float
+    region: Region, count: int, picture: float, font: float, space: float
 ) -> list[Cell] | None:
-    """Takes a house, how many planets it holds, and the sizes to try.
+    """Takes a house, how many planets it holds, and the sizes to try. space
+    is kept clear between two rows.
 
     Gives the cells, or None if they do not fit.
     """
     # Wide enough for "Me" with the R for retrograde, the widest name.
     size = max(picture + 3, font * 1.88)
     height = picture + font * 0.85
+    step = height + space
     ys = [y for _, y in region.polygon]
     middle = sum(ys) / len(ys)
     for rows in range(1, count + 1):
         best = None
         top = min(ys) + EDGE
-        while top + rows * height <= max(ys) - EDGE:
-            spans = [_row(region, top + i * height, height)
+        whole = rows * step - space
+        while top + whole <= max(ys) - EDGE:
+            spans = [_row(region, top + i * step, height)
                      for i in range(rows)]
             if all(spans):
                 room = [int((right - left) / size) for left, right in spans]
                 if sum(room) >= count and all(room):
-                    distance = abs(top + rows * height / 2 - middle)
+                    distance = abs(top + whole / 2 - middle)
                     if best is None or distance < best[0]:
                         best = (distance, top, spans, room)
             top += 1
@@ -153,7 +159,7 @@ def _try_size(
             start = (left + right) / 2 - used[i] * size / 2
             cells += [
                 Cell(round(start + (j + 0.5) * size, 2),
-                     round(top + i * height, 2),
+                     round(top + i * step, 2),
                      size, height, picture, font)
                 for j in range(used[i])
             ]
@@ -165,17 +171,19 @@ def _try_size(
 def arrange(region: Region, count: int) -> list[Cell]:
     """Takes a house and how many planets it holds. Gives a cell for each.
 
-    The pictures shrink first. The names only shrink if that is not enough.
+    The pictures shrink first, then the space between the rows goes. The names
+    only shrink if that is not enough.
     The answer is remembered, so it must not be changed.
     """
     if count == 0:
         return []
-    for picture in range(LARGEST_PICTURE, SMALLEST_PICTURE - 1, -1):
-        cells = _try_size(region, count, picture, FONT)
-        if cells:
-            return cells
+    for space in (ROW_SPACE, 0):
+        for picture in range(LARGEST_PICTURE, SMALLEST_PICTURE - 1, -1):
+            cells = _try_size(region, count, picture, FONT, space)
+            if cells:
+                return cells
     for font in range(int(FONT), SMALLEST_FONT - 1, -1):
-        cells = _try_size(region, count, SMALLEST_PICTURE, font)
+        cells = _try_size(region, count, SMALLEST_PICTURE, font, 0)
         if cells:
             return cells
     raise ValueError(f"{count} planets do not fit")

@@ -167,8 +167,11 @@ def test_one_plain_message_with_number_and_link(mail_shop, server):
     assert message["Cc"] is None and message["Bcc"] is None
     assert message.get_content_type() == "text/plain"
     assert not message.is_multipart()
-    assert message.get_content() == (
-        f"Order number: {code}\nhttp://localhost{order}\n"
+    # The inbox shows the name of the site, not a bare address.
+    assert message["From"] == f"{SITE_NAME} <orders@vama.example>"
+    assert message.get_content().startswith(
+        f"Marriage Timing Report\nOrder number: {code}\n\n"
+        f"Open it here:\nhttp://localhost{order}\n\nKeep this email."
     )
     # Encrypted before the password, and without this computer's name.
     steps = [entry[0] for entry in server.log]

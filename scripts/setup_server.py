@@ -316,6 +316,13 @@ def clean_secret(text: str) -> str:
     return secret if re.fullmatch(r"[^\s\"\\]{1,300}", secret) else ""
 
 
+def clean_app_password(text: str) -> str:
+    """Takes the app password of a Gmail account: 16 letters, which Google
+    shows in four groups. Gives them without the spaces, or ""."""
+    letters = "".join(text.split()).lower()
+    return letters if re.fullmatch(r"[a-z]{16}", letters) else ""
+
+
 def clean_payu_key(text: str) -> str:
     """Takes what the owner typed. Gives the PayU key, or ""."""
     key = text.strip()
@@ -453,14 +460,24 @@ def with_mail(old: dict[str, str]) -> dict[str, str]:
     """Takes the settings. Asks for the mail account and for the address that
     gets the warnings. Gives the settings with them."""
     new = dict(old)
-    print("Your mail company names the server, the port, the user and the")
-    print("password for SMTP. The password does not show on the screen.")
-    new["MAIL_HOST"] = ask("SMTP server: ", clean_host)
-    new["MAIL_PORT"] = ask("Port (587 or 465): ", clean_port)
-    new["MAIL_USER"] = ask("User: ", clean_secret)
-    new["MAIL_PASSWORD"] = ask("Password: ", clean_secret, hidden=True)
-    new["MAIL_FROM"] = ask("Address that sends, such as orders@your-site: ",
-                           clean_email)
+    sender = ask("Address that sends, such as orders@your-site: ",
+                 clean_email)
+    new["MAIL_FROM"] = sender
+    if sender.lower().endswith("@gmail.com"):
+        print("Google wants an app password here, never the normal one: 16")
+        print("letters from https://myaccount.google.com/apppasswords. They do")
+        print("not show on the screen. A new Google password ends them.")
+        new |= {"MAIL_HOST": "smtp.gmail.com", "MAIL_PORT": "587",
+                "MAIL_USER": sender}
+        new["MAIL_PASSWORD"] = ask("App password: ", clean_app_password,
+                                   hidden=True)
+    else:
+        print("Your mail company names the server, the port, the user and the")
+        print("password for SMTP. The password does not show on the screen.")
+        new["MAIL_HOST"] = ask("SMTP server: ", clean_host)
+        new["MAIL_PORT"] = ask("Port (587 or 465): ", clean_port)
+        new["MAIL_USER"] = ask("User: ", clean_secret)
+        new["MAIL_PASSWORD"] = ask("Password: ", clean_secret, hidden=True)
     new["VAMA_ALERT_EMAIL"] = ask("Your own address, for warnings: ",
                                   clean_email)
     return new

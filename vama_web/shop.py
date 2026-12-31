@@ -275,6 +275,7 @@ def add_shop(app: Flask, charts: ChartStore) -> None:
     app.extensions["order_mail_text"] = (
         lambda order: order_mail_text(app, orders, order)
     )
+    app.extensions["order_mail_subject"] = order_mail_subject
 
     @app.post("/order")
     def new_order():
@@ -587,19 +588,46 @@ def payment_description(order: Order) -> str:
     return product.title
 
 
+def order_mail_subject(order: Order) -> str:
+    """Takes an order. Gives the subject of the email with its link. It names
+    no report, because a phone shows it on the locked screen."""
+    if order.is_gift or order.is_pack:
+        return f"{SITE_NAME} order {order.code}"
+    reports = "reports" if len(order.report_ids) > 1 else "report"
+    return f"Your {SITE_NAME} {reports}, order {order.code}"
+
+
 def order_mail_text(app: Flask, orders: OrderStore, order: Order) -> str:
     """Takes an order. Gives the text of the email with its link.
 
     A gift adds its link and code, a pack its code and credits, and a
     finished order the upgrade to All 12 Reports.
     """
-    text = f"Order number: {order.code}\n{order_link(app, order)}\n"
+    text = (
+        f"{payment_description(order)}\n"
+        f"Order number: {order.code}\n\n"
+        f"Open it here:\n{order_link(app, order)}\n\n"
+        "Keep this email. The link works again at any time, on every phone "
+        "and computer. "
+    )
+    if order.is_gift or order.is_pack:
+        text += "It opens your order, so keep it to yourself.\n"
+    else:
+        text += (
+            "You can read on the page or save the PDF there. Whoever has the "
+            "link can read it too, so share it only with people you trust.\n"
+        )
     if order.is_gift:
         text += gift_mail_text(gift_link(app, order), order.gift_code)
     if order.is_pack:
         text += pack_mail_text(order.pack_code, orders.pack_state(order).left)
     if order.is_done:
         text += upgrade_mail_text(upgrade_for(orders, order))
+    if app.config["CONTACT"]:
+        text += (
+            f"\nQuestions? Write to {app.config['CONTACT']} and name the "
+            "order number.\n"
+        )
     return text
 
 
@@ -634,7 +662,7 @@ def add_order_email(
             )
         text = order_mail_text(app, orders, order)
         try:
-            mailer.send(address, f"{SITE_NAME} order {order.code}", text, now)
+            mailer.send(address, order_mail_subject(order), text, now)
         except MailError as error:
             log.error("Order %s: email not sent: %s", order.code, error)
             return order_page(

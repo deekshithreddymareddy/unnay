@@ -636,7 +636,8 @@ def test_the_email_names_the_upgrade(shop, maker):
     # Without an upgrade, the email has the order and the link only.
     everything = finished(shop, BUNDLE_ID)
     shop.client.post(f"{everything}/email", data={"email": "a@example.com"})
-    assert "All 12 Reports" not in mailer.sent[1]
+    assert mailer.sent[1].startswith("All 12 Reports\nOrder number: VA-")
+    assert "less the" not in mailer.sent[1]
 
 
 def test_nothing_is_offered_when_sales_are_off(database):

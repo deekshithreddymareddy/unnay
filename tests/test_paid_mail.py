@@ -51,6 +51,28 @@ def stored(shop) -> str:
         return "\n".join(db.iterdump())
 
 
+def test_the_email_says_what_was_bought_and_whom_to_ask(shop, fake):  # noqa: F811
+    order = pay(shop, fake)
+    shop.app.config["CONTACT"] = "help@example.com"
+    shop.now += timedelta(minutes=3)
+    assert PaymentWatch(shop.app).look() == 1
+    assert watch(shop).send_waiting() == 1
+    [message] = shop.app.config["MAILER"].sent
+    code = shop.saved(order).code
+    # The subject names no report: a phone shows it on the locked screen.
+    assert message["subject"] == f"Your Unnay Astro report, order {code}"
+    assert message["text"] == (
+        "Thank you, your payment has arrived.\n\n"
+        f"Marriage Timing Report\nOrder number: {code}\n\n"
+        f"Open it here:\n{SITE}{order}\n\n"
+        "Keep this email. The link works again at any time, on every phone "
+        "and computer. You can read on the page or save the PDF there. "
+        "Whoever has the link can read it too, so share it only with people "
+        "you trust.\n\n"
+        "Questions? Write to help@example.com and name the order number.\n"
+    )
+
+
 def test_who_never_comes_back_gets_the_link(shop, fake):  # noqa: F811
     order = pay(shop, fake)
     mail, mailer = watch(shop), shop.app.config["MAILER"]
