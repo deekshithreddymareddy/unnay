@@ -16,6 +16,8 @@ chapters, so each section has rewrite=False. Every function takes the facts
 from book_facts.py and gives (sections, drawings).
 """
 
+from datetime import date
+
 from ..constants import SIGNS
 from ..meanings.lord_in_house import LORD_IN_HOUSE
 from ..meanings.nakshatras import NAKSHATRA_MEANINGS
@@ -44,12 +46,13 @@ from .scenes import (
 from .shadbala_part import shadbala_section
 from .support import clock_section, support_section
 from .timing_words import (
-    HOW_NAMED, NEAR_MONTHS, age_text, average_of, band_of, bands,
-    beats_best, edge_line, far_tip_text, from_to, full_name, inside_line,
+    HOW_NAMED, NEAR_MONTHS, age_text, as_high_line, average_of, band_of,
+    bands, beats_best, edge_line, far_tip_text, from_to, full_name, inside_line,
     is_quiet_second, lead_is_clear,
-    low_support_line, maha_change_lines, months_text, nearest_stretch,
-    next_year_line, note_on, number_text, overlaps, rivals, score_range,
-    span_is_wider, span_places, total_of, window_roles,
+    low_support_line, maha_change_lines, month_lead, months_text,
+    nearest_is_listed,
+    nearest_stretch, next_year_line, note_on, number_text, overlaps, rivals,
+    score_range, span_is_wider, span_places, ties_in_span, window_roles,
 )
 
 Parts = tuple[list[dict], list[dict]]
@@ -446,6 +449,15 @@ def planet_times(facts: dict, planet: dict) -> list:
     ]
 
 
+def why_first(facts: dict) -> str:
+    """Says why the first planet of the report is the first."""
+    topic = facts["topic"]
+    if topic.by_points:
+        return f"no planet carries more weight for your {topic.name}"
+    house = topic.main_house
+    return f"it rules your {ordinal(house)} house of {book_area(facts, house)}"
+
+
 def strength_section(facts: dict) -> dict:
     """Compares the planets of the topic by their strength."""
     names = []
@@ -512,7 +524,8 @@ def strength_section(facts: dict) -> dict:
         facts=[f"Most strength points: {', '.join(best_texts)}"],
         rewrite=False,
         found=[
-            f"{start_with_the(first['name'])} comes first in this report. "
+            f"{start_with_the(first['name'])} comes first in this report, "
+            f"because {why_first(facts)}. "
             f"{CONDITION_WORDS[first['condition']]}",
         ],
         when=first["times"][:1],
@@ -676,11 +689,31 @@ def house_section(facts: dict, house: dict, described: list[str]) -> dict:
     )
 
 
+def best_houses_text(facts: dict) -> str:
+    """Names the house of the topic with the most points on the old count,
+    or all that share them.
+    """
+    most = max(house["points"] for house in facts["houses"])
+    best = [house["house"] for house in facts["houses"]
+            if house["points"] == most]
+    if len(best) == 1:
+        lead = f"The {ordinal(best[0])} house has the most points among them"
+        with_points = f"with {most}"
+    else:
+        numbers = join_words([ordinal(number) for number in best])
+        lead = f"The {numbers} houses share the most points among them"
+        with_points = f"with {most} each"
+    areas = ", or of ".join(book_area(facts, number) for number in best)
+    return (
+        f"{lead}, {with_points}. A first step may come most easily there, in "
+        f"matters of {areas}."
+    )
+
+
 def houses_chapter(facts: dict) -> Parts:
     """Writes about the houses of the topic."""
     topic = facts["topic"].name
     numbers = list(facts["topic"].houses)
-    best = max(facts["houses"], key=lambda house: house["points"])
     overview = section(
         "houses", f"The houses that speak about your {topic}",
         [
@@ -688,9 +721,7 @@ def houses_chapter(facts: dict) -> Parts:
             "it, the planets in it, and the place of its lord. The lord "
             "matters most, because it carries the affairs of its house to "
             "wherever it sits.",
-            f"The {ordinal(best['house'])} house has the most points among "
-            f"them, with {best['points']}. A first step may come most easily "
-            f"there, in matters of {book_area(facts, best['house'])}.",
+            best_houses_text(facts),
         ],
         rewrite=False,
         found=[f"This report reads your {houses_text(sorted(numbers))}."],
@@ -940,21 +971,6 @@ def today_line(facts: dict) -> str:
     )
 
 
-def ties_in_span(timing, low: int, high: int) -> bool:
-    """True if other six months between the places low and high have the
-    same points as the strongest stretch, so that "by a small margin"
-    would not be true.
-    """
-    best = timing.best
-    best_total = total_of(timing, best.first, best.length)
-    for first in range(low, high - best.length + 2):
-        if first == best.first:
-            continue
-        if total_of(timing, first, best.length) >= best_total - 1e-6:
-            return True
-    return False
-
-
 def strongest_text(facts: dict, role: dict) -> str:
     """Takes the role of the strongest stretch. Gives what is said about its
     lead: the span in which support stays close to its highest, a separate
@@ -977,7 +993,6 @@ def strongest_text(facts: dict, role: dict) -> str:
             f"support stays close to its highest. Within it, {best.dates} "
             f"{lead}"
         )
-    almost = []
     close = []
     higher = []
     for rival in rivals(timing):
@@ -986,7 +1001,6 @@ def strongest_text(facts: dict, role: dict) -> str:
         if beats_best(timing, rival):
             higher.append(rival.dates)
         else:
-            almost.append(from_to(rival.start, rival.end))
             close.append(rival)
     names = facts["topic"].names
     if len(higher) == 1:
@@ -994,8 +1008,10 @@ def strongest_text(facts: dict, role: dict) -> str:
     elif higher:
         # One sentence for all of them, not the same sentence three times.
         texts.append(names.higher_rivals.format(dates=join_words(higher)))
-    if almost:
-        texts.append(f"Support is almost as high from {join_words(almost)}.")
+    if close:
+        texts.append(as_high_line(
+            timing, close, lambda one: from_to(one.start, one.end)
+        ))
         # Of the stretches just named, the first that comes before the
         # strongest one (they are in date order).
         sooner = None
@@ -1088,7 +1104,8 @@ def windows_section(facts: dict, how: tuple[str, ...]) -> dict:
             paragraphs.append(line)
     tips = window_tips(facts)
     year_line = next_year_line(timing, facts["today"], facts, names)
-    if year_line not in tips[0]:
+    if (year_line not in tips[0]
+            and not nearest_is_listed(timing, facts["today"], roles)):
         when.append(year_line)
     when.extend(maha_change_lines(facts))
     found.append(today_line(facts))
@@ -1149,14 +1166,27 @@ def now_section(facts: dict) -> dict:
         table={"head": ["Dates", "Planet", f"For your {topic.name}"],
                "rows": rows},
         rewrite=False, cards=cards,
-        found=[
-            f"You are in the mahadasha of {with_the(first['lord'])}, which began on "
-            f"{first['start']} and ends on {first['end']}.",
-        ],
+        found=[running_maha_text(first, facts["born"])],
         when=[
             f"The next change is on {last['end']}, when the "
             f"{last['name'].lower()} of {with_the(last['lord'])} ends.",
         ],
+    )
+
+
+def running_maha_text(maha: dict, born: date) -> str:
+    """Says from when to when the mahadasha runs. The first one of a life was
+    running before the birth, so it has no first day here.
+    """
+    lord = with_the(maha["lord"])
+    if maha["start"] == f"{born.day} {born:%B %Y}":
+        return (
+            f"You were born in the mahadasha of {lord}, and it still runs. "
+            f"It ends on {maha['end']}."
+        )
+    return (
+        f"You are in the mahadasha of {lord}, which began on "
+        f"{maha['start']} and ends on {maha['end']}."
     )
 
 
@@ -1176,7 +1206,7 @@ def next_section(facts: dict) -> dict:
     when = []
     words = topic.names.bands
     for row in facts["antardashas"]:
-        band = band_of(facts["timing"], row["average"])
+        band = band_of(facts["timing"], row["mean"])
         rows.append([
             f"{row['start']} to {row['end']}",
             f"{row['lord']} in {row['maha']}", words[band],
@@ -1193,14 +1223,14 @@ def next_section(facts: dict) -> dict:
         cards.append(card(
             f"Antardasha of {with_the(row['lord'])}", [topic.roles[row["lord"]].long],
             tag=f"from {row['start']}", planet=row["lord"],
-            look=BAND_LOOKS[band_of(facts["timing"], row["average"])],
+            look=BAND_LOOKS[band_of(facts["timing"], row["mean"])],
         ))
     return section(
         "when-next", "The changes ahead",
         [
             "When one antardasha ends and the next begins, the tone of life "
             "often changes within a few weeks. These are the changes ahead of "
-            "you. The support column compares the months of each period with "
+            "you. \"Support\" compares the months of each period with "
             f"your other months: {words['stronger']}, {words['ordinary']} or "
             f"{words['quieter']} for you.",
         ],
@@ -1580,7 +1610,23 @@ def stretch_part(facts: dict, month) -> str:
     return ""
 
 
-def month_card(facts: dict, row: dict) -> dict:
+def antardasha_words(row: dict) -> str:
+    """Takes a month. Gives ", in the antardasha of Venus" or ""."""
+    if not row["lords"]:
+        return ""
+    return f", in the antardasha of {with_the(row['lords'][1])}"
+
+
+def card_before(facts: dict, row: dict) -> dict:
+    """Takes a month. Gives what the card of the next one compares with."""
+    return {
+        "month": row["month"], "score": row["score"],
+        "band": band_of(facts["timing"], row["score"]),
+        "dasha": antardasha_words(row),
+    }
+
+
+def month_card(facts: dict, row: dict, before: dict | None = None) -> dict:
     """Takes one of the twelve months. Gives its card.
 
     The card opens with the band of the month for this person, then the
@@ -1594,10 +1640,8 @@ def month_card(facts: dict, row: dict) -> dict:
     month = row["month"]
     band = band_of(facts["timing"], row["score"])
     theme = topic.months[row["house"]]
-    dasha = ""
-    if row["lords"]:
-        dasha = f", in the antardasha of {with_the(row['lords'][1])}"
-    paragraphs = [names.month_leads[band].format(month=month, dasha=dasha)]
+    dasha = antardasha_words(row)
+    paragraphs = [month_lead(names, row, band, dasha, before)]
     text = theme.theme
     tries = list(theme.move)
     if band == "quieter":
@@ -1725,6 +1769,7 @@ def year_chapter(facts: dict) -> Parts:
     compare, when = year_compare(facts, rows)
     drawn = []
     cards = []
+    before = None
     for row in rows:
         days = []
         for item in row["dates"]:
@@ -1734,7 +1779,8 @@ def year_chapter(facts: dict) -> Parts:
             "level": row["level"], "band": band_of(timing, row["score"]),
             "sign": row["sign"], "days": days,
         })
-        cards.append(month_card(facts, row))
+        cards.append(month_card(facts, row, before))
+        before = card_before(facts, row)
     first = rows[0]
     title = YEAR
     paragraphs = [compare, band_count_line(facts, rows)]

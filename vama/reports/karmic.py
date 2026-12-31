@@ -37,13 +37,16 @@ from .base import (
     SHORT_PRICE, ReportType, age_on, area, card, chapter, pick_focus, section,
     start_with_the, with_the,
 )
-from .book import FITS, WHEN, capital, names_text, shared_chapters, sign_name
+from .book import (
+    FITS, WHEN, antardasha_words, capital, names_text, shared_chapters,
+    sign_name,
+)
 from .book_facts import book_facts, day_text, month_limits
 from .remedies import reason, remedies_chapter
 from .support import Again
 from .timing_words import (
-    OLDEST_AGE, band_of, close_span, low_support_line, next_year_line,
-    span_is_wider, window_roles,
+    OLDEST_AGE, band_of, close_span, low_support_line, nearest_is_the_top,
+    next_year_line, span_is_wider, window_roles,
 )
 from .topics.karmic import (
     ATMAKARAKA, COMPANY_NOTES, EASY_PRACTICE, HOST_PEOPLE, HOST_SETTING,
@@ -968,7 +971,8 @@ def answer_section(facts: dict) -> dict:
         when.append(
             f"Support stays close to its highest from {first} to {last}."
         )
-    when.append(next_year_line(timing, book["today"], book, names))
+    if not nearest_is_the_top(timing, book["today"]):
+        when.append(next_year_line(timing, book["today"], book, names))
     low = low_support_line(timing, names)
     if low:
         when.append(low)
@@ -1578,8 +1582,11 @@ def company_paragraph(node: dict) -> list[str]:
     return paragraphs
 
 
-def yogakaraka_text(node: dict) -> str:
-    """Takes a node. Says if it can work like a yogakaraka, or gives ""."""
+def yogakaraka_text(node: dict, told: bool = False) -> str:
+    """Takes a node. Says if it can work like a yogakaraka, or gives "".
+
+    told: the other node had the rule just before, so it is not told twice.
+    """
     if not node["yogakaraka"]:
         return ""
     if node["house"] == 1:
@@ -1594,6 +1601,12 @@ def yogakaraka_text(node: dict) -> str:
     lords = f"the lord of {rules}"
     if len(node["yogakaraka"]) > 1:
         lords = f"each of them the lord of {rules}"
+    if told:
+        return (
+            f"The same old rule favours you with {node['name']}: it sits in "
+            f"{place}, and is joined by {names_text(node['yogakaraka'])}, "
+            f"{lords}."
+        )
     return (
         f"There is also an old rule that favours you here. {node['name']} sits "
         f"in {place}, and is joined by {names_text(node['yogakaraka'])}, "
@@ -1621,11 +1634,13 @@ def company_section(facts: dict) -> dict:
             f"{with_the(ketu['host'])} for Ketu. Without a planet beside them, "
             "easy end and learning end tend to show in a pure form."
         )
+    lifted = False
     for node in (rahu, ketu):
         if not both_alone:
             paragraphs.extend(company_paragraph(node))
-        lift = yogakaraka_text(node)
+        lift = yogakaraka_text(node, told=lifted)
         if lift:
+            lifted = True
             paragraphs.append(lift)
         names = []
         for row in node["company"]:
@@ -2690,21 +2705,33 @@ def name_node_focus(facts: dict, sections: list[dict]) -> None:
     for item in sections:
         if item["id"] != "year-months":
             continue
+        last = []
         for one_card, row in zip(item["cards"], book["year"]):
             parts = focus_in(facts, row["month"])
+            before, last = last, parts
             if not parts:
                 continue
             band = band_of(book["timing"], row["score"])
-            dasha = ""
-            if row["lords"]:
-                dasha = f", in the antardasha of {with_the(row['lords'][1])}"
+            dasha = antardasha_words(row)
             words = []
             for part in parts:
                 words.append(f"a short {part['node']} focus {part['span']}")
-            dasha += f", with {join_words(words)}"
-            one_card["paragraphs"][0] = names.month_leads[band].format(
-                month=row["month"], dasha=dasha
-            )
+            lead = one_card["paragraphs"][0]
+            whole = names.month_leads[band]
+            if lead == whole.format(month=row["month"], dasha=dasha):
+                lead = whole.format(
+                    month=row["month"],
+                    dasha=f"{dasha}, with {join_words(words)}",
+                )
+            elif parts == before:
+                # The month goes on like the one before (month_lead), and so
+                # does its focus: the dates stand on that card.
+                nodes = [f"the short {part['node']} focus" for part in parts]
+                verb = "goes" if len(parts) == 1 else "go"
+                lead = f"{lead[:-1]}, and {join_words(nodes)} {verb} on."
+            else:
+                lead = f"{lead[:-1]}, and with {join_words(words)}."
+            one_card["paragraphs"][0] = lead
 
 
 def name_mahadasha_starts(sections: list[dict]) -> None:

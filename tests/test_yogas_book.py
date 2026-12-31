@@ -369,7 +369,8 @@ def test_the_glance_table_opens_the_answer(main_facts):
         "personality)",
         "Awake now, until Apr 2036", "From Apr 2042 (age 52)",
     ]
-    assert rows[6][2:] == ["Quiet", "From May 2031 (age 41)"]
+    # A short period runs for it, which the first answer calls a light touch.
+    assert rows[6][2:] == ["Lightly touched", "From May 2031 (age 41)"]
     assert rows[7][2:] == ["Lightly touched", "From Oct 2027 (age 38)"]
 
 
@@ -471,7 +472,7 @@ def test_each_yoga_says_now_and_the_next_strong_period(main_facts):
         "from 30 April 2042 to 28 April 2043, at age 52."
     ) in bhadra
     assert section_of(text, "yoga_7")["when"][0] == (
-        "Now: your Amala yoga is quiet."
+        "Now: your Amala yoga is lightly touched, by a short period."
     )
     assert section_of(text, "yoga_5")["when"][0] == (
         "Now: your Vimala yoga is lightly touched, by Jupiter or Saturn in "
@@ -995,3 +996,52 @@ def test_the_waking_table_names_a_short_turn_that_runs_today():
         seen.add(bool(short))
     assert seen == {True, False}
 
+
+
+def test_a_short_turn_is_a_light_touch():
+    """The first answer says "lightly touched if only a short period ...
+    reaches one of its planets", and the yoga was called quiet beside its own
+    short turn (30 December 2026)."""
+    yoga = {
+        "in_dasha": False, "active_reasons": [],
+        "wake": {"running": [{"level": "pratyantardasha", "days": 90}]},
+    }
+    assert yogas.state_of(yoga) == "lightly touched"
+    yoga["wake"]["running"][0]["days"] = 10  # too short to be named
+    assert yogas.state_of(yoga) == "quiet"
+
+
+def test_a_chapter_counts_the_yogas_that_it_names():
+    """"Jupiter wakes 2 yogas: Raja yoga (weaker form)" named one of two."""
+    raja = {"name": "Raja yoga, weaker form"}
+    dhana = {"name": "Dhana yoga"}
+    facts = {"yogas": [raja, raja, dhana, dhana]}
+
+    def line(*woken):
+        """Gives the sentence of a Jupiter mahadasha that wakes these."""
+        return yogas.mahadasha_sentence(
+            facts, {"lord": "Jupiter", "woken": list(woken)}
+        )
+
+    assert line(raja, raja) == "Jupiter wakes 2 Raja yogas (weaker form)"
+    assert line(raja, dhana) == (
+        "Jupiter wakes 2 yogas: Raja yoga (weaker form) and Dhana yoga"
+    )
+    assert line(raja, raja, dhana) == (
+        "Jupiter wakes 3 yogas: 2 Raja yogas (weaker form) and Dhana yoga"
+    )
+    assert line(dhana) == "Jupiter wakes 1 yoga: Dhana yoga"
+
+
+def test_the_planet_with_the_most_yoga_points_comes_first():
+    """The report began with the lord of the 9th house, so "look at Jupiter
+    first" stood beside three yogas of Mars and none stronger."""
+    for number, chart in enumerate(random_charts(20, seed=8)):
+        facts = yogas.calculate(chart, NOW)["book"]
+        totals = {
+            name: sum(link.points for link in facts["links"][name])
+            for name in ("Sun", "Moon", "Mars", "Mercury", "Jupiter",
+                         "Venus", "Saturn")
+        }
+        first = facts["planets"][0]["name"]
+        assert totals[first] == max(totals.values()), number

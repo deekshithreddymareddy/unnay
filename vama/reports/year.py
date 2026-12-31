@@ -27,7 +27,9 @@ from ..constants import SIGNS
 from ..drawing import Scene, point_at
 from ..planet_rules import count_houses, join_words
 from ..spouse_timing import Month, ordinal
-from ..topic_timing import find_timing, local_month, score_months
+from ..topic_timing import (
+    find_timing, local_month, one_decimal, score_months,
+)
 from ..varshphal import sun_return
 from . import career, spouse
 from .base import (
@@ -145,9 +147,11 @@ def side_facts(chart: Chart, timing, first: Month) -> dict:
         "months": months, "next_strong": next_strong,
         "run": [month.month for month in run],
         "is_quiet": run_is_quieter(timing, run),
-        "average": round(sum(row["score"] for row in months) / YEAR_MONTHS, 1),
-        "run_average": round(
-            sum(month.score for month in inside) / len(inside), 1
+        "average": one_decimal(
+            sum(row["score"] for row in months) / YEAR_MONTHS
+        ),
+        "run_average": one_decimal(
+            sum(month.score for month in inside) / len(inside)
         ),
         "lows": [row["month"] for row in months if row["score"] == lows],
         "lords": [period.lord for period in running[:2]] if running else [],
@@ -396,8 +400,9 @@ def side_section(facts: dict, name: str) -> dict:
             f"{words['short']} has "
             f"{count_band(side, 'stronger') or 'no'} stronger, "
             f"{count_band(side, 'ordinary') or 'no'} ordinary and "
-            f"{count_band(side, 'quieter') or 'no'} quieter months in this "
-            "year.",
+            f"{count_band(side, 'quieter') or 'no'} quieter "
+            f"{'month' if count_band(side, 'quieter') == 1 else 'months'} in "
+            "this year.",
         ],
         when=when, helps=[SIDE_HELPS[name]],
     )

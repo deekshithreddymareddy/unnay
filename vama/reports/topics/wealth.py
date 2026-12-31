@@ -253,6 +253,11 @@ NAMES = WindowNames(
         "quieter": "{month} is one of your quieter months{dasha}: prepare "
                    "this theme rather than launch it.",
     },
+    month_again={
+        "stronger": "{month} is still one of your stronger months for income",
+        "ordinary": "{month} is an ordinary month for income again",
+        "quieter": "{month} is still one of your quieter months for income",
+    },
 )
 
 # The shared chapters keep only sentences about money and work (or about

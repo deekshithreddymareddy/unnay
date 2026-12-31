@@ -13,12 +13,12 @@ from dataclasses import dataclass
 from functools import cache
 
 from ..chart import Chart, moved_chart
-from ..constants import SIGNS
+from ..constants import NAKSHATRAS, SIGNS
 from ..cross_check import count_found, look_at
 from ..planet_rules import join_words
 from ..spouse_timing import Link, ordinal
-from ..time_check import Stays, check_birth_time
-from ..topic_timing import Timing
+from ..time_check import Stays, TimeCheck, check_birth_time
+from ..topic_timing import Stretch, Timing
 from .base import (
     NO_POINTS, section, sign_name, unscored_place, with_the,
 )
@@ -33,6 +33,8 @@ MIDDLE_COUNT = "about three"
 
 # The birth is moved by so many minutes.
 MOVES = (-15, -5, 5, 15)
+# Stretches whose averages differ by less count as close together.
+CLOSE_POINTS = 1
 NEAR_MONTHS = 2  # a stretch that begins so close to the first one is the same
 
 ROW_NAMES = {
@@ -82,6 +84,46 @@ def support_facts(
     return rows
 
 
+def points_behind(timing: Timing, other: Stretch) -> float:
+    """Takes the stretch that comes first for a moved birth. Gives how many
+    points its months are behind the strongest stretch at the given time."""
+    first = other.start - timing.months[0].month
+    months = timing.months[first:first + other.length]
+    mean = sum(row.score for row in months) / len(months)
+    return timing.best.average - mean
+
+
+def edges_near(chart: Chart, check: TimeCheck, born) -> list[str]:
+    """Says when the sign or the star of the Moon becomes another one within
+    a quarter of an hour of the birth: both are named all over a report."""
+    moon = chart.planets["Moon"].point
+    lines = []
+    for stays, here, names, count in (
+        (check.moon_sign, moon.sign_index, SIGNS, 12),
+        (check.star, moon.nakshatra_index, NAKSHATRAS, 27),
+    ):
+        what = "sign" if count == 12 else "star"
+        for edge, step in ((stays.since, -1), (stays.until, 1)):
+            if edge is None:
+                continue
+            minutes = abs(int((edge - born).total_seconds() // 60))
+            if minutes >= MOVES[-1]:
+                continue
+            other = names[(here + step) % count]
+            name = names[here]
+            if what == "sign":
+                name, other = sign_name(name), sign_name(other)
+            side = "later" if step > 0 else "earlier"
+            room = "1 minute"
+            if minutes:
+                room = f"more than {minutes_count(minutes)}"
+            lines.append(
+                f"Your Moon stood close to the edge of its {what}: for a "
+                f"birth {room} {side} it would be in {other}, not in {name}."
+            )
+    return lines
+
+
 def clock_facts(chart: Chart, timing: Timing, again: Again) -> dict:
     """Works out the main answer for a birth 5 and 15 minutes away."""
     rows = []
@@ -93,7 +135,9 @@ def clock_facts(chart: Chart, timing: Timing, again: Again) -> dict:
         rows.append({
             "minutes": minutes,
             "lagna": other.lagna.point.sign,
+            "moon": other.planets["Moon"].point.sign,
             "best": found.best,
+            "behind": points_behind(timing, found.best),
             "distance": abs(found.best.start - timing.best.start),
             "answer": again.answer(other) if again.answer else "",
         })
@@ -101,6 +145,8 @@ def clock_facts(chart: Chart, timing: Timing, again: Again) -> dict:
     born = chart.local_time
     return {
         "rows": rows, "head": again.head,
+        "moon": chart.planets["Moon"].point.sign,
+        "edges": edges_near(chart, check, born),
         "lagna": sides_of(check.lagna, born),
         "navamsa_lagna": sides_of(check.navamsa_lagna, born),
         "dasha_days": check.dasha_days,
@@ -270,8 +316,8 @@ def compare_lines(rows: list[dict]) -> list[str]:
             if row["count"] > best["count"]:
                 lines.append(
                     f"Your {name}, {dates}, has more on its side: "
-                    f"{row['count']} of 7. By this count it is worth as much "
-                    "as the first one, so keep both in mind."
+                    f"{row['count']} of 7. By this count it is worth at "
+                    "least as much as the first one, so keep both in mind."
                 )
             elif row["count"] == best["count"]:
                 lines.append(
@@ -360,21 +406,60 @@ def moved_words(rows: list[dict]) -> str:
 
 
 def why_moved(facts: dict, rows: list[dict]) -> str:
-    """Says why the stretch moves in these rows."""
-    lagna = facts["lagna_sign"]
-    signs = list(dict.fromkeys(
-        sign_name(row["lagna"]) for row in rows if row["lagna"] != lagna
-    ))
-    days = clock_of(facts)["dasha_days"]
-    if signs:
+    """Says why the stretch moves in these rows: another lagna, another Moon
+    sign, or dasha dates that move while the best stretches are close."""
+    clock = clock_of(facts)
+    groups = {"lagna": [], "moon": [], "dates": []}
+    for row in rows:
+        if row["lagna"] != facts["lagna_sign"]:
+            groups["lagna"].append(row)
+        elif row["moon"] != clock["moon"]:
+            groups["moon"].append(row)
+        else:
+            groups["dates"].append(row)
+    parts = []
+    for key, found in groups.items():
+        if not found:
+            continue
+        text = why_group(clock, key, found)
+        if len(found) == len(rows):
+            if key != "lagna":
+                text = f"The lagna stays the same. {text}"
+            parts.append(text)
+            continue
+        minutes = join_words([minutes_words(row["minutes"]) for row in found])
+        parts.append(f"For {minutes}: {text[0].lower()}{text[1:]}")
+    return " ".join(parts)
+
+
+def why_group(clock: dict, key: str, rows: list[dict]) -> str:
+    """Takes rows that move for one reason. Gives this reason."""
+    if key == "dates":
+        far = max(abs(row["minutes"]) for row in rows)
+        if max(row["behind"] for row in rows) < CLOSE_POINTS:
+            days = clock["dasha_days"]
+            return (
+                "Your best stretches lie close together in their scores, and "
+                f"ten minutes move every dasha date by about {days} "
+                f"{'day' if days == 1 else 'days'}, so another one can come "
+                "first."
+            )
+        days = round(clock["dasha_days"] * far / 10)
         return (
-            f"The reason is the lagna: it becomes {join_words(signs)} then, "
-            "and every house moves with it."
+            f"Your highest months hang on one dasha date, and {far} minutes "
+            f"move every dasha date by about {days} days."
+        )
+    signs = join_words(list(dict.fromkeys(
+        sign_name(row[key]) for row in rows
+    )))
+    if key == "lagna":
+        return (
+            f"The reason is the lagna: it becomes {signs} then, and every "
+            "house moves with it."
         )
     return (
-        "The lagna stays the same. Your best stretches lie close together in "
-        f"their scores, and ten minutes move every dasha date by about {days} "
-        "days, so another one can come first."
+        f"The reason is the Moon: it stands in {signs} then, and the places "
+        "of Jupiter and Saturn in the sky are counted from it."
     )
 
 
@@ -461,6 +546,7 @@ def clock_section(facts: dict) -> dict | None:
     line = lagna_line(facts)
     if line:
         paragraphs.append(line)
+    paragraphs.extend(clock["edges"])
     days = clock["dasha_days"]
     word = "day" if days == 1 else "days"
     return section(
@@ -485,7 +571,7 @@ def answer_lines(clock: dict) -> list[str]:
     if len(answers) == 1:
         return [f"{clock['head']}: {mine}, the same each time."]
     return [
-        f"{clock['head']}: {mine} for the time you gave. The last column "
+        f"{clock['head']}: {mine} for the time you gave. The table "
         "shows how this changes.",
     ]
 

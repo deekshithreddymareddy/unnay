@@ -1445,16 +1445,16 @@ def compare_section(facts: dict) -> dict:
         ]
         found = [f"Of the spellings in this table, {groups_text(rows)}."]
     paragraphs.append(
-        f"The column For your {birth} is what this method compares with your "
-        "birth number. Two spellings with the same number differ only in "
-        "their double number, whose title stands in the last column."
+        f"\"For your {birth}\" is what this method compares with your birth "
+        "number. Two spellings with the same number differ only in the title "
+        "under \"Double number\"."
     )
     paragraphs.append(
-        f"The column {destiny_head(facts)} reads each spelling against your "
+        f"\"{destiny_head(facts)}\" reads each spelling against your "
         "destiny number with the same table. Many Indian numerologists check "
         "a name against the bhagyank too. That is later practice, not "
         "Cheiro's, so this book gives it less weight: it matters only where "
-        "the birth-number column leaves spellings level."
+        "the birth number leaves spellings level."
     )
     if birth == FIVE:
         paragraphs.append(five_note(facts))
@@ -1479,7 +1479,7 @@ def compare_section(facts: dict) -> dict:
             "they write is what people will search for."
         )
     proof.append(
-        f"Column {destiny_head(facts)}: the same table, read from the "
+        f"\"{destiny_head(facts)}\": the same table, read from the "
         "destiny number; later Indian practice, not in Cheiro's book"
     )
     return section(
@@ -2038,8 +2038,8 @@ def fits_section(facts: dict) -> dict:
     neutral = numbers_that(birth, NEUTRAL)
     less = numbers_that(birth, LESS)
     paragraphs = [
-        "The last column says where Cheiro's Book of Numbers puts the two "
-        "together or apart. Where he says nothing clear, we call the pair "
+        "\"Where\" gives the place at which Cheiro's Book of Numbers puts the "
+        "two together or apart. Where he says nothing clear, we call the pair "
         "neutral, which is our own reading of his silence.",
         "Books and schools differ here. Many Indian tables start from the "
         "friendships of the planets and give other lists. We follow one book "

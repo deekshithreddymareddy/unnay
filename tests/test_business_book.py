@@ -1028,6 +1028,22 @@ def test_the_lean_and_both_lines_by_period(made):
             assert row[3] in ("stronger", "ordinary", "quieter")
 
 
+def test_two_tables_give_a_period_the_same_band(made):
+    """One table counted every month that a period touches and the other
+    the months of its own: 23 of 60 reports called one period "quieter" in
+    the first and "ordinary" in the second (30 December 2026)."""
+    seen = 0
+    for facts, text in made:
+        coming = {
+            row[1]: row[2]
+            for row in section_of(text, "when-next")["table"]["rows"]
+        }
+        for row in section_of(text, "both-periods")["table"]["rows"]:
+            seen += 1
+            assert row[3] == coming[row[1]], (row, coming)
+    assert seen > 100
+
+
 def test_the_scale_text_uses_bands():
     text = " ".join(business.HOW_SCORED)
     assert "slower" not in text

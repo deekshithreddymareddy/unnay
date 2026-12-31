@@ -266,6 +266,12 @@ NAMES = WindowNames(
         "quieter": "{month} is one of your more strained months together: "
                    "keep plans small and talks short.",
     },
+    month_again={
+        "stronger": "{month} is still one of your calmer months together",
+        "ordinary": "{month} is an ordinary month again",
+        "quieter": "{month} is still one of your more strained months "
+                   "together",
+    },
     open_tip=(
         "Your calmest stretch is open now. Save the one conversation you keep "
         "postponing for these months."

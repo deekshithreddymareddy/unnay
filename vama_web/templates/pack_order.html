@@ -122,6 +122,8 @@
        payment. #}
     <p class="hint">Pay once, with the <a href="#pay-by-link">payment steps</a> at the top of this page.</p>
     {% else %}
+    {% set before_paying = "Once a credit is used, the pack cannot be returned. The reports are guidance, not certain predictions." %}
+    {% include "_before_paying.html" %}
     <form method="post" action="{{ url_for('pay', token=order.token) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="button wide">{{ "Continue payment" if payment_state == "open" else "Pay %s" % (order.amount|rupees) }}</button>

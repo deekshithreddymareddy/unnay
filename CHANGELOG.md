@@ -4,6 +4,50 @@
 
 The first public version.
 
+- Marriage reports for buyers under 21 name the legal age for a marriage in
+  India, and Kundli Matching the day from which a young groom can marry.
+- Love or Arranged and Career: advice for buyers from 45 on fits their age.
+- All reports with dates: an average just under 5.5 has the same number on
+  every page.
+- All reports with dates: a month card that goes on like the month before
+  compares the two instead of repeating the same first sentence.
+- All reports with dates: when a birth time a few minutes off would change
+  the best months, the text names the real reason, and a Moon at the edge of
+  a sign or star is pointed out.
+- Yogas Report: a yoga in a short period is "lightly touched" everywhere, a
+  chapter of life counts every yoga it names, and the planet that carries
+  most comes first.
+- Settle Abroad Report: the clearest place is always the first of its list.
+- Muhurat Report: the count of strong and good dates is of the ten dates.
+- All reports with dates: the span in which "support stays close to its
+  highest" ends where the stronger months end. It took in ordinary months.
+- Two stretches with the same points are "just as high", not "almost".
+- A house, a planet or a point of a couple is only "the one with the most"
+  when no other has as many; equal ones are named together. The same on the
+  free pages about exams and about ways to earn.
+- Kundli Matching: when several stretches share a dasha period, the report
+  says so instead of repeating the sentence.
+- Business or Job Report: two tables no longer call one period "quieter"
+  and "ordinary".
+- Career Report: an earlier run of stronger months is only named when it
+  really comes earlier, and the way of working says when two planets share
+  the most points. Kundli Matching: two pages no longer disagree on how the
+  old tables differ.
+- All reports with dates: one good time is no longer named twice with two
+  sets of dates, once as "close to its highest" and once as "nearest good
+  stretch".
+- Wealth Report: where a short good stretch has a higher average than the
+  strongest stretch, the first page and the answer say why: the strongest
+  one is counted over six months in a row.
+- All reports: a text that explains a table names the heading it means, for
+  example "Best star", instead of "the last column". The PDF for phones shows
+  such a table as cards, where there is no last column.
+- Above every Pay button: when a report, a gift or a pack can no longer be
+  returned, and that a report is not a certain prediction. Before, this stood
+  below the button.
+- Links from the free pages to a sample say that the report is a paid one.
+- The certificate of the yearly check for dark patterns has its own line at
+  the foot of every page, and names what was checked and the next date.
 - The pages of good dates are fast at once after a restart of the server: the
   dates of all cities are kept in files and no longer worked out each time.
 - Birth forms: the browser no longer offers earlier entries under the day,

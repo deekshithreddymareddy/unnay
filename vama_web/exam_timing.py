@@ -16,6 +16,7 @@ from flask import Flask, render_template, url_for
 
 from vama.chart import Chart
 from vama.chart_rules import strength_total
+from vama.planet_rules import join_words
 from vama.reports import find_report
 from vama.reports.career import NEXT_MONTHS, PLANS
 
@@ -136,12 +137,19 @@ def order_text(exam: dict | None, study: dict | None) -> str:
 
 def best_way(chart: Chart) -> dict:
     """Takes a chart. Gives the strongest of the three planets of learning,
-    by the strength table of the kundli, and the way to study it suits."""
-    planet = max(
-        WAYS_TO_STUDY, key=lambda name: strength_total(chart, name)
-    )
-    name, text = WAYS_TO_STUDY[planet]
-    return {"planet": name, "text": text}
+    by the strength table of the kundli, and the way to study it suits. Of
+    planets with equal points it gives all, with the way of each."""
+    points = {name: strength_total(chart, name) for name in WAYS_TO_STUDY}
+    most = max(points.values())
+    best = [WAYS_TO_STUDY[name] for name in points if points[name] == most]
+    names = join_words([name for name, _ in best])
+    if len(best) == 1:
+        lead = f"{names} is the strongest in your chart."
+    else:
+        lead = f"{names} are the strongest in your chart, with equal points."
+    return {
+        "planet": names, "lead": lead, "texts": [text for _, text in best],
+    }
 
 
 def exam_answer(chart: Chart, now: datetime) -> dict:

@@ -51,8 +51,8 @@ from ..waiting_times import (
 from ..wedding_year import person_of_moon, wedding_days
 from .answers import quarter_band, quarters
 from .base import (
-    SHORT_PRICE, ReportType, card, chapter, pick_focus, section,
-    start_with_the, with_the,
+    SHORT_PRICE, ReportType, card, chapter, marriage_age_lines, pick_focus,
+    section, start_with_the, with_the,
 )
 from .book import FITS, capital, shared_chapters, sign_name
 from .book_facts import book_facts
@@ -1635,10 +1635,13 @@ def dates_section(facts: dict) -> dict:
     early = soonest(facts)
     late = max(choices, key=choice_date)
     heading = "All ten at a glance"
+    # "Of these dates" read as the 25 that pass, which the box above the text
+    # counts, while the levels are those of the ten.
+    count = "ten" if len(choices) == 10 else str(len(choices))
     opening = (
-        f"Of these dates, {levels_text(facts)}. From 85 points we call a date "
-        "strong, from 70 good and from 50 usable. A date with fewer points is "
-        "never counted as passing."
+        f"Of your {count} dates, {levels_text(facts)}. From 85 points we call "
+        "a date strong, from 70 good and from 50 usable. A date with fewer "
+        "points is never counted as passing."
     )
     if facts["activity"] == "wedding":
         heading = "A shortlist to discuss with your family priest"
@@ -1836,9 +1839,9 @@ def all_dates_section(facts: dict) -> dict:
             "the people you need.",
             "Best hours are the stretch with the most points that day that "
             "keeps 10 minutes from Durmuhurtam and Varjyam for at least 45 "
-            "minutes; a row says so where no stretch does. The last column "
-            "is the best stretch before 12:30 PM, cut in the same way, or "
-            "none.",
+            "minutes; the table says so where no stretch does. \"Morning "
+            "hours\" are the best stretch before 12:30 PM, cut in the same "
+            "way, or none.",
         ],
         table={
             "head": ["Date", "Best hours", "Points", "Morning hours"],
@@ -2412,6 +2415,10 @@ def wedding_year_section(facts: dict) -> dict:
             "one rule less."
         )
         del paragraphs[2]
+    paragraphs.extend(marriage_age_lines(
+        facts["book"]["born"], facts["book"]["day"],
+        "Choose the date with that in mind.",
+    ))
     when = []
     for item in days[:3]:
         when.append(
@@ -3866,7 +3873,7 @@ def fits_stars_section(facts: dict) -> dict:
         "fits-stars", "Your stars for this kind of start",
         [
             text,
-            "The last column is the day on which the Moon enters the star, or "
+            "\"Moon there\" is the day on which the Moon enters the star, or "
             "is in it already when the search begins. It comes back after a "
             "little over 27 days. The rest of the day still has to agree, so "
             "this is a hint and not a date by itself.",

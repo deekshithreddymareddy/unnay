@@ -43,26 +43,27 @@ from ..navamsa import navamsa_sign_index
 from ..planet_rules import count_houses, join_words
 from ..question_strength import SCORED_PLANETS
 from ..spouse_timing import NODES, Link, Month, ordinal
-from ..topic_timing import ScoredMonth, Timing, make_stretch
+from ..topic_timing import ScoredMonth, Timing, make_stretch, one_decimal
 from .base import (
-    WORK_PRICE, ReportType, chapter, dates_text, join_reasons, local_month,
-    pick_focus, section, start_with_the, with_the,
+    WORK_PRICE, ReportType, age_on, chapter, dates_text, join_reasons,
+    local_month, pick_focus, section, start_with_the, with_the,
 )
 from .book import (
     FITS, date_line, longer_period, no_link_words, shared_chapters,
     sign_name, unscored_place,
 )
 from .book_facts import book_facts, day_text, month_limits
-from .career_service import service_facts, service_section
+from .career_service import PAST_EXAMS_AGE, service_facts, service_section
 from .checks import count_words
 from .remedies import remedies_chapter
 from .scenes import bars_scene
 from .support import Again, support_point
 from .timing_words import (
-    NEAR_MONTHS, TINY, age_text, band_in, from_to, full_name, is_even,
-    lead_is_clear, low_support_line, maha_change_points, nearest_stretch,
-    next_year_line, number_text, overlaps, rivals, sooner_note,
-    span_is_wider, span_places, strongest_is_soon, window_roles,
+    NEAR_MONTHS, TINY, age_text, as_high_line, band_in, from_to, full_name, is_even,
+    lead_is_clear, low_support_line, maha_change_points, nearest_is_the_top,
+    nearest_stretch, next_year_line, number_text, overlaps, rivals,
+    sooner_note, span_is_wider, span_places, strongest_is_soon,
+    ties_in_span, window_roles,
 )
 from .topics.career import TOPIC
 
@@ -488,7 +489,7 @@ def average(months: list[dict]) -> float:
     total = 0
     for month in months:
         total += month["score"]
-    return round(total / len(months), 1)
+    return one_decimal(total / len(months))
 
 
 def equal_stretches(
@@ -1737,18 +1738,25 @@ def lead_sentence(facts: dict) -> str:
     low, high = span_places(timing)
     texts = []
     if span_is_wider(timing):
+        lead = "these six months score highest, by a small margin."
+        if ties_in_span(timing, low, high):
+            lead = (
+                "these are the first of the six-month stretches that share "
+                "the highest score."
+            )
         texts.append(
             f"Support stays close to this level from "
             f"{timing.months[low].month} to {timing.months[high].month}; "
-            "within that span these six months score highest, by a small "
-            "margin."
+            f"within that span {lead}"
         )
-    almost = []
+    close = []
     for rival in rivals(timing):
         if not overlaps(rival.first, rival.length, low, high):
-            almost.append(f"{rival.start} to {rival.end}")
-    if almost:
-        texts.append(f"Support is almost as high from {join_words(almost)}.")
+            close.append(rival)
+    if close:
+        texts.append(as_high_line(
+            timing, close, lambda one: f"{one.start} to {one.end}"
+        ))
     if lead_is_clear(timing):
         texts.append("No other six months in these five years come close.")
     return " ".join(texts)
@@ -1808,9 +1816,11 @@ def years_paragraph(facts: dict) -> str:
 
 def next_paragraph(facts: dict) -> str:
     """Names the next strongest stretch, and the nearest run of stronger
-    months when it comes before the strongest stretch. Gives "" if neither.
+    months when it comes before the strongest stretch and is not one of the
+    times named already. Gives "" if neither.
     """
     timing = timing_of(facts)
+    today = facts["book"]["today"]
     sentences = []
     # The opening names the close stretches; this is what follows from an
     # earlier one. It has its dates, because it stands in a new paragraph.
@@ -1825,15 +1835,26 @@ def next_paragraph(facts: dict) -> str:
             f"{stretch['dates']}, with an average of "
             f"{number_text(stretch['average'])}."
         )
-    near = nearest_stretch(timing, facts["book"]["today"])
-    if open_span_end(facts) is not None:
-        # The opening paragraph says already that support is high now.
+    near = nearest_stretch(timing, today)
+    if open_span_end(facts) is not None or nearest_is_the_top(timing, today):
+        # The opening paragraph says already that support is high now, or
+        # names these months as the time near the top.
         near = None
     if near is not None and near.first < timing.best.first:
-        sentences.append(
-            "A run of your stronger months comes earlier, from "
-            f"{dates_text(near.start, near.end)}."
+        named = rivals(timing)
+        if another:
+            named.append(another["stretch"])
+        # A run that opens inside one of these has its dates already.
+        is_news = not any(
+            overlaps(near.first, 1, stretch.first,
+                     stretch.first + stretch.length - 1)
+            for stretch in named
         )
+        opening = "A run of your stronger months comes earlier, from"
+        if another and near.first > another["stretch"].first:
+            opening = "Between the two lies a run of your stronger months, from"
+        if is_news:
+            sentences.append(f"{opening} {dates_text(near.start, near.end)}.")
     return " ".join(sentences)
 
 
@@ -2142,9 +2163,9 @@ def plans_link(facts: dict) -> str:
             )
     return (
         f"Your strongest stretch for work, {best['dates']}, also suits a job "
-        "move. The job row puts a period of the lord of your 10th or 6th "
-        "house first, because the table weighs such a period more for this "
-        "one plan."
+        "move. For a new job the table puts a period of the lord of your "
+        "10th or 6th house first, because it weighs such a period more for "
+        "this one plan."
     )
 
 
@@ -3045,9 +3066,9 @@ def months_section(facts: dict) -> dict:
             "scale.",
             "The dasha periods are the mahadasha, the antardasha and the short "
             "period (pratyantardasha) in the middle of the month, in this "
-            "order. The last column names the first month in whose middle "
-            "Jupiter or Saturn stands in a new sign, with its house counted "
-            "from your lagna. The day of each move is in the five years "
+            "order. \"Jupiter and Saturn\" names the first month in whose "
+            "middle one of the two stands in a new sign, with its house "
+            "counted from your lagna. The day of each move is in the five years "
             "above.",
         ],
         table={"head": ["Month", "Support", "Score", "Dasha periods",
@@ -3095,11 +3116,11 @@ METHOD_TEXT = [
     "The strongest and the quietest stretch are the six months in a row with "
     "the highest and the lowest total. Of equal ones, the earliest is shown "
     "first. The next strongest stretch is the best one that begins at least "
-    "12 months before or after the strongest one and lies outside the span "
-    "in which support stays within 0.5 of the highest. When six months "
-    "outside that span average within 0.5 of the highest themselves, the "
-    "best of them is the next strongest stretch, however near it lies. The "
-    "quietest stretch is named outside both.",
+    "12 months before or after the strongest one and lies outside the "
+    "stronger months next to it. When six months outside those average "
+    "within 0.5 of the highest, the best of them is the next strongest "
+    "stretch, however near it lies. The quietest stretch is named outside "
+    "both.",
     # The rules of "Your plans, dated" in four paragraphs (houses, points,
     # what a window is, which window is named): as one they were 272 words.
     "Your plans, dated: the 10th and 6th houses stand for career and daily "
@@ -3433,6 +3454,23 @@ FIELD_LEGEND = (
 )
 
 
+def most_field_points(fields: list[dict]) -> str:
+    """Takes the planets of the field of work, most points first. Says which
+    has the most, or which ones share the most.
+    """
+    most = fields[0]["points"]
+    shared = [row["planet"] for row in fields if row["points"] == most]
+    if len(shared) == 1:
+        return (
+            f"{start_with_the(shared[0])} has {points_word(most)} for your "
+            "field of work, more than any other planet."
+        )
+    return (
+        f"{capital(names_text(shared))} have the most points for your field "
+        f"of work, {most} each."
+    )
+
+
 def fits_chapter(facts: dict) -> tuple[list[dict], list[dict]]:
     """Says which fields and which ways of working suit the chart."""
     rows = []
@@ -3454,6 +3492,9 @@ def fits_chapter(facts: dict) -> tuple[list[dict], list[dict]]:
             "text": points_word(row["points"]), "planet": planet,
         })
     first = facts["fields"][0]["planet"]
+    leads = "The planet that leads your fields"
+    if facts["fields"][1]["points"] == best_points:
+        leads = "One of the planets that lead your fields"
     best = facts["stretches"]["best"]
     when = [
         f"A change towards this style has the most support from "
@@ -3468,9 +3509,9 @@ def fits_chapter(facts: dict) -> tuple[list[dict], list[dict]]:
     style = section(
         "fits", "The way of working that suits you",
         [
-            "Two people can do the same job in quite different ways. The "
-            f"planet that leads your fields, {with_the(first)}, also shows "
-            f"your natural style: {WORK_STYLES[first]}.",
+            "Two people can do the same job in quite different ways. "
+            f"{leads}, {with_the(first)}, also shows your natural style: "
+            f"{WORK_STYLES[first]}.",
             "Field points and timing points measure different things, so a "
             "planet can rank differently in the two. The points here count "
             "what colours your field; the table of career links at the end "
@@ -3480,8 +3521,7 @@ def fits_chapter(facts: dict) -> tuple[list[dict], list[dict]]:
         table={"head": ["Planet", "Way of working", "Why"], "rows": rows[:4]},
         rewrite=False,
         found=[
-            f"{start_with_the(first)} has {points_word(best_points)} for your "
-            "field of work, more than or as many as any other planet.",
+            most_field_points(facts["fields"]),
         ],
         when=when,
         helps=[
@@ -3506,7 +3546,9 @@ def government_section(facts: dict) -> dict:
     planets = row_planets(leading["first"] + leading["second"])
     job = next(plan for plan in facts["plans"] if plan["id"] == "job")
     dates = window_dates(facts, job["best"]) if job["best"] else ""
-    return service_section(facts["service"], planets[:2], dates)
+    book = facts["book"]
+    past_exams = age_on(book["born"], book["day"]) >= PAST_EXAMS_AGE
+    return service_section(facts["service"], planets[:2], dates, past_exams)
 
 
 def open_span_end(facts: dict) -> tuple[str, Month] | None:

@@ -360,6 +360,11 @@ FAMILY_NAMES = WindowNames(
         "quieter": "{month} is one of the couple's quieter months{dasha}: "
                    "prepare this theme rather than launch it.",
     },
+    month_again={
+        "stronger": "{month} is still one of the couple's stronger months",
+        "ordinary": "{month} is an ordinary month again",
+        "quieter": "{month} is still one of the couple's quieter months",
+    },
     low_even=(
         "No six months here reach 5.5 of 10, the mark our scale calls "
         "supportive. The common support is fairly even, so the readiness of "

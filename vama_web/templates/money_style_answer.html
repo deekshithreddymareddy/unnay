@@ -18,7 +18,7 @@
   </section>
   <p>{{ answer.text }}</p>
   <h2>Your best way to earn</h2>
-  <p><strong>{{ answer.ways }}.</strong> Of seven ways to earn, this has the most points in your chart.</p>
+  <p><strong>{{ answer.ways }}.</strong> Of seven ways to earn, {% if answer.ways_count == 1 %}this has{% else %}these share{% endif %} the most points in your chart.</p>
   <h2>{{ answer.dhana_title }}</h2>
   {% if answer.dhana %}
   <ul class="plain-list">

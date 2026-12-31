@@ -1845,6 +1845,11 @@ NAMES = WindowNames(
         "quieter": "{month} is one of your quiet months{dasha}: good for "
                    "noticing the pattern rather than pushing it.",
     },
+    month_again={
+        "stronger": "{month} is still one of your most active months",
+        "ordinary": "{month} is an active month again",
+        "quieter": "{month} is still one of your quiet months",
+    },
     open_tip=(
         "Your most active stretch is open already. Choose one small step at "
         "Rahu's end and begin with it."

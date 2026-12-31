@@ -654,6 +654,14 @@ WHO_FIRST = {
     "ally": "one ally of your own age, such as a sibling, a cousin or a "
             "close family friend",
 }
+# From this age on, a grandparent is no longer the elder to turn to.
+OWN_GENERATION_AGE = 45
+WHO_FIRST_LATER = {
+    **WHO_FIRST,
+    "elder": "somebody whose judgement counts in your family, such as an "
+             "older brother or sister, an uncle or aunt, or a family friend "
+             "of many years",
+}
 
 # How the lord of the 2nd house sees the lord of the lagna (the compound
 # friendship of BPHS 3.55-58), read for bringing a partner home (modern).

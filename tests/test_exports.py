@@ -9,7 +9,7 @@ from io import BytesIO
 from pathlib import Path
 
 import pytest
-from book_checks import details_for, make_report
+from book_checks import details_for, make_report, random_charts
 from made_up_charts import main_chart
 from PIL import Image
 from pypdf import PdfReader
@@ -19,7 +19,7 @@ from vama import calculate_chart
 from vama.brand import SITE_NAME
 from vama.constants import PLANET_NAMES, SIGNS
 from vama.drawing import SMALLEST_TEXT, Scene
-from vama.reports import REPORTS, find_report
+from vama.reports import EVERY_REPORT, REPORTS, find_report
 from vama.reports.base import MINIMUM_PAGES, create_report, section_texts
 from vama.writer import SampleWriter
 from vama_web import create_app, kundli_view as view_module
@@ -572,6 +572,35 @@ def long_table(rows: int) -> tuple[list[str], list[list[str]]]:
          f"{number * 10} km"]
         for number in range(1, rows + 1)
     ]
+
+
+# The PDF for phones shows a wide table as one card for each row, with the name
+# of the column in front of each line. There is no "last column" in it.
+PLACE_IN_A_TABLE = re.compile(
+    r"\b(?:first|last|support|number|birth-number) column\b|\bcolumn For\b"
+    r"|\bboth rows\b|\brows? (?:for|puts|says)\b|\bsame row\b"
+    r"|\bits row\b|\bwithin a row\b|\beach row checks\b", re.I,
+)
+# Texts that explain a table by the name of its column, such as: "Best star"
+# names the star with the best average.
+NAMES_A_COLUMN = re.compile(
+    r'(?:^|(?<=[.,:] )|(?<=under )|(?<=so ))"([^"]+)" '
+    r"(?:compares|tells|sets|are the|is the|joins|says|shows|names|reads"
+    r"|gives|is what)"
+)
+
+
+@pytest.mark.parametrize("kind", EVERY_REPORT, ids=lambda kind: kind.id)
+def test_a_text_names_a_column_by_its_heading(kind):
+    """So a reader finds it in the table of the page and in the cards of the
+    PDF for phones."""
+    for number, chart in enumerate(random_charts(4, seed=35)):
+        for item in make_report(kind, chart, number).sections:
+            head = item["table"]["head"] if item["table"] else []
+            for words in section_texts(item):
+                assert not PLACE_IN_A_TABLE.search(words), (item["id"], words)
+                for name in NAMES_A_COLUMN.findall(words):
+                    assert name in head, (item["id"], name, head)
 
 
 def test_only_a_very_long_table_with_short_cells_reads_slim():

@@ -253,3 +253,60 @@ def test_no_tie_names_the_house_of_the_planet():
 
 def sections_of_text(text: dict) -> dict:
     return {item["id"]: item for item in text["sections"]}
+
+
+# --- Why the strongest stretch moves (30 December 2026) ----------------------
+
+def row(minutes, lagna="Leo", moon="Libra", behind=0.2):
+    return {
+        "minutes": minutes, "lagna": lagna, "moon": moon, "behind": behind,
+    }
+
+
+@pytest.mark.parametrize("rows,words", [
+    ([row(5, "Virgo"), row(15, "Virgo")],
+     "The reason is the lagna: it becomes Virgo then, and every house moves "
+     "with it."),
+    ([row(15, moon="Scorpio")],
+     "The lagna stays the same. The reason is the Moon: it stands in Scorpio "
+     "then, and the places of Jupiter and Saturn in the sky are counted from "
+     "it."),
+    ([row(-15)],
+     "The lagna stays the same. Your best stretches lie close together in "
+     "their scores, and ten minutes move every dasha date by about 48 days, "
+     "so another one can come first."),
+    ([row(-15, behind=1.4)],
+     "The lagna stays the same. Your highest months hang on one dasha date, "
+     "and 15 minutes move every dasha date by about 72 days."),
+    ([row(5), row(15, "Virgo")],
+     "For 15 minutes later: the reason is the lagna: it becomes Virgo then, "
+     "and every house moves with it. For 5 minutes later: your best stretches "
+     "lie close together in their scores, and ten minutes move every dasha "
+     "date by about 48 days, so another one can come first."),
+])
+def test_the_reason_fits_the_move(rows, words):
+    """It named close scores where the Moon had changed its sign, and the
+    lagna for births that kept it."""
+    facts = {
+        "lagna_sign": "Leo",
+        "clock": lambda: {"moon": "Libra", "dasha_days": 48},
+    }
+    assert support.why_moved(facts, rows) == words
+
+
+def test_a_moon_at_the_edge_of_its_sign_is_named():
+    """The Moon stood at 29.94 degrees of Sagittarius. A birth 15 minutes
+    later made the quietest stretch the strongest, and the report explained
+    it with close scores."""
+    chart = random_charts(4, seed=77)[3]
+    text = sections_of(made("yogas", chart))["when-clock"]["paragraphs"]
+    assert any("The reason is the Moon: it stands in Capricorn" in line
+               for line in text), text
+    edges = [line for line in text if "close to the edge" in line]
+    assert edges == [
+        "Your Moon stood close to the edge of its sign: for a birth more "
+        "than 6 minutes later it would be in Capricorn, not in Sagittarius.",
+    ]
+    for minutes, sign in ((6, "Sagittarius"), (8, "Capricorn")):
+        moon = moved_chart(chart, minutes).planets["Moon"].point
+        assert moon.sign == sign

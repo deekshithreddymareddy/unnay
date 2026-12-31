@@ -270,6 +270,8 @@
         <p class="hint" id="name-hint">A name to show at the top, in English letters. You can change it until you have paid.</p>
       </div>
       <p class="price"><span>{{ product.title }}{% if is_bundle and product.one_by_one > order.amount %} <small>{{ (product.one_by_one - order.amount)|rupees }} less than one by one ({{ product.one_by_one|rupees }})</small>{% endif %}</span><strong>₹{{ rupees }}</strong></p>
+      {% set before_paying = "Your reports are made for you, so they cannot be returned once they are delivered. They are guidance, not certain predictions." if is_bundle else "Your report is made for you, so it cannot be returned once it is delivered. It is guidance, not a certain prediction." %}
+      {% include "_before_paying.html" %}
       {% if order.open_needs and not is_bundle %}
       <p class="hint">Please add this first: <a href="#asked-{{ order.open_needs[0] }}">{{ asked[0].need.heading }}</a>.</p>
       {% endif %}
@@ -298,7 +300,7 @@
       <li>{{ "one of them" if is_bundle else "it" }} has a fault that we cannot put right within 7 days, or</li>
       <li>you paid twice: the extra payment goes back.</li>
     </ul>
-    <p>A delivered report cannot be returned, because it is made for you. You can <a href="{{ url_for('sample_report', report_id=order.report_ids[0]) }}">read a whole sample</a> first. <a href="{{ url_for('refund_policy') }}">Refund policy</a></p>
+    <p>You can <a href="{{ url_for('sample_report', report_id=order.report_ids[0]) }}">read a whole sample</a> before you pay.</p>
     <p class="hint">The scores, dates and chart facts are calculated from your birth details. {% if ai_writes %}The sentences are AI-generated guidance, not a certain prediction. Only the chart results, not your name, birth date or place, are sent to the AI service.{% else %}The sentences are standard wording, not a certain prediction, and nothing is sent to an AI service.{% endif %} Your birth details and the name, if you enter one, are stored with the order.{% if order.needs or order.questions %} So are your answers to the questions above.{% endif %} By paying you accept the <a href="{{ url_for('terms') }}">terms</a> and the <a href="{{ url_for('refund_policy') }}">refund policy</a>.</p>
     <p class="hint">Order number <span class="order-code">{{ order.code }}</span></p>
   </section>

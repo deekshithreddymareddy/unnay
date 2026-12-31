@@ -79,7 +79,7 @@
       {% endfor %}
     </ul>
     </div>
-    <p class="more"><a href="{{ url_for('varshphal') }}">Your own year: free varshphal</a><a href="{{ url_for('festivals') }}">Festival dates for your city</a><a href="{{ url_for('sample_report', report_id=new_year.report.id) }}">{{ new_year.report.title }} for your own chart: see a sample</a></p>
+    <p class="more"><a href="{{ url_for('varshphal') }}">Your own year: free varshphal</a><a href="{{ url_for('festivals') }}">Festival dates for your city</a><a href="{{ url_for('sample_report', report_id=new_year.report.id) }}">Free sample of the paid {{ new_year.report.title }}</a></p>
   </div>
 </section>
 {% endif %}
@@ -112,7 +112,7 @@
       {% endfor %}
     </ul>
     <p class="actions"><a class="button quiet" href="{{ url_for('wedding_dates_two') }}">Dates that suit both of you</a></p>
-    <p class="more"><a href="{{ url_for('guna_milan') }}">Free Guna Milan of two people</a><a href="{{ url_for('compare_matches') }}">Compare marriage proposals</a><a href="{{ url_for('sample_report', report_id='milan') }}">Kundli Matching Report: a sample</a></p>
+    <p class="more"><a href="{{ url_for('guna_milan') }}">Free Guna Milan of two people</a><a href="{{ url_for('compare_matches') }}">Compare marriage proposals</a><a href="{{ url_for('sample_report', report_id='milan') }}">Free sample of the paid Kundli Matching Report</a></p>
   </div>
 </section>
 {% endif %}

@@ -2005,34 +2005,27 @@ def fits_scene(facts: dict) -> dict:
 
 # --- Your answer -----------------------------------------------------------
 
-def beats(row: RankedCity, other: RankedCity) -> bool:
-    """True if row is a better first place than other: more points, or a
-    near tie (NEAR_TIE) and more people.
-    """
-    if row.score > other.score + NEAR_TIE:
-        return True
-    if abs(row.score - other.score) <= NEAR_TIE:
-        return row.city.population > other.city.population
-    return False
-
-
 def clearest_place(facts: dict) -> tuple[str, RankedCity]:
-    """Gives the place with the most points in any list of any theme, and
-    its theme. Only a big city (is_big) may be the clearest place, unless
-    no list has one. Near ties go to the larger city.
+    """Gives the place with the most points among the first cities of the
+    lists, and its theme. Only a big city (is_big) may be the clearest place,
+    unless no list has one. Of equal points the larger city comes first.
+
+    It looked at every city until 30 December 2026 and went over near ties one
+    after the other. So it could name a city that its own list puts third.
     """
-    for big_only in (True, False):
-        best = None
-        for theme in THEMES:
-            found = facts["themes"][theme]
-            for row in found["in_india"] + found["near"] + found["far"]:
-                if big_only and not is_big(row.city):
-                    continue
-                if best is None or beats(row, best[1]):
-                    best = (theme, row)
-        if best:
-            return best
-    raise ValueError("No city in our list is near a helpful line")
+    firsts = []
+    for theme in THEMES:
+        found = facts["themes"][theme]
+        for group in ("in_india", "near", "far"):
+            row = first_big(found[group])
+            if row:
+                firsts.append((theme, row))
+    if not firsts:
+        raise ValueError("No city in our list is near a helpful line")
+    big = [entry for entry in firsts if is_big(entry[1].city)]
+    return max(big or firsts, key=lambda entry: (
+        round(entry[1].score, 4), entry[1].city.population
+    ))
 
 
 def is_home(city: City) -> bool:
@@ -2267,6 +2260,10 @@ def map_section(facts: dict) -> dict:
             f"{line_name(second.planet, second.angle)}, is "
             f"{km_text(second.km)} away."
         )
+    clearest += (
+        " It leads by points, which count how near a line is and what kind of "
+        "line it is."
+    )
     return section(
         "map-answer", "Where your planets rise and peak",
         [
@@ -2489,7 +2486,7 @@ def hubs_section(facts: dict) -> dict:
         ],
         rewrite=False, found=found,
         helps=[
-            "If you are weighing two of these cities, read their rows side by "
+            "If you are weighing two of these cities, read about both side by "
             "side and ask which theme you want more: work, love or calm.",
         ],
     )
@@ -3019,7 +3016,7 @@ def india_section(facts: dict) -> dict:
             "night train apart may stand under different planets.",
             "The table shows all lines that come within 500 km of an Indian "
             "city from our list, also those that earn no points for work, love "
-            "or calm. The last column joins the planet with the meaning of the "
+            "or calm. \"Read as\" joins the planet with the meaning of the "
             "line.",
         ],
         table={
@@ -3035,8 +3032,8 @@ def india_section(facts: dict) -> dict:
         ],
         helps=[
             "Choose two cities from the table that you know already. Compare "
-            "how you felt there with the last column, and be honest if it does "
-            "not match.",
+            "how you felt there with what stands under \"Read as\", and be "
+            "honest if it does not match.",
         ],
     )
 
@@ -3523,8 +3520,9 @@ def fits_section(facts: dict) -> dict:
     near = 0
     paragraphs = [
         "A city gets onto a list when one of the helpful lines passes within "
-        "1,100 km. The closer the line, the more points. If two lines reach "
-        "the same city, their points are added. The order within a theme "
+        "1,100 km. The closer the line, the more points, and some lines give "
+        "more than others. If two lines reach the same city, their points "
+        "are added. The order within a theme "
         "follows those points, and the table shows the line that gave the "
         "most. When two cities are almost level, the larger one comes first.",
         "Near India means within 4,000 km of Nagpur, in the middle of the "
@@ -3651,8 +3649,9 @@ def indian_cities_section(facts: dict) -> dict:
             "may travel within India for many other reasons. Here every Indian "
             "city of our list stands next to the line that is closest to it, "
             "whichever planet that is.",
-            "Within a row, the city closest to the line comes first. The last "
-            "column says what kind of visit goes well with that planet. "
+            "Where several cities share a line, the one closest to it comes "
+            "first. \"A visit that fits\" says what kind of visit goes well "
+            "with that planet. "
             f"{ending}",
         ],
         table={
@@ -3662,8 +3661,8 @@ def indian_cities_section(facts: dict) -> dict:
         rewrite=False,
         found=[found],
         helps=[
-            "Find the city where you live or studied. If its row sounds "
-            "familiar, try another city from the same row next.",
+            "Find the city where you live or studied. If the visit that fits "
+            "sounds familiar, try another city of the same line next.",
         ],
     )
 

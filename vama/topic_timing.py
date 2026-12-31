@@ -113,6 +113,18 @@ class Timing:
         return None
 
 
+def one_decimal(average: float) -> float:
+    """Takes an average. Gives it with one decimal, as every page shows it.
+
+    5.47 gives 5.4, not 5.5: a printed 5.5 always counts as supportive, so
+    an average under GOOD_FROM never looks as if it had reached it.
+    """
+    shown = round(average, 1)
+    if average < GOOD_FROM - 1e-6 and shown >= GOOD_FROM:
+        return round(GOOD_FROM - 0.1, 1)
+    return shown
+
+
 def level_of(score: float) -> str:
     """Takes a score, 0 to 10. Gives "good", "steady" or "careful"."""
     if score >= GOOD_FROM:
@@ -278,7 +290,7 @@ def make_stretch(months: list[ScoredMonth], first: int, length: int) -> Stretch:
         total += month.score
     return Stretch(
         inside[0].month, inside[-1].month, first, length,
-        round(total / length, 1),
+        one_decimal(total / length),
     )
 
 

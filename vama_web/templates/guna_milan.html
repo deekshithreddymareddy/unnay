@@ -46,6 +46,6 @@
     </tbody>
   </table>
   <p>Many families look at {{ usual_mark }} points, half of the 36. This mark is a custom, not a rule of the old verses. The score is a traditional summary, not a test of a relationship.</p>
-  <p class="more"><a href="{{ url_for('name_match') }}">I only know the names</a><a href="{{ url_for('guna_meaning') }}">I have a score already: what does it mean?</a><a href="{{ url_for('app_check') }}">Is my matching app right?</a><a href="{{ url_for('sample_report', report_id=report.id) }}">See a sample {{ report.title }}</a><a href="{{ url_for('home', _anchor='birth') }}">Make a free kundli</a></p>
+  <p class="more"><a href="{{ url_for('name_match') }}">I only know the names</a><a href="{{ url_for('guna_meaning') }}">I have a score already: what does it mean?</a><a href="{{ url_for('app_check') }}">Is my matching app right?</a><a href="{{ url_for('sample_report', report_id=report.id) }}">Free sample of the paid {{ report.title }}</a><a href="{{ url_for('home', _anchor='birth') }}">Make a free kundli</a></p>
 </section>
 {% endblock %}

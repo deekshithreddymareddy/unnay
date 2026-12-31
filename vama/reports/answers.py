@@ -337,13 +337,34 @@ def where_text(facts: dict, planet: dict) -> str:
     return f"in your {ordinal(house)} house of {book_area(facts, house)}"
 
 
+def equal_names(rows: list[dict], row: dict) -> str:
+    """Gives the other planets with as many points as the one in row."""
+    return join_words([
+        with_the(other["name"]) for other in rows
+        if other["total"] == row["total"] and other["name"] != row["name"]
+    ])
+
+
 def answer_lean(facts: dict) -> str:
-    """Names the strongest planet of the topic and what it tends to bring."""
-    row = points_of(facts)[0]
+    """Names the strongest planet of the topic and what it tends to bring.
+    Of planets with equal points, all are named and the first is told of.
+    """
+    rows = points_of(facts)
+    row = rows[0]
     name = row["name"]
-    return (
+    others = equal_names(rows, row)
+    found = (
         f"{start_with_the(name)} has the most strength points among the "
-        f"planets of this topic. You find it {where_text(facts, row['facts'])}, "
+        "planets of this topic. You find it"
+    )
+    if others:
+        found = (
+            f"{start_with_the(name)} has the most strength points among the "
+            f"planets of this topic, as many as {others}. You find "
+            f"{with_the(name)}"
+        )
+    return (
+        f"{found} {where_text(facts, row['facts'])}, "
         f"and here it speaks for {role_words(facts, name)}."
     )
 
@@ -356,18 +377,24 @@ def answer_care(facts: dict) -> str:
     if len(rows) > 1 and rows[-1]["total"] < rows[0]["total"]:
         row = rows[-1]
         name = row["name"]
+        others = equal_names(rows, row)
+        found = f"{start_with_the(name)} has the fewest strength points here. It"
+        if others:
+            found = (
+                f"{start_with_the(name)} has the fewest strength points here, "
+                f"as many as {others}. {start_with_the(name)}"
+            )
         return (
-            f"{start_with_the(name)} has the fewest strength points here. It "
-            f"stands {where_text(facts, row['facts'])}, so "
+            f"{found} stands {where_text(facts, row['facts'])}, so "
             f"{role_words(facts, name)} may ask for more time or "
             "more help."
         )
     low = min(facts["houses"], key=lambda house: house["points"])
+    # True as well when a second house has as few.
     return (
-        f"Your {ordinal(low['house'])} house of "
-        f"{book_area(facts, low['house'])} has the fewest points of the "
-        f"houses in this report ({low['points']}), so it may ask for more "
-        "time."
+        "No house in this report has fewer points than your "
+        f"{ordinal(low['house'])} house of {book_area(facts, low['house'])} "
+        f"({low['points']}), so it may ask for more time."
     )
 
 

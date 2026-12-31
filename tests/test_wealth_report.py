@@ -421,7 +421,7 @@ def test_printed_shares_are_roughly_right():
 def strongest_point(report) -> str:
     """Gives the key point of the strongest stretch, in any of its forms."""
     return next(point for point in report.key_points
-                if re.match("Strongest stretch for income|Your strongest six "
+                if re.match("Strongest stretch |Your strongest six "
                             "months lie|It lies in your strongest", point))
 
 
@@ -1020,9 +1020,11 @@ def test_stronger_months_with_a_cost_house_keep_income_in_front(reports):
             assert "for this theme" not in first
             if not card["tag"].startswith("stronger"):
                 continue
-            assert first.endswith("months for income.") or (
-                "months for income, in the antardasha of" in first
-            )
+            assert re.search(
+                r"months for income(\.$|, in the antardasha of|, with the same "
+                r"support as|, with (a little )?(more|less) support than)",
+                first,
+            ), first
             texts = set(card["paragraphs"])
             for house in (6, 8, 12):
                 assert words.MONTHS[house].theme not in texts
@@ -1072,9 +1074,39 @@ def test_two_stretches_that_share_months_are_put_together(
         elif near_months <= best_months:
             assert second.startswith("It lies in your strongest six months")
         else:
-            assert second.startswith("Strongest stretch for income: ")
+            assert re.match("Strongest stretch (for income|of six months): ",
+                            second)
         seen.add(second.split(":")[0])
-    assert len(seen) == 3
+    assert len(seen) == 4
+
+
+def test_a_short_stretch_above_the_strongest_one_is_explained():
+    """"Next good stretch: December to March (6.5)" above "Strongest stretch:
+    September to February (6.4)" read like a mistake in one report of five.
+    The strongest stretch is counted over six months in a row, and the first
+    page and the answer now say so where the numbers would look wrong."""
+    higher = within = 0
+    for number, chart in enumerate(random_charts(60, seed=505)):
+        facts = wealth.calculate(chart, NOW)
+        report = make_report(wealth.REPORT, chart, number)
+        first, second = report.key_points[:2]
+        answer = " ".join(section_texts(find_section(report, "answer")))
+        found = re.match(r"Your next good stretch for income: .*"
+                         r"\((\d\.\d) of 10\)", first)
+        strongest = re.match(r"Strongest stretch (for income|of six months): "
+                             r".*?\((\d\.\d) of 10", second)
+        if found and strongest:
+            is_higher = float(found.group(1)) > float(strongest.group(2))
+            assert (strongest.group(1) == "of six months") == is_higher
+            assert ("counted over six months in a row" in answer) == is_higher
+            note = report.highlight["note"]
+            assert ("Strongest stretch of six months: " in note) == is_higher
+            higher += is_higher
+        elif wealth.shorter_is_higher(facts):
+            assert second.startswith("It lies in your strongest six months")
+            assert "the best part of your strongest stretch" in answer
+            within += 1
+    assert higher >= 5 and within
 
 
 def test_the_method_and_card_use_the_shared_window_names():

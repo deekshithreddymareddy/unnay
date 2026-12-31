@@ -29,7 +29,10 @@
   {{ details(answer.exam, "Why this time for an exam") }}
   {{ details(answer.study, "Why this time for study") }}
   <h2>How you learn best</h2>
-  <p>Of the three planets of learning, {{ answer.way.planet }} is the strongest in your chart. {{ answer.way.text }}</p>
+  <p>Of the three planets of learning, {{ answer.way.lead }} {{ answer.way.texts[0] }}</p>
+  {% for text in answer.way.texts[1:] %}
+  <p>{{ text }}</p>
+  {% endfor %}
   <p class="hint">Brihat Parashara Hora Shastra calls the Moon the mind, Mercury the giver of speech and Jupiter the giver of knowledge. The way to study is our own reading of that.</p>
   <h2>How to use this</h2>
   <p>If your exam has a fixed date, sit it, also outside a window. Marks decide, and a chart shows none of them. Use a window for what you can choose, such as which attempt gets your full strength or when a course begins.</p>

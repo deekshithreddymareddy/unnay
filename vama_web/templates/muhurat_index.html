@@ -15,7 +15,7 @@
     <li><a href="{{ url_for('muhurat', name=name, year=year, city='delhi') }}"><strong>{{ item.title }}</strong></a><small>Good dates for {{ item.plain }}</small></li>
     {% endfor %}
   </ul>
-  <p class="hint">These dates are the same for everybody in a city. The <a href="{{ url_for('sample_report', report_id=report.id) }}">{{ report.title }}</a> checks the next 90 days against one person's own birth star. We do not offer dates for anything medical.</p>
+  <p class="hint">These dates are the same for everybody in a city. The paid <a href="{{ url_for('sample_report', report_id=report.id) }}">{{ report.title }}</a> checks the next 90 days against one person's own birth star. We do not offer dates for anything medical.</p>
   <p class="more"><a href="{{ url_for('kharmas') }}">Kharmas dates</a><a href="{{ url_for('chaturmas') }}">Chaturmas and other waiting times</a><a href="{{ url_for('panchang_start') }}">Today's panchang</a></p>
 </article>
 {% endblock %}

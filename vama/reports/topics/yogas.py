@@ -226,4 +226,5 @@ TOPIC = Topic(
     checked=False,
     talk=TALKS["yogas"],
     passing=WORK_PASSING,
+    by_points=True,
 )

@@ -45,11 +45,12 @@ from .remedies import reason, remedies_chapter
 from .scenes import bars_scene
 from .support import Again
 from .timing_words import (
-    HOW_NAMED, SUPPORTIVE, age_at, age_text, beats_best, breaks_text,
+    HOW_NAMED, SUPPORTIVE, age_at, age_text, as_high_line, beats_best,
+    breaks_text,
     edge_line, is_quiet_second, lead_is_clear, low_support_line,
     maha_change_lines,
     maha_change_points, nearest_stretch, next_year_line, overlaps, rivals,
-    span_is_wider, span_places, window_roles,
+    span_is_wider, span_places, ties_in_span, window_roles,
 )
 from .yoga_facts import (
     NOT_COUNTED, RAJA_IDS, SHARE_WITH_RAJA, SHORTEST_TURN_DAYS, YEARS_BEFORE,
@@ -869,10 +870,15 @@ def margin_text(facts: dict) -> str:
     low, high = span_places(timing)
     texts = []
     if span_is_wider(timing):
+        lead = "leads within it by a small margin."
+        if ties_in_span(timing, low, high):
+            lead = (
+                "is the first of the six-month stretches in it that share "
+                "the highest score."
+            )
         texts.append(
             f"From {timing.months[low].month} to {timing.months[high].month} "
-            f"support stays close to its highest, and {best.dates} leads "
-            "within it by a small margin."
+            f"support stays close to its highest, and {best.dates} {lead}"
         )
     almost = []
     higher = []
@@ -882,7 +888,7 @@ def margin_text(facts: dict) -> str:
         if beats_best(timing, rival):
             higher.append(rival.dates)
         else:
-            almost.append(rival.dates)
+            almost.append(rival)
     if len(higher) == 1:
         texts.append(
             f"On average, {higher[0]} scores a little higher on our "
@@ -896,7 +902,7 @@ def margin_text(facts: dict) -> str:
             "in the order."
         )
     if almost:
-        texts.append(f"Support is almost as high from {join_words(almost)}.")
+        texts.append(as_high_line(timing, almost))
     if lead_is_clear(timing):
         texts.append("Nothing else in these five years comes close to it.")
     return " ".join(texts)
@@ -1203,7 +1209,7 @@ def ranking_section(facts: dict) -> dict:
             f"{STRONG_POWER - 1} is medium, and less is mild. Up to "
             f"{MOST_EXTRA} points are added while the dasha, Jupiter or Saturn "
             "brings the yoga forward.",
-            f"{summary}The last column of the table shows how common each yoga "
+            f"{summary}\"Of all charts\" shows how common each yoga "
             "is. Rare does not mean strong, and common does not mean weak. "
             "Only the power score tells you that.",
         ],
@@ -1239,10 +1245,14 @@ def rarest_text(yogas: list[dict]) -> str:
 # --- One section for each yoga ---------------------------------------------
 
 def state_of(yoga: dict) -> str:
-    """Takes a yoga. Gives "active", "lightly touched" or "quiet"."""
+    """Takes a yoga. Gives "active", "lightly touched" or "quiet".
+
+    A short turn touches it too, as the first answer says. The state read only
+    the sky until 30 December 2026, so a yoga was called quiet beside its own
+    short turn."""
     if yoga["in_dasha"]:
         return "active"
-    if yoga["active_reasons"]:
+    if yoga["active_reasons"] or short_turn_today(yoga):
         return "lightly touched"
     return "quiet"
 
@@ -1386,6 +1396,8 @@ def wake_lines(facts: dict, yoga: dict, name: str) -> list[str]:
             f"Now: your {name} is lightly touched, by Jupiter or Saturn in "
             "the sky."
         ]
+    elif short_turn_today(yoga):
+        lines = [f"Now: your {name} is lightly touched, by a short period."]
     else:
         lines = [f"Now: your {name} is quiet."]
     period = short_turn_today(yoga)
@@ -1553,8 +1565,8 @@ def dasha_stage(facts: dict, yoga: dict, told: dict) -> str:
     name = name_in_sentence(yoga)
     if not yoga["in_dasha"]:
         text = (
-            f"No dasha period of its planets runs now, so your {name} tends "
-            "to work in the background"
+            "No mahadasha or antardasha of its planets runs now, so your "
+            f"{name} tends to work in the background"
         )
         upcoming = yoga["wake"]["antar"]
         if upcoming:
@@ -2144,6 +2156,12 @@ def sky_passes_section(facts: dict) -> dict | None:
     )
 
 
+def several(name: str) -> str:
+    """Takes a kind, "Raja yoga (weaker form)". Gives it for more than one:
+    "Raja yogas (weaker form)"."""
+    return name.replace("yoga", "yogas", 1)
+
+
 def mahadasha_sentence(facts: dict, row: dict) -> str:
     """Takes a mahadasha. Says how many yogas it wakes, with their names."""
     names = []
@@ -2157,9 +2175,12 @@ def mahadasha_sentence(facts: dict, row: dict) -> str:
     if number == len(facts["yogas"]) and number > 1:
         return f"{lord} wakes all {number} of your yogas"
     kinds = []
-    for name in names:
-        if name not in kinds:
-            kinds.append(name)
+    for name in dict.fromkeys(names):
+        same = names.count(name)
+        if same == number and same > 1:
+            # "wakes 2 yogas: Raja yoga (weaker form)" named one of the two.
+            return f"{lord} wakes {same} {several(name)}"
+        kinds.append(f"{same} {several(name)}" if same > 1 else name)
     word = "yoga" if number == 1 else "yogas"
     return f"{lord} wakes {number} {word}: {join_words(kinds)}"
 
@@ -2340,10 +2361,12 @@ def period_text(facts: dict, period: dict, told: dict) -> str:
         text += f" {houses_sentence(planet)}"
 
     if period["yogas"]:
-        return (
-            f"{text} This {lord} period is a time for your "
-            f"{join_clauses(period['yogas'])}."
-        )
+        # "Your Amala yoga, and Dhana yoga" needs its comma only where a name
+        # holds an "and" itself.
+        joined = join_words(period["yogas"])
+        if any(" and " in name for name in period["yogas"]):
+            joined = join_clauses(period["yogas"])
+        return f"{text} This {lord} period is a time for your {joined}."
     if not is_new:
         # Its houses were named further up, so the subjects are named here.
         text += (

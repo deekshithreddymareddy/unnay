@@ -73,7 +73,7 @@
   </ul>
   <p>In some months the Sun stands in another sign, or Jupiter or Venus is too close to the Sun to be seen. The old books then wait, so those months have no dates. The weeks in Sagittarius and Pisces are known as <a href="{{ url_for('kharmas') }}">Kharmas</a>. <a href="{{ url_for('chaturmas', city=city) }}">All times in which weddings wait</a></p>
   <p>Regions and families keep different lists. Use this as a shortlist for your family priest. The free choice of both people comes first.</p>
-  <p class="more"><a href="{{ url_for('sample_report', report_id=muhurta.id) }}">{{ muhurta.title }}: your own town and both birth stars, with every reason</a><a href="{{ url_for('star_match') }}">Match two birth stars</a></p>
+  <p class="more"><a href="{{ url_for('sample_report', report_id=muhurta.id) }}">Free sample of the paid {{ muhurta.title }}</a><a href="{{ url_for('star_match') }}">Match two birth stars</a></p>
 </section>
 {{ matching_offer(milan, "Before the date comes the match. The report reads both full charts and starts with a clear answer.") }}
 {% endblock %}

@@ -20,7 +20,7 @@ VAMA_AUDIT_DATE     the day the owner finished the self-audit in
 
 import re
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from flask import Flask, render_template
 
@@ -30,7 +30,7 @@ from .settings import read_setting
 # Two digits for the state, the PAN, and three more characters.
 GSTIN_SHAPE = re.compile(r"\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]")
 # The self-audit is yearly, so an older one no longer counts.
-AUDIT_DAYS = 366
+AUDIT_DAYS = 365
 
 
 @dataclass(frozen=True)
@@ -113,7 +113,10 @@ def add_business(app: Flask) -> None:
         owner made the self-audit in the last year."""
         business = app.config["BUSINESS"]
         now: datetime = app.config["NOW"]()
-        certified = ""
+        certified = next_check = ""
         if business.audit_is_fresh(day_in_india(now)):
             certified = long_day(business.audit_day)
-        return render_template("fair_selling.html", certified=certified)
+            next_check = long_day(business.audit_day
+                                  + timedelta(days=AUDIT_DAYS))
+        return render_template("fair_selling.html", certified=certified,
+                               next_check=next_check)

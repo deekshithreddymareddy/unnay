@@ -27,7 +27,7 @@ from ..planet_rules import (
 from ..question_strength import SCORED_PLANETS, score_planet
 from ..spouse_timing import NODES, Link, Month
 from ..topic_timing import (
-    Timing, TopicRules, link_total, local_month, topic_links,
+    Timing, TopicRules, link_total, local_month, one_decimal, topic_links,
 )
 from .base import age_on, with_the
 from .shadbala_part import shadbala_facts
@@ -127,6 +127,9 @@ class Topic:
     # bring for this topic, for the month cards. It comes before the shared
     # words (vama/meanings/transits.py) and before "its work turns to".
     passing: dict = field(default_factory=dict)
+    # True: the planet with the most points comes first, and not the lord of
+    # the main house, for a book about planets and not about one house.
+    by_points: bool = False
 
     @property
     def main_house(self) -> int:
@@ -237,7 +240,10 @@ def coming_antardashas(
                 "maha": maha.lord, "lord": antar.lord, "first": first,
                 "last": last, "start": day_text(chart, antar.start),
                 "end": day_text(chart, antar.end),
-                "average": round(total / len(inside), 1),
+                "average": one_decimal(total / len(inside)),
+                # The band is read from this one: a rounded average can fall
+                # on the other side of the line between two bands.
+                "mean": total / len(inside),
                 "runs_now": antar.start <= now,
             })
     return rows
@@ -576,7 +582,8 @@ def choose_planets(
 ) -> list[str]:
     """Takes a chart. Gives the planets that matter most for the topic.
 
-    The lord of the main house comes first. Then come the other planets by
+    The lord of the main house comes first, unless the topic goes by_points.
+    Then come the other planets by
     the points of their links with the topic (links, the same points that
     drive the timing), the highest first; planets of equal points in the
     order Sun to Saturn, then Rahu and Ketu. Only planets with points count,
@@ -585,7 +592,9 @@ def choose_planets(
     """
     if links is None:
         links = topic_links(chart, topic.rules)
-    chosen = [lord_of_house(chart, topic.main_house)]
+    chosen = []
+    if not topic.by_points:
+        chosen.append(lord_of_house(chart, topic.main_house))
     ranked = sorted(
         NATURAL_ORDER,
         key=lambda name: (-link_total(links.get(name, [])),
@@ -865,6 +874,7 @@ def book_facts(
     return {
         "topic": topic, "timing": timing,
         "today": local_month(chart, now),
+        "day": now.astimezone(chart.local_time.tzinfo).date(),
         "today_text": day_text(chart, now),
         "lagna_sign": chart.lagna.point.sign,
         "lagna_lord": lagna_lord,

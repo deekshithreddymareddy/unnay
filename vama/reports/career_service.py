@@ -85,6 +85,24 @@ WHAT_DECIDES = (
 )
 
 
+# From this age on, most public exams are closed, so the text speaks of other
+# ways to work with the state.
+PAST_EXAMS_AGE = 45
+EXAM_DATES = (
+    "Your plans, dated at the start of this book, help with the timing. The "
+    "dates for a new job look at the 10th and the 6th house, so they suit an "
+    "exam and an interview. The dates for study suit the months of "
+    "preparation."
+)
+NO_EXAM = (
+    "Most public exams have an upper age limit, so read the rules of a post "
+    "first. Without an exam, this side of a chart can also show in advisory "
+    "work, in contracts with public bodies or in a seat on a board or "
+    "committee. The dates for a new job, at the start of this book, suit an "
+    "application of this kind too."
+)
+
+
 def ministers(chart: Chart) -> tuple[str, str]:
     """Gives the Atmakaraka and the Amatyakaraka, the planets that have gone
     furthest and second furthest through their signs."""
@@ -244,12 +262,15 @@ def common_text(count: int) -> str:
     )
 
 
-def branch_text(planets: list[str]) -> str:
+def branch_text(planets: list[str], past_exams: bool = False) -> str:
     """Takes the planets that lead the fields of work, the first one first.
     Gives the branches of the state to look at."""
     first = planets[0]
+    aim = "try for a public post"
+    if past_exams:
+        aim = "would like to work with the state"
     text = (
-        f"If you try for a public post, look at {BRANCHES[first]} first. "
+        f"If you {aim}, look at {BRANCHES[first]} first. "
         f"{start_with_the(first)} leads your fields of work and may speak "
         "for them."
     )
@@ -260,9 +281,13 @@ def branch_text(planets: list[str]) -> str:
     return f"{text} This link is our own reading."
 
 
-def service_section(facts: dict, planets: list[str], dates: str) -> dict:
+def service_section(facts: dict, planets: list[str], dates: str,
+                    past_exams: bool = False) -> dict:
     """Takes the facts of service_facts, the planets that lead the fields of
-    work and the best window for a new job, or "". Gives the section."""
+    work and the best window for a new job, or "". Gives the section.
+
+    past_exams is True from PAST_EXAMS_AGE on.
+    """
     found = facts["found"]
     count = NUMBERS[len(found)]
     paragraphs = [
@@ -272,12 +297,9 @@ def service_section(facts: dict, planets: list[str], dates: str) -> dict:
     for sign in found:
         paragraphs.append(f"{sign['text']}. {sign['means']}")
     paragraphs.extend([
-        common_text(len(found)), OLD_AND_NEW, branch_text(planets),
-        "Your plans, dated at the start of this book, help with the timing. "
-        "The rows for a new job look at the 10th and the 6th house, so they "
-        "suit an exam and an interview. The rows for study suit the months "
-        "of preparation.",
-        WHAT_DECIDES,
+        common_text(len(found)), OLD_AND_NEW,
+        branch_text(planets, past_exams),
+        NO_EXAM if past_exams else EXAM_DATES, WHAT_DECIDES,
     ])
     rows = []
     for name, kind, here, common in facts["rows"]:
@@ -285,8 +307,19 @@ def service_section(facts: dict, planets: list[str], dates: str) -> dict:
             name, kind, "Yes" if here else "No", f"{common} of 100",
         ])
     when = []
+    aim = "an exam or an interview"
+    helps = (
+        "Apply for two kinds of post in the same season, and keep a second "
+        "plan for the months in which you wait for a result."
+    )
+    if past_exams:
+        aim = "an application to a public body"
+        helps = (
+            "Write down two public bodies that use outside advice in your "
+            "field, and find out how they choose people."
+        )
     if dates:
-        when.append(f"Most support for an exam or an interview: {dates}.")
+        when.append(f"Most support for {aim}: {dates}.")
     return section(
         "government", "Government service", paragraphs,
         ["Counted in 16,000 random birth times in India, 1950 to 2007"],
@@ -300,8 +333,5 @@ def service_section(facts: dict, planets: list[str], dates: str) -> dict:
             "service that we look for.",
         ],
         when=when,
-        helps=[
-            "Apply for two kinds of post in the same season, and keep a "
-            "second plan for the months in which you wait for a result.",
-        ],
+        helps=[helps],
     )

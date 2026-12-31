@@ -28,19 +28,23 @@ from vama.reports.book import WHEN, YEAR, YEAR_AROUND
 from vama.reports.book_facts import (
     day_text, end_of_month, house_visits, month_text, next_times,
 )
-from vama.reports.book import band_count_line, stretch_part, strongest_text
+from vama.reports.book import (
+    band_count_line, running_maha_text, stretch_part, strongest_text,
+)
 from vama.reports.timing_words import (
-    KEY_POINT_MAX, NAMES, SHORT_ROOM, WAIT_WORDS, beats_best, bands,
+    KEY_POINT_MAX, NAMES, SHORT_ROOM, WAIT_WORDS, as_high_line, beats_best,
+    bands,
     close_span, edge_line, far_tip_text, full_span_places, is_even,
     lead_is_clear, span_is_wider, span_places, low_support_line,
-    maha_change_lines, maha_change_points, age_at, age_text,
-    best_months_of_year, main_run, months_text, nearest_stretch,
-    next_year_line, rivals, score_words, wait_is_free, window_roles, overlaps,
+    maha_change_lines, maha_change_points, age_at, age_text, WindowNames,
+    best_months_of_year, month_lead, main_run, months_text, nearest_stretch,
+    next_year_line, number_text, rivals, score_words, wait_is_free, window_roles, overlaps,
     total_of,
 )
 from vama.spouse_timing import Month
 from vama.topic_timing import (
     WINDOW, ScoredMonth, Timing, find_timing, level_of, make_stretch,
+    one_decimal,
 )
 
 FIRST = Month(2027, 1)
@@ -156,6 +160,37 @@ def test_the_printed_span_neither_begins_nor_ends_with_a_quieter_month():
             assert first + WINDOW - 1 < 6 or first > 16, role
 
 
+def test_the_printed_span_neither_begins_nor_ends_with_an_ordinary_month():
+    """Range 1 to 6: a month of 3.5 is ordinary. The six months that begin
+    with it average 5.58, close to the best."""
+    timing = timing_of([1.0] * 5 + [3.5] + [6.0] * 8 + [3.5] + [1.0] * 15)
+    assert timing.best.first == 6
+    assert full_span_places(timing) == (5, 14)
+    assert [bands(timing)[place] for place in (5, 14)] == ["ordinary"] * 2
+    assert span_places(timing) == (6, 13)
+    # With all months within one point there is no lower month to leave out.
+    even = timing_of([5.0] * 5 + [5.2] + [5.6] * 8 + [5.2] + [5.0] * 15)
+    assert is_even(even)
+    assert span_places(even) == full_span_places(even)
+
+
+def test_six_months_with_the_same_points_are_just_as_high():
+    """Six months with exactly the points of the strongest stretch were
+    called "almost as high" (21 of 500 results, 30 December 2026)."""
+    timing = timing_of(
+        [6.0] * 6 + [2.0] * 6 + [6.0] * 6 + [2.0] * 6 + [5.8] * 6
+    )
+    assert span_places(timing) == (0, 5)
+    assert as_high_line(timing, rivals(timing)) == (
+        "Support is just as high from January 2028 to June 2028, and almost "
+        "as high from January 2029 to June 2029."
+    )
+    assert as_high_line(timing, rivals(timing)[1:]) == (
+        "Support is almost as high from January 2029 to June 2029."
+    )
+    assert as_high_line(timing, []) == ""
+
+
 def test_the_strongest_stretch_and_its_equals_are_never_cut():
     """Range 2 to 9, quieter up to 4.33. The strongest six months begin
     with a 3.0, and the six months after the first one end with a 2.0."""
@@ -268,7 +303,10 @@ SPAN_LINE = re.compile(
 
 
 @pytest.mark.parametrize("report_id", ("career", "wealth", "yogas"))
-def test_no_report_has_a_quieter_month_in_its_span(report_id):
+def test_a_report_has_only_stronger_months_in_its_span(report_id):
+    """An ordinary month was let through at both ends: "support stays close
+    to its highest from November 2028", and that November had 3 points of
+    10, the top 6 (111 of 160 results, 30 December 2026)."""
     kind = find_report(report_id)
     found = 0
     for number, chart in enumerate(random_charts(40, seed=91)):
@@ -294,9 +332,10 @@ def test_no_report_has_a_quieter_month_in_its_span(report_id):
             found += 1
             first, last = (names.index(name) for name in match.groups())
             for place in range(first, last + 1):
-                assert place in kept or bands(timing)[place] != "quieter", (
-                    number, line, names[place]
-                )
+                assert (
+                    place in kept or is_even(timing)
+                    or bands(timing)[place] == "stronger"
+                ), (number, line, names[place])
     assert found > 20
 
 
@@ -768,8 +807,8 @@ def test_mahadasha_lines_show_only_the_start_age():
     facts = {"topic": topic, "maha_changes": changes}
     lines = maha_change_lines(facts)
     assert lines[0] == (
-        "On 14 November 2027 a new long period begins: the Rahu mahadasha, "
-        "until 2045 (from age 30). For your career it tends to bring new "
+        "On 14 November 2027, at age 30, a new long period begins: the Rahu "
+        "mahadasha, until 2045. For your career it tends to bring new "
         "fields and new people."
     )
     assert "age" not in lines[1]
@@ -868,18 +907,61 @@ def test_month_cards_open_with_their_band(report_id):
     # Each book may word its leads for its own theme (wealth: "for income").
     module = importlib.import_module(f"vama.reports.{report_id}")
     leads = module.TOPIC.names.month_leads
+    again = module.TOPIC.names.month_again
+    openings = 0
     for number, chart in enumerate(random_charts(30)):
         report = make_report(kind, chart, number)
+        band = None
         for card in month_cards(report):
-            band = card["tag"].split(",")[0]
+            before, band = band, card["tag"].split(",")[0]
             head, tail = leads[band].split("{dasha}")
             first = card["paragraphs"][0]
-            assert first.startswith(head.format(month=card["title"])), first
-            assert first.endswith(tail), first
+            if first.startswith(again[band].format(month=card["title"])):
+                # A month that goes on like the one before is compared with
+                # it and does not say the same sentence once more.
+                assert band == before, first
+                assert re.search(
+                    r", with (the same support as|(a little )?(more|less) "
+                    r"support than) \w+ \d{4}\.$", first,
+                ), first
+            else:
+                openings += 1
+                assert first.startswith(head.format(month=card["title"]))
+                assert first.endswith(tail), first
             suns = 0
             for paragraph in card["paragraphs"]:
                 suns += len(re.findall(r"(?:^|\. )The Sun ", paragraph))
             assert suns <= 1, card["paragraphs"]
+    assert openings >= 30
+
+
+def test_a_month_like_the_one_before_is_compared_with_it():
+    """Seven of the twelve cards opened with the same sentence in a mean
+    year (30 December 2026)."""
+    names = WindowNames()
+    venus = ", in the antardasha of Venus"
+    before = {
+        "month": Month(2027, 5), "score": 3.4, "band": "quieter",
+        "dasha": venus,
+    }
+
+    def lead(score, band="quieter", dasha=venus):
+        """Gives the lead of June 2027 after that May."""
+        row = {"month": Month(2027, 6), "score": score}
+        return month_lead(names, row, band, dasha, before)
+
+    start = "June 2027 is still one of your quieter months, with "
+    assert lead(3.4) == f"{start}the same support as May 2027."
+    assert lead(3.9) == f"{start}a little more support than May 2027."
+    assert lead(2.4) == f"{start}less support than May 2027."
+    # Another band or another antardasha gets the whole sentence.
+    assert lead(5, "ordinary") == (
+        "June 2027 gives ordinary support, in the antardasha of Venus: "
+        "steady work on this theme pays."
+    )
+    assert "antardasha of the Sun" in lead(3.4, dasha=venus.replace(
+        "Venus", "the Sun"
+    ))
 
 
 SHARED_CHAPTERS = (WHEN, YEAR, YEAR_AROUND)
@@ -910,3 +992,28 @@ def test_every_book_passes_the_checks_after_the_timing_words(kind):
         )
         check_banned_phrases(view)
         check_drawing_notes(view)
+
+
+@pytest.mark.parametrize("average, shown", [
+    (5.47, 5.4), (5.45, 5.4), (5.5, 5.5), (5.44, 5.4), (5.56, 5.6), (3.25, 3.2),
+])
+def test_an_average_under_the_mark_is_never_rounded_up_to_it(average, shown):
+    """The Career Report gave the same six months 5.5 on one page and 5.4 on
+    another, because one page had rounded before.
+    """
+    assert one_decimal(average) == shown
+    assert number_text(one_decimal(average)) == number_text(average)
+
+
+def test_the_first_mahadasha_of_a_life_has_no_first_day():
+    born = date(2008, 11, 3)
+    first = {"lord": "Venus", "start": "3 November 2008", "end": "27 July 2027"}
+    assert running_maha_text(first, born) == (
+        "You were born in the mahadasha of Venus, and it still runs. It ends "
+        "on 27 July 2027."
+    )
+    later = {"lord": "Sun", "start": "27 July 2027", "end": "27 July 2033"}
+    assert running_maha_text(later, born) == (
+        "You are in the mahadasha of the Sun, which began on 27 July 2027 and "
+        "ends on 27 July 2033."
+    )

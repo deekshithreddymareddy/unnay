@@ -33,7 +33,8 @@ from ..question_strength import score_planet
 from ..spouse_timing import NODES, ordinal
 from ..topic_timing import (
     GAP, JUPITER_HELPS, SATURN_HELPS, SATURN_SLOWS, Stretch, Timing,
-    link_total, node_acts_for, topic_links, topic_timing, transit_points,
+    link_total, node_acts_for, one_decimal, topic_links, topic_timing,
+    transit_points,
 )
 from ..wealth_rules import WEALTH_RULES, find_wealth_rules
 from ..yogas import YOGA_TYPES, power_level, rank_yogas
@@ -53,7 +54,7 @@ from .scenes import (
 )
 from .support import Again, support_point
 from .timing_words import (
-    CLOSE_MARGIN, TINY, average_of, band_of, best_outside,
+    CLOSE_MARGIN, TINY, as_high_line, average_of, band_of, best_outside,
     best_months_of_year, coming_year, from_to, full_name, highest_months,
     is_even, is_quiet_second, lead_is_clear, low_support_line, main_run,
     maha_change_lines, maha_change_points,
@@ -453,7 +454,7 @@ def year_rows(chart: Chart, timing: Timing) -> list[dict]:
             counts[band_of(timing, month.score)] += 1
             sky_sign = sign_on_date("Jupiter", month.month.middle)
             visited.append(bool(jupiter_visits(chart, sky_sign)))
-        average = round(total / len(months), 1)
+        average = one_decimal(total / len(months))
         band = band_of(timing, total / len(months))
         rows.append({
             "number": number + 1, "months": months, "average": average,
@@ -1139,6 +1140,12 @@ def touches(stretch: Stretch, other: Stretch | None) -> bool:
                     other.first + other.length - 1)
 
 
+def lies_within(stretch: Stretch, other: Stretch) -> bool:
+    """True if every month of a stretch is also one of the other."""
+    return (other.first <= stretch.first and stretch.first + stretch.length
+            <= other.first + other.length)
+
+
 def separate_good(facts: dict) -> Stretch | None:
     """Gives the first good stretch (first_good) when it shares no month
     with the strongest stretch, else None. The answer then names it apart,
@@ -1148,6 +1155,22 @@ def separate_good(facts: dict) -> Stretch | None:
     if good is None or touches(good, facts["timing"].best):
         return None
     return good
+
+
+def shorter_is_higher(facts: dict) -> bool:
+    """True if the first good stretch (first_good) has a higher average than
+    the strongest stretch, as the reader sees both numbers.
+
+    That happens with a short run of high months: the strongest stretch is
+    always counted over six months in a row. The texts then say so, because
+    "next good stretch 6.5, strongest stretch 6.4" reads like a mistake.
+    """
+    good = first_good(facts)
+    if good is None:
+        return False
+    timing = facts["timing"]
+    return (one_decimal(average_of(timing, good))
+            > one_decimal(average_of(timing, timing.best)))
 
 
 def good_dates(facts: dict) -> list[str]:
@@ -1190,6 +1213,17 @@ def near_line(facts: dict) -> str:
             "the stronger ones of your own range"
         )
         high = average_of(timing, timing.best)
+        if shorter_is_higher(facts):
+            if lies_within(near, timing.best):
+                return f"{text}, and the best part of your strongest stretch."
+            text += (
+                ". Their average is higher than that of your strongest "
+                "stretch, because that one is counted over six months in a "
+                "row."
+            )
+            if touches(near, timing.best):
+                return text
+            return f"{text} So there is no need to wait for it."
         if (not touches(near, timing.best)
                 and average_of(timing, near) >= high - CLOSE_MARGIN - TINY):
             return (
@@ -1223,6 +1257,11 @@ def near_line(facts: dict) -> str:
                 f"{full_span(later.start, later.end)}, with an average of "
                 f"{average_text(facts, later)} out of 10."
             )
+            if shorter_is_higher(facts):
+                text += (
+                    " Your strongest stretch averages less, because it is "
+                    "counted over six months in a row."
+                )
         return text
     if run:
         return (
@@ -1278,17 +1317,14 @@ def margin_text(facts: dict) -> str:
     another = named_window(facts, "another")
     if another is not None:
         named.append(another["stretch"])
-    close = []
     shown = []
     for rival in rivals(timing):
         if overlaps(rival.first, rival.length, low, high):
             continue
         if not any(touches(rival, other) for other in named):
-            close.append(rival.dates)
             shown.append(rival)
-    if close:
-        verb = "comes" if len(close) == 1 else "come"
-        texts.append(f"{capital(join_words(close))} {verb} almost as high.")
+    if shown:
+        texts.append(as_high_line(timing, shown))
         note = sooner_note(timing, shown)
         if note and any(one.first < timing.best.first for one in shown):
             texts.append(note)
@@ -1318,6 +1354,25 @@ def band_counts_text(facts: dict) -> str:
     )
 
 
+def most_support(facts: dict) -> str:
+    """Gives what the strongest stretch is, for a line with its dates. Where
+    a shorter stretch is higher, it is the best of six months in a row.
+    """
+    if shorter_is_higher(facts):
+        return "Six months in a row with the most support"
+    return "Most support"
+
+
+def strongest_name(facts: dict) -> str:
+    """Gives the name of the strongest stretch for the top of the book. It
+    says "of six months" where a shorter stretch is higher.
+    """
+    name = names_of(facts).strongest
+    if shorter_is_higher(facts):
+        return f"{name} of six months"
+    return f"{name} for income"
+
+
 def talk_lines(facts: dict) -> list[str]:
     """Gives the dates for a talk about the rate or the pay, in the order
     of the answer: the first good stretch when it stands apart from the
@@ -1344,7 +1399,7 @@ def talk_lines(facts: dict) -> list[str]:
     lines = [
         "Nearest good time for a talk about your rate or your pay, or a new "
         f"offer: {from_to(good.start, good.end)}.",
-        f"Most support for such a talk: {best.dates}.",
+        f"{most_support(facts)} for such a talk: {best.dates}.",
     ]
     if another is not None and not touches(another["stretch"], good):
         lines.append(f"Also good for it: {another['stretch'].dates}.")
@@ -1413,7 +1468,7 @@ def answer_section(facts: dict) -> dict:
         "clients or employer, and the market decide far more than any chart.",
     ]
     found = [
-        f"{names.strongest} for income: {best.dates}, with "
+        f"{strongest_name(facts)}: {best.dates}, with "
         f"{average_text(facts, best)} out of 10.",
         f"Best average of a whole year: {years_text(years)}.",
     ]
@@ -2382,13 +2437,15 @@ def careful_section(facts: dict) -> dict:
 
 def band_counts(counts: dict, words: dict) -> str:
     """Takes the months of each band. Gives "five stronger and seven
-    ordinary months".
+    ordinary months", or "eleven stronger and one ordinary month".
     """
     parts = []
+    noun = "months"
     for band in ("stronger", "ordinary", "quieter"):
         if counts[band]:
             parts.append(f"{COUNT_WORDS[counts[band]]} {words[band]}")
-    return f"{join_words(parts)} months"
+            noun = "month" if counts[band] == 1 else "months"
+    return f"{join_words(parts)} {noun}"
 
 
 def good_months(facts: dict) -> set:
@@ -2645,7 +2702,7 @@ def period_card(facts: dict, period: dict) -> dict:
             f"{with_the(period['maha'])}, the lord of the mahadasha, so the "
             "two tend to work together."
         )
-    band = band_of(facts["timing"], period["average"])
+    band = band_of(facts["timing"], period["mean"])
     return card(
         f"{lord} within {period['maha']}", paragraphs,
         tag=f"{names_of(facts).bands[band]} for you", look=BAND_LOOKS[band],
@@ -2772,12 +2829,12 @@ def visits_section(facts: dict) -> dict:
         "An old rule says that a house does well while Jupiter stands in "
         "trine to its lord. Counting its passage and its aspects to the house "
         "itself is modern practice. In the scores only the 11th house and its "
-        "lord count, with half a point. The last column compares the months "
-        "of each stay with all your months.",
+        "lord count, with half a point. \"Your months\" compares the months "
+        "of each stay with all the months of this report.",
     ]
     if quiet_door:
         paragraphs.append(
-            f"{JUPITER_QUIET_STAY} The last column marks those stays as "
+            f"{JUPITER_QUIET_STAY} The table marks those stays as "
             f"{words['quieter']}."
         )
     if not when:
@@ -2898,7 +2955,7 @@ def fits_section(facts: dict) -> dict:
         when = [
             f"The nearest good time for a first step towards {this_way}: "
             f"{from_to(good.start, good.end)}.",
-            f"The most support for it: {best.dates}.",
+            f"{most_support(facts)} for it: {best.dates}.",
         ]
         if another is not None and not touches(another["stretch"], good):
             when.append(f"Also good for it: {another['stretch'].dates}.")
@@ -3032,10 +3089,10 @@ METHOD_TEXT = [
     "Each month is called stronger, ordinary or quieter by the third of your "
     "own range of scores that it falls in. The strongest stretch is the "
     "half-year with the highest total. The next strongest stretch begins at "
-    "least 12 months before or after it, and outside the months around it "
-    "that average within half a point of it. A half-year outside those "
-    "months that averages within half a point of it too comes first, "
-    "however near it lies. The quietest stretch is the "
+    "least 12 months before or after it, and outside the stronger months "
+    "next to it. A half-year outside those months that averages within half "
+    "a point of it comes first, however near it lies. The quietest stretch "
+    "is the "
     "lowest half-year that overlaps neither; when its average is not among "
     "your quieter months, it is called the least supported stretch.",
     "Your nearest good stretch is the first run of two or more stronger "
@@ -3231,15 +3288,13 @@ def strongest_line(facts: dict) -> str:
     if near is not None and not strongest_is_soon(timing, today):
         # The line above names the next good stretch. When the two share
         # months, the reader is told how they belong together.
-        first, last = near.first, near.first + near.length - 1
-        end = best.first + best.length - 1
-        if first <= best.first and end <= last:
+        if lies_within(best, near):
             return f"Your strongest six months lie within it: {dates})."
-        if best.first <= first and last <= end:
+        if lies_within(near, best):
             return (
                 f"It lies in your strongest six months: {dates} on average)."
             )
-    line = f"Strongest stretch for income: {dates})"
+    line = f"{strongest_name(facts)}: {dates})"
     if best.start - today <= 0:
         return f"{line}, open now."
     close = close_words(facts)
@@ -3383,11 +3438,14 @@ def highlight(facts: dict) -> dict:
     if not strongest_is_soon(timing, today):
         near = nearest_stretch(timing, today)
     if near is not None:
+        name = names_of(facts).strongest
+        if shorter_is_higher(facts):
+            name = strongest_name(facts)
         return {
             "small": "Your next good stretch for income",
             "big": from_to(near.start, near.end),
             "note": f"Average {average_text(facts, near)} out of 10. "
-                    f"Strongest stretch: {best.dates}, "
+                    f"{name}: {best.dates}, "
                     f"{average_text(facts, best)} out of 10",
         }
     return {

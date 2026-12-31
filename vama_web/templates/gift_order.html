@@ -153,6 +153,8 @@
        payment. #}
     <p class="hint">Pay once, with the <a href="#pay-by-link">payment steps</a> at the top of this page.</p>
     {% else %}
+    {% set before_paying = "Once the gift is opened, it cannot be returned. Its reports are guidance, not certain predictions." if reports|length > 1 else "Once the gift is opened, it cannot be returned. The report is guidance, not a certain prediction." %}
+    {% include "_before_paying.html" %}
     <form method="post" action="{{ url_for('pay', token=order.token) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="button wide">{{ "Continue payment" if payment_state == "open" else "Pay %s" % (order.amount|rupees) }}</button>

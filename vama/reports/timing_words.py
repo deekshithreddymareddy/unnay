@@ -32,7 +32,7 @@ from datetime import date
 
 from ..planet_rules import join_words
 from ..spouse_timing import Month
-from ..topic_timing import GOOD_FROM, Stretch, make_stretch
+from ..topic_timing import GOOD_FROM, Stretch, make_stretch, one_decimal
 from .base import age_on, with_the
 
 EVEN_SPREAD = 1.0  # points between the lowest and the highest month
@@ -131,6 +131,14 @@ class WindowNames:
         "quieter": "{month} is one of your quieter months{dasha}: prepare "
                    "this theme rather than launch it.",
     })
+    # The first sentence of a card whose month goes on like the one before,
+    # in the same band and the same antardasha. month_lead adds how its
+    # support compares.
+    month_again: dict = field(default_factory=lambda: {
+        "stronger": "{month} is still one of your stronger months",
+        "ordinary": "{month} is an ordinary month again",
+        "quieter": "{month} is still one of your quieter months",
+    })
     # Tips for the strongest stretch. {start} is its first month.
     open_tip: str = (
         "Your strongest stretch is open already. Choose the one step that "
@@ -195,6 +203,33 @@ class WindowNames:
 
 
 NAMES = WindowNames()
+# From this many points on, a month has "more" support than the one before,
+# and below it "a little more".
+CLEAR_STEP = 1
+
+
+def month_lead(
+    names: WindowNames, row: dict, band: str, dasha: str,
+    before: dict | None = None,
+) -> str:
+    """Gives the first sentence of a month card.
+
+    row holds "month" and "score", and before says the same of the month
+    before with its "band" and "dasha". Until 30 December 2026 every card
+    opened with the full sentence, and in a mean year seven of the twelve
+    cards said the same. A month that goes on like the one before is now
+    compared with it.
+    """
+    month = row["month"]
+    if not before or (before["band"], before["dasha"]) != (band, dasha):
+        return names.month_leads[band].format(month=month, dasha=dasha)
+    step = round(row["score"] - before["score"], 1)
+    than = f"the same support as {before['month']}"
+    if step:
+        size = "" if abs(step) >= CLEAR_STEP else "a little "
+        side = "more" if step > 0 else "less"
+        than = f"{size}{side} support than {before['month']}"
+    return f"{names.month_again[band].format(month=month)}, with {than}."
 
 
 # --- Months as words --------------------------------------------------------
@@ -289,15 +324,12 @@ def number_text(score: float) -> str:
     """Takes a score. Gives it for running text: never a number below 1.
 
     A score just under SUPPORTIVE, such as 5.47, is shown as 5.4 and not
-    rounded up to 5.5, so that a printed 5.5 always counts as supportive and
-    never stands next to "No six months here reach 5.5".
+    rounded up to 5.5 (one_decimal), so that a printed 5.5 always counts as
+    supportive and never stands next to "No six months here reach 5.5".
     """
     if score < VERY_QUIET:
         return "under 1"
-    shown = round(score, 1)
-    if score < SUPPORTIVE - TINY and shown >= SUPPORTIVE:
-        shown = round(SUPPORTIVE - 0.1, 1)
-    return f"{shown}"
+    return f"{one_decimal(score)}"
 
 
 # --- Bands -----------------------------------------------------------------
@@ -385,7 +417,7 @@ def full_span_places(timing) -> tuple[int, int]:
     every close stretch that overlaps it or follows right after it, again
     and again.
 
-    Six such months can hold a quieter month, so the span that is printed,
+    Six such months can hold a lower month, so the span that is printed,
     and outside which the other stretches are chosen, is span_places.
     """
     best = timing.best
@@ -414,30 +446,35 @@ def span_places(timing) -> tuple[int, int]:
     """Gives the first and last place of the span around the strongest
     stretch in which support stays close to its highest.
 
-    It is the part of full_span_places around the strongest stretch that
-    has no quieter month in it. Six months can average close to the
-    strongest stretch although one of them is low, and then a report said
-    "support stays close to its highest from February to November 2027" and
-    called November 2027 one of the quieter months on its own card (64 of
-    200 Career reports, 30 December 2026).
+    It is the strongest stretch with the stronger months on both sides of
+    it, as far as full_span_places reaches. Six months can average close to
+    the strongest stretch although one of them is low, and then a report
+    said "support stays close to its highest from November 2028" while that
+    November had 3 points and the top 6 (30 December 2026: 111 of 160
+    results had such a month). When all months are even, none is lower.
 
     The strongest stretch is never cut, and neither are six months with
-    the same points: a sentence may name them as "within that span".
+    the same points that begin inside the span or right after it: a
+    sentence may name them as "within that span".
     """
     low, high = full_span_places(timing)
+    if is_even(timing):
+        return low, high
     best = timing.best
     length = best.length
     best_total = total_of(timing, best.first, length)
     first = best.first
     last = best.first + length - 1
-    for place in range(low, high - length + 2):
+    # The strongest stretch is the earliest of equal ones, so these follow.
+    for place in range(best.first + 1, high - length + 2):
+        if place > last + 1:
+            break
         if total_of(timing, place, length) >= best_total - TINY:
-            first = min(first, place)
-            last = max(last, place + length - 1)
+            last = place + length - 1
     month_bands = bands(timing)
-    while first > low and month_bands[first - 1] != "quieter":
+    while first > low and month_bands[first - 1] == "stronger":
         first -= 1
-    while last < high and month_bands[last + 1] != "quieter":
+    while last < high and month_bands[last + 1] == "stronger":
         last += 1
     return first, last
 
@@ -546,6 +583,47 @@ def note_on(rival, named: list, short: bool = False) -> str:
         subject = "It"
     # No "you": the family version of Kundli Matching prints this too.
     return f"{subject} comes first, so there is no need to wait for {WAIT}."
+
+
+def ties_in_span(timing, low: int, high: int) -> bool:
+    """True if other six months between the places low and high have the
+    same points as the strongest stretch, so that "by a small margin"
+    would not be true.
+    """
+    best = timing.best
+    best_total = total_of(timing, best.first, best.length)
+    for first in range(low, high - best.length + 2):
+        if first == best.first:
+            continue
+        if total_of(timing, first, best.length) >= best_total - TINY:
+            return True
+    return False
+
+
+def as_high_line(timing, stretches: list, dates_of=None) -> str:
+    """Takes the close stretches outside the span (rivals) and the function
+    that writes the dates of one. Gives "Support is almost as high from
+    ...", with "just as high" for those that have the same points as the
+    strongest stretch. "" if there is none.
+    """
+    best = timing.best
+    best_total = total_of(timing, best.first, best.length)
+    equal = []
+    almost = []
+    for stretch in stretches:
+        dates = dates_of(stretch) if dates_of else stretch.dates
+        if total_of(timing, stretch.first, stretch.length) >= best_total - TINY:
+            equal.append(dates)
+        else:
+            almost.append(dates)
+    parts = []
+    if equal:
+        parts.append(f"just as high from {join_words(equal)}")
+    if almost:
+        parts.append(f"almost as high from {join_words(almost)}")
+    if not parts:
+        return ""
+    return f"Support is {', and '.join(parts)}."
 
 
 def beats_best(timing, stretch) -> bool:
@@ -890,6 +968,46 @@ def nearest_stretch(timing, today: Month):
     return None
 
 
+def nearest_is_the_top(timing, today: Month) -> bool:
+    """True when the nearest good stretch (nearest_stretch) is the time near
+    the top itself: it shares months with the close span (span_places) and
+    does not begin more than a month before it.
+
+    The two are counted in different ways, so their dates differ by a month
+    or more. "Support stays close to its highest from September 2027 to
+    April 2028" and "Your nearest good stretch runs from December 2027 to
+    February 2028" then read like a contradiction. A list that names the
+    first leaves out the second.
+    """
+    near = nearest_stretch(timing, today)
+    if near is None:
+        return False
+    low, high = span_places(timing)
+    last = near.first + near.length - 1
+    return near.first >= low - 1 and near.first <= high and last >= low
+
+
+def nearest_is_listed(timing, today: Month, roles: list[dict]) -> bool:
+    """True when a list that names the windows of roles (window_roles) has
+    given the time of the nearest good stretch: it is the time near the top,
+    or it lies wholly within the next strongest stretch. "Next strongest
+    stretch from June to November 2027" says enough; "nearest good stretch
+    from July to October 2027" below it would only raise a question.
+    """
+    if nearest_is_the_top(timing, today):
+        return True
+    near = nearest_stretch(timing, today)
+    if near is None:
+        return False
+    for role in roles:
+        stretch = role["stretch"]
+        if (role["role"] == "another" and stretch.first <= near.first
+                and near.first + near.length
+                <= stretch.first + stretch.length):
+            return True
+    return False
+
+
 def coming_year(timing, today: Month) -> list:
     """Gives the scored months of the next NEXT_MONTHS, from today on.
 
@@ -1167,16 +1285,16 @@ def age_text(facts: dict, month: Month) -> str:
 
 
 def maha_age(change: dict) -> str:
-    """Takes a mahadasha change. Gives " (from age 30)" or ""."""
+    """Takes a mahadasha change. Gives ", at age 30," or ""."""
     if change.get("age") is None or change["age"] > OLDEST_AGE:
         return ""
-    return f" (from age {change['age']})"
+    return f", at age {change['age']},"
 
 
 def maha_change_lines(facts: dict) -> list[str]:
     """Gives the long form of each new mahadasha inside the months: "On 14
-    November 2027 a new long period begins: the Rahu mahadasha, until 2045
-    (from age 30). For your career it tends to bring new fields, ...".
+    November 2027, at age 30, a new long period begins: the Rahu mahadasha,
+    until 2045. For your career it tends to bring new fields, ...".
 
     Only the start age is shown, never an end age.
     """
@@ -1185,9 +1303,9 @@ def maha_change_lines(facts: dict) -> list[str]:
     for change in facts.get("maha_changes", []):
         role = topic.roles[change["lord"]].short
         lines.append(
-            f"On {change['start']} a new long period begins: the "
-            f"{change['lord']} mahadasha, until {change['end_year']}"
-            f"{maha_age(change)}. For your {topic.name} it tends to bring "
+            f"On {change['start']}{maha_age(change)} a new long period "
+            f"begins: the {change['lord']} mahadasha, until "
+            f"{change['end_year']}. For your {topic.name} it tends to bring "
             f"{role}."
         )
     return lines

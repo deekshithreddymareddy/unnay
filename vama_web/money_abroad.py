@@ -71,7 +71,7 @@ def money_facts(chart: Chart, now: datetime) -> dict:
     return {
         "style": capital(facts["style"]["name"]),
         "text": facts["style"]["text"],
-        "ways": capital(ways),
+        "ways": capital(ways), "ways_count": len(top_styles(facts)),
         "dhana": [fact_sentence(yoga["how"]) for yoga in facts["yogas"]],
         "dhana_title": dhana_headline(len(facts["yogas"])),
         "dhana_share": YOGA_TYPES["dhana"]["share"],

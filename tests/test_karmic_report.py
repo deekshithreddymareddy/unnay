@@ -655,18 +655,28 @@ def test_the_third_of_the_mahadasha_by_the_old_rule():
 
 def test_quiet_months_name_the_short_periods_of_the_nodes(made):
     named = 0
+    going_on = 0
     for facts, report in made[:15]:
         cards = find_section(report, "year-months")["cards"]
+        before = []
         for one_card, row in zip(cards, facts["book"]["year"]):
             lead = one_card["paragraphs"][0]
             assert lead.startswith(str(row["month"]))
             parts = karmic.focus_in(facts, row["month"])
             for part in parts:
-                assert f"a short {part['node']} focus {part['span']}" in lead
-                named += 1
+                dated = f"a short {part['node']} focus {part['span']}"
+                if dated in lead:
+                    named += 1
+                    continue
+                # The card before gives the dates of the same period.
+                assert parts == before, lead
+                assert f"the short {part['node']} focus" in lead
+                assert re.search(r"focus (?:goes|go) on\.$", lead), lead
+                going_on += 1
+            before = parts
             if not parts:
                 assert "focus" not in lead
-    assert named
+    assert named and going_on
 
 
 def test_span_words():

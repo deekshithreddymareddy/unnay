@@ -126,6 +126,20 @@ def test_the_section_is_true_and_promises_nothing(chart):
     assert bool(item["when"]) == (job["best"] is not None)
 
 
+@pytest.mark.parametrize("year, exams", [(1964, False), (2002, True)])
+def test_only_a_buyer_young_enough_reads_about_exams(year, exams):
+    """A buyer of 62 was told when to sit an exam for a public post."""
+    chart = calculate_chart(
+        datetime(year, 8, 2, 4, 40), 17.38405, 78.45636, tz="Asia/Kolkata"
+    )
+    item = government_section(find_report("career").calculate(chart, NOW))
+    text = " ".join([*item["paragraphs"], *item["when"], *item["helps"]])
+    assert ("suit an exam and an interview" in text) is exams
+    assert ("Most public exams have an upper age limit" in text) is not exams
+    assert ("public body" in text) is not exams
+    assert not PROMISES.search(text), text
+
+
 # --- The page ----------------------------------------------------------------
 
 def test_the_answer_leads_to_the_career_report(site):

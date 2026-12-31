@@ -151,10 +151,10 @@ def least_reason(
     rows = [row for row in facts["shadbala"] if row["name"] in names]
     if not rows:
         return []
-    least = min(rows, key=lambda row: row["percent"])
-    lowest = min(facts["shadbala"], key=lambda row: row["percent"])
+    least = min(rows, key=lambda row: row["share"])
+    lowest = min(facts["shadbala"], key=lambda row: row["share"])
     name, percent = least["name"], least["percent"]
-    outside = lowest["percent"] < percent
+    outside = lowest["name"] != name
     if not outside:
         text = least_words(name, percent)
     else:

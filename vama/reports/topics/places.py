@@ -226,6 +226,11 @@ NAMES = WindowNames(
         "quieter": "{month} is one of your quieter months for travel{dasha}: "
                    "prepare a journey rather than start it.",
     },
+    month_again={
+        "stronger": "{month} is still one of your stronger months for travel",
+        "ordinary": "{month} is an ordinary month for travel again",
+        "quieter": "{month} is still one of your quieter months for travel",
+    },
     open_tip="Your strongest stretch for travel is open already. Choose the "
              "one journey or visit that matters most and begin with it.",
     near_tip="Your strongest stretch for travel opens in {start}. Get the "

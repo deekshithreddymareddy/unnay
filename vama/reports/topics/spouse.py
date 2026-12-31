@@ -85,7 +85,7 @@ ROLES = {
         "clarity about what you want",
         "The Sun makes your own wishes plain. In its time you may stop "
         "drifting through introductions and say clearly who you are looking "
-        "for, and parents or seniors may voice an opinion of their own.",
+        "for, and people at home may voice an opinion of their own.",
     ),
     "Moon": Role(
         "feelings and family warmth",

@@ -40,15 +40,15 @@ from ..planet_rules import FRIENDS, count_houses, join_words
 from ..question_strength import SCORED_PLANETS
 from ..spouse_timing import Link, Month, ordinal
 from ..topic_timing import (
-    MONTHS, WINDOW, ScoredMonth, Timing, find_timing, link_total, score_months,
-    topic_links, topic_timing,
+    MONTHS, WINDOW, ScoredMonth, Timing, find_timing, link_total, one_decimal,
+    score_months, topic_links, topic_timing,
 )
 from .base import (
     MIDDLE_PRICE, ReportType, card, chapter, dates_text, join_reasons,
     local_month, pick_focus, section, start_with_the, with_the,
 )
 from .book import BAND_LOOKS, FITS, WHEN, capital, shared_chapters, sign_name
-from .book_facts import book_facts, month_limits
+from .book_facts import book_facts, month_limits, months_of_period
 from .career import FIELDS, score_fields
 from .remedies import remedies_chapter
 from .scenes import LEFT, ROOM, SHORT_MONTHS, bars_scene
@@ -56,7 +56,7 @@ from .support import Again
 from .timing_words import (
     HOW_NAMED, NAMES, NEAR_MONTHS, SUPPORTIVE, average_of, band_of,
     highest_average, is_quiet_second, maha_change_lines, maha_change_points,
-    number_text, score_words, window_roles,
+    number_text, score_words, total_of, window_roles,
 )
 from .topics.business import (
     BOSS_BY_SIGN, BUSINESS_RULES, CUSTOMERS, JOB_RULES, JOB_WEEK, KEEPS,
@@ -363,7 +363,7 @@ def coming_periods(chart: Chart, now: datetime) -> list[dict]:
                 "maha": maha.lord, "antar": antar.lord,
                 "start": first, "last": last, "from": str(first),
                 "to": str(last),
-                "dates": dates_text(first, last),
+                "dates": dates_text(first, last), "dasha": antar,
                 "percent": result["percent"], "side": result["side"],
                 "business": result["business"], "job": result["job"],
                 # The seventh rule: what the dasha gives to each side.
@@ -443,7 +443,7 @@ def joint_window(business: Timing, job: Timing) -> dict:
     inside = business.months[best_start:best_start + WINDOW]
     return {
         "dates": f"{inside[0].month} to {inside[-1].month}",
-        "average": round(best_total / WINDOW / 2, 1),
+        "average": one_decimal(best_total / WINDOW / 2),
     }
 
 
@@ -452,7 +452,7 @@ def average_score(months: tuple[ScoredMonth, ...]) -> float:
     total = 0
     for month in months:
         total += month.score
-    return round(total / len(months), 1)
+    return one_decimal(total / len(months))
 
 
 def count_supported(business: Timing, job: Timing) -> dict[str, int]:
@@ -1634,7 +1634,7 @@ def scores_section(facts: dict) -> dict:
     return section(
         "scores", "Both scores, rule by rule",
         [
-            "Each row checks the same idea for both sides. Business uses the "
+            "Each rule checks the same idea for both sides. Business uses the "
             "7th house and Mercury. A job uses the 6th house, the Sun and "
             "Saturn.",
             "Two house lords are linked when they share a sign, sit in each "
@@ -2124,16 +2124,17 @@ def period_band(timing: Timing, period: dict) -> str:
     """Takes one line and a period. Gives the band of the period's months
     on that line ("stronger", "ordinary" or "quieter"), or "" if none of its
     months lies in the line.
+
+    The months are counted as in the table of the changes ahead: a month
+    belongs to the period of its 15th. With every month that the period only
+    touches, the two tables gave one period two bands in 23 of 60 charts.
     """
-    total = 0.0
-    count = 0
-    for month in timing.months:
-        if 0 <= month.month - period["start"] <= period["last"] - period["start"]:
-            total += month.score
-            count += 1
-    if count == 0:
+    places = months_of_period(timing, period["dasha"])
+    if places is None:
         return ""
-    return band_of(timing, total / count)
+    first, last = places
+    count = last - first + 1
+    return band_of(timing, total_of(timing, first, count) / count)
 
 
 # The names of the two monthly lines.

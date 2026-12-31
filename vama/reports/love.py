@@ -47,12 +47,12 @@ from ..question_strength import PLANET_MEANINGS, SCORED_PLANETS
 from ..spouse_timing import NODES, ordinal
 from ..topic_timing import (
     WINDOW, ScoredMonth, Stretch, TopicRules, link_total,
-    make_stretch, score_months, topic_links,
+    make_stretch, one_decimal, score_months, topic_links,
 )
 from . import timing_words
 from .base import (
-    SHORT_PRICE, ReportType, card, chapter, pick_focus, section,
-    start_with_the, with_the,
+    SHORT_PRICE, ReportType, age_on, card, chapter, marriage_age_lines,
+    pick_focus, section, start_with_the, with_the,
 )
 from .book import D9_WORDS, FITS, WHEN, shared_chapters, sign_name
 from .book_facts import book_facts, coming_pratyantars, day_text
@@ -68,8 +68,9 @@ from .topics.love import (
     FAMILY_TO_LOVE, FAMILY_WELCOME, HEART_BY_SIGN, HOW_THEY_HEAR_YOU,
     HOW_YOU_HEAR_THEM, INTEREST_BY_SIGN, INTEREST_HELPS, LISTENS_TO,
     LOVE_PLANET_HELPS, LOVE_PLANET_LEVELS, LOVE_TO_FAMILY, MARRIAGE_BY_HOUSE,
-    NODE_IN_SEVENTH, OPEN_TALK, PERSONS, SETTINGS, STATUSES, TALK_TRY, TIES,
-    TRUST_BY_SIGN, WHO_FIRST, topic_for,
+    NODE_IN_SEVENTH, OPEN_TALK, OWN_GENERATION_AGE, PERSONS, SETTINGS,
+    STATUSES, TALK_TRY, TIES, TRUST_BY_SIGN, WHO_FIRST, WHO_FIRST_LATER,
+    topic_for,
 )
 
 # --- Points for your own choice ---
@@ -312,7 +313,7 @@ def path_average(months: list[ScoredMonth], first: int, last: int) -> float:
     total = 0
     for month in inside:
         total += month.score
-    return round(total / len(inside), 1)
+    return one_decimal(total / len(inside))
 
 
 def leading_path(own: float, family: float) -> str:
@@ -1557,6 +1558,14 @@ def found_paragraphs(rows: list[dict]) -> list[str]:
     return paragraphs
 
 
+# "Not in your chart: 5th and 7th lords not linked" said no twice.
+NOT_MET = {
+    "5th and 7th lords not linked":
+        "Gives no point: your 5th and 7th lords are linked, which counts for "
+        "your own choice",
+}
+
+
 def side_section(
     section_id: str, heading: str, opening: str, rows: list[dict],
 ) -> dict:
@@ -1565,7 +1574,9 @@ def side_section(
     not_met = []
     for item in rows:
         if not item["points"]:
-            not_met.append(f"Not in your chart: {item['rule']}")
+            not_met.append(NOT_MET.get(
+                item["rule"], f"Not in your chart: {item['rule']}"
+            ))
     if met == 0:
         return section(section_id, heading, [
             opening,
@@ -2042,6 +2053,15 @@ CONSENT = (
 )
 
 
+def who_first_words(facts: dict) -> str:
+    """Gives whom to tell first at home, in words that fit the age."""
+    book = facts["book"]
+    words = WHO_FIRST
+    if age_on(book["born"], book["day"]) >= OWN_GENERATION_AGE:
+        words = WHO_FIRST_LATER
+    return words[facts["who_first"]["kind"]]
+
+
 def family_plan_section(facts: dict) -> dict:
     """Gives "Bringing your family in: a plan": who first, what they listen
     to, the first visit, what to do when they hesitate, consent, and the
@@ -2077,7 +2097,7 @@ def family_plan_section(facts: dict) -> dict:
         "family-plan", PLAN_HEADING,
         [
             PLAN_OPENINGS[facts["status"]],
-            f"Whom to tell first: {WHO_FIRST[first['kind']]}. In your chart, "
+            f"Whom to tell first: {who_first_words(facts)}. In your chart, "
             f"{first['reason']}.",
             "What they listen to: your 2nd house of family is in "
             f"{rashi_name(second['sign'])}, so what tends to reach them is "
@@ -2090,6 +2110,7 @@ def family_plan_section(facts: dict) -> dict:
             "what exactly worries them, answer one worry at a time, and name "
             "a day to speak again.",
             CONSENT,
+            *marriage_age_lines(facts["book"]["born"], facts["book"]["day"]),
             "The months for a talk at home below come from the family line of "
             "\"Romance months and introduction months\". It follows your 2nd "
             "and 9th lords, Jupiter and Saturn, so it can differ from the "
@@ -2097,7 +2118,7 @@ def family_plan_section(facts: dict) -> dict:
         ],
         proof, rewrite=False,
         found=[
-            f"Whom to tell first, by your chart: {WHO_FIRST[first['kind']]}.",
+            f"Whom to tell first, by your chart: {who_first_words(facts)}.",
         ],
         when=when,
         helps=[
@@ -3179,15 +3200,15 @@ def key_points(facts: dict) -> list[str]:
     )
 
     more = []
-    if not timing_words.strongest_is_soon(book["timing"], book["today"]):
-        year_line = timing_words.next_year_line(
+    # When the nearest good stretch is the time near the top, the timing
+    # point has said it already.
+    if not (timing_words.strongest_is_soon(book["timing"], book["today"])
+            or timing_words.nearest_is_the_top(book["timing"],
+                                               book["today"])):
+        more.append(timing_words.next_year_line(
             book["timing"], book["today"], book, book["topic"].names,
             short=True,
-        )
-        # When the nearest good stretch is the span near the top, the
-        # timing point has said it already.
-        if timing_dates(facts) not in year_line:
-            more.append(year_line)
+        ))
     romance_house = facts["houses"][5]["lord_house"]
     friends_house = facts["houses"][11]["lord_house"]
     more.append(
@@ -3598,11 +3619,12 @@ def talk_card(card_item: dict, facts: dict, place: int) -> None:
         return
     quiet_tail = names.month_leads["quieter"].split("{dasha}")[1]
     lead = card_item["paragraphs"][0]
-    if lead.endswith(quiet_tail):
+    if tag.startswith(names.bands["quieter"]):
         # One sentence with the month in it, so that ten cards do not repeat
-        # one sentence word for word.
-        head = lead[:-len(quiet_tail)].replace(" months", " months for "
-                                               "marriage", 1)
+        # one sentence word for word. A month that goes on like the one
+        # before has no quiet_tail (timing_words.month_lead).
+        head = lead.removesuffix(quiet_tail).removesuffix(".")
+        head = head.replace(" months", " months for marriage", 1)
         card_item["paragraphs"][0] = f"{head}, {TALK_LEAD}"
     if place >= len(TALK_TRY[status]):
         return
@@ -3709,7 +3731,7 @@ def summary_section(facts: dict) -> dict:
             "come back to. The boxes give the dates and three steps.",
             lean,
             " ".join(reasons),
-            f"Whom to tell first: {WHO_FIRST[facts['who_first']['kind']]}.",
+            f"Whom to tell first: {who_first_words(facts)}.",
             "All of this is a tendency, not a verdict. The decision belongs "
             "to you and your partner.",
         ],

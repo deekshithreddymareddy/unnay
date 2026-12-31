@@ -142,7 +142,7 @@ MATCHING_SAMPLE_STEP = Step(
     "Both checks are sections of the Kundli Matching Report, which also "
     "gives the day of every change of mahadasha. They add nothing to its "
     "36 points.",
-    "See a sample Kundli Matching Report", "sample_report",
+    "Free sample of the paid Kundli Matching Report", "sample_report",
     {"report_id": "milan"},
 )
 

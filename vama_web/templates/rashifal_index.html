@@ -15,6 +15,6 @@
     {% endfor %}
   </ul>
   <p class="more"><a href="{{ url_for('rashifal_today') }}">Aaj ka rashifal for all 12 rashis</a></p>
-  <p class="hint">A rashifal is the same for everybody with that Moon sign. The free <a href="{{ url_for('varshphal') }}">varshphal</a> shows which planet rules your own year. The <a href="{{ url_for('sample_report', report_id=report.id) }}">{{ report.title }}</a> reads one person's own chart.</p>
+  <p class="hint">A rashifal is the same for everybody with that Moon sign. The free <a href="{{ url_for('varshphal') }}">varshphal</a> shows which planet rules your own year. The paid <a href="{{ url_for('sample_report', report_id=report.id) }}">{{ report.title }}</a> reads one person's own chart.</p>
 </article>
 {% endblock %}

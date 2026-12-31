@@ -65,7 +65,8 @@ from ..spouse_timing import (
 )
 from .base import (
     MAIN_PRICE, ReportType, card, chapter, dates_text, join_reasons,
-    local_month, pick_focus, section, start_with_the, with_the,
+    local_month, marriage_age_lines, pick_focus, section, start_with_the,
+    with_the,
 )
 from .book import FITS, WHEN, shared_chapters, sign_name
 from .book_facts import book_facts
@@ -86,13 +87,14 @@ from .spouse_saturn import saturn_facts, saturn_section
 from .spouse_upapada import upapada_facts, upapada_section
 from .support import Again, support_point
 from .timing_words import (
-    CLOSE_MARGIN, SUPPORTIVE, TINY, age_text, average_of, band_of,
+    CLOSE_MARGIN, SUPPORTIVE, TINY, age_text, as_high_line, average_of,
+    band_of,
     best_months_of_year, close_span, coming_year, edge_line, from_to,
     full_name, bands, lead_is_clear, number_text, runs_of,
     low_support_line, maha_change_lines, maha_change_points, months_text,
-    nearest_stretch, next_change, next_year_line, overlaps, rivals,
-    span_is_wider, span_places, span_text, strongest_is_soon, total_of,
-    window_roles,
+    nearest_is_the_top, nearest_stretch, next_change, next_year_line,
+    overlaps, rivals, span_is_wider, span_places, span_text,
+    strongest_is_soon, total_of, window_roles,
 )
 from .topics.spouse import (
     D9_LORD_WORDS, GROWTH_BY_PLANET, HOUSE_TIPS, JUPITER_BY_HOUSE,
@@ -1460,9 +1462,7 @@ def lead_sentences(facts: dict, named: bool = False) -> list[str]:
             )
     almost = [] if named else separate_rivals(timing)
     if almost:
-        sentences.append(
-            f"Support is almost as high from {stretch_dates(almost)}."
-        )
+        sentences.append(as_high_line(timing, almost))
     if lead_is_clear(timing):
         if wider:
             sentences.append(
@@ -1955,6 +1955,7 @@ def family_section(facts: dict) -> dict:
         "you Manglik?\" has the answer. This report does not compare two full "
         f"charts. The {matching_title()} does.",
         EXACT_CONSENT,
+        *marriage_age_lines(facts["book"]["born"], facts["book"]["day"]),
     ]
     return section(
         "family", "For your family's search", paragraphs,
@@ -2420,7 +2421,7 @@ def years_section(facts: dict) -> dict:
             "The table shows each antardasha that runs between "
             f"{facts['first_month']} and {facts['last_month']}, with its full "
             "dates. When one ends and the next begins in the same month, both "
-            "rows name that month.",
+            "name that month.",
             "The points say how closely the planet of the antardasha is linked "
             f"with marriage in your chart. {CLEAR_LINK} points or more are a "
             "clear link, which counts as a signal. Fewer are a slight link. "
@@ -3349,9 +3350,9 @@ def growth_section(facts: dict) -> dict:
     else:
         paragraphs.append(
             "The table below names each antardasha of these months and what "
-            "it tends to bring in the first years together. The last column "
-            "says how closely its planet is linked with marriage in your "
-            "chart: a clear link counts as a signal."
+            "it tends to bring in the first years together. \"Link with "
+            "marriage\" says how closely its planet is linked with marriage in "
+            "your chart: a clear link counts as a signal."
         )
     if not growth["periods"]:
         paragraphs.append(
@@ -3630,8 +3631,8 @@ def fits_table_section(facts: dict) -> dict:
         "fits_table", "All 36 parts, in one table",
         [
             "This table lists every part of a nakshatra, from the highest "
-            "average down. The last column names the one or two kootas that "
-            "lose the most points, in plain words: outlook (Varna), pull "
+            "average down. \"Where points are lost\" names the one or two kootas "
+            "that lose the most, in plain words: outlook (Varna), pull "
             "(Vashya), birth stars (Tara), closeness (Yoni), friendship of "
             "the two minds (Graha Maitri), temperament (Gana), family life "
             "(Bhakoot) and inner rhythm (Nadi).",
@@ -3684,7 +3685,7 @@ def fit_signs_section(facts: dict) -> dict:
             "the distance between the signs, with 7 or 0, and Vashya, with up "
             "to 2. That is why whole signs can be compared.",
             "The average of a sign takes all nine of its padas into account, "
-            "each counted from both sides. The last column names the star in "
+            "each counted from both sides. \"Best star\" names the star in "
             "that sign with the best average.",
             f"Your Moon is in {sign_name(own.sign_name)}, ruled by "
             f"{with_the(own.lord)}. Bhakoot gives 0 for {join_words(zero)}, "
@@ -3741,8 +3742,9 @@ METHOD_TEXT = [
     "first. The next strongest stretch is the best one with at least six "
     "months between it and the first. The quietest stretch is the lowest "
     "one that overlaps neither.",
-    "Support stays close to its highest where six "
-    "months average within half a point of the strongest stretch. When the "
+    "Support stays close to its highest in the strongest stretch and in the "
+    "stronger months next to it, as far as six months in a row average "
+    "within half a point of it. When the "
     "next strongest stretch would fall inside that span, or six months "
     "outside it average within half a point of the strongest stretch "
     "themselves, the book names the best six months outside it instead.",
@@ -4411,13 +4413,16 @@ def partner_point(facts: dict) -> str:
 
 def nearest_is_named(timing, today: Month, windows) -> bool:
     """True when the nearest run of stronger months begins inside one of
-    the named windows (None counts as no window). Its key point already
-    gives those months, so the line about the next 12 months would name one
-    stretch twice with two sets of dates.
+    the named windows (None counts as no window) or is the time near the top
+    (nearest_is_the_top). Its key point already gives those months, so the
+    line about the next 12 months would name one stretch twice with two sets
+    of dates.
     """
     near = nearest_stretch(timing, today)
     if near is None:
         return False
+    if nearest_is_the_top(timing, today):
+        return True
     for window in windows:
         if window is None:
             continue

@@ -40,6 +40,11 @@ FIXED_NOTE = (
 )
 
 MINIMUM_AGE = 18  # for every paid report, as the terms page says
+# From what age a man can marry in India (Prohibition of Child Marriage Act
+# 2006, section 2; the Hindu and the Special Marriage Act say the same). A
+# woman can from MINIMUM_AGE. Checked on 30 December 2026: a bill of 2021 for
+# one age for both never became law.
+GROOM_AGE = 21
 # The prices of a single report, in paise. The owner asked on 29 December 2026
 # to set them from what the big astrology sites charge (see "Prices from the
 # big sites" in DECISIONS.md, with every rival price). Each report names its
@@ -553,8 +558,21 @@ def drop_repeated_facts(sections: list[dict]) -> None:
             for line in item[part]:
                 times_shown[line] = times_shown.get(line, 0) + 1
                 if times_shown[line] <= MOST_REPEATS:
-                    kept.append(line)
+                    kept.append(without_lost_also(line, kept))
             item[part] = kept
+
+
+def without_lost_also(line: str, before: list[str]) -> str:
+    """Takes a dated line and the lines kept before it. "Mars also has a
+    short period of focus" loses its "also" when no line on Mars stands
+    before it: the line on its antardasha was a repeat and went away."""
+    name, also, rest = line.partition(" also has a short period of focus")
+    if not also:
+        return line
+    planet = name.removeprefix("The ")
+    if any(planet in other for other in before):
+        return line
+    return f"{name} has a short period of focus{rest}"
 
 
 def least_share(sections: list[dict]) -> float:
@@ -627,6 +645,36 @@ def age_on(born: date, today: date) -> int:
     if (today.month, today.day) < (born.month, born.day):
         age -= 1
     return age
+
+
+def birthday_of(born: date, age: int) -> date:
+    """Gives the day on which somebody born then reaches an age. A birthday
+    on 29 February is on 1 March in the other years.
+    """
+    try:
+        return born.replace(year=born.year + age)
+    except ValueError:
+        return date(born.year + age, 3, 1)
+
+
+MEET_NOT_MARRY = (
+    "Read any date before that age as a time to meet and to talk, not to "
+    "marry."
+)
+
+
+def marriage_age_lines(born: date, today: date,
+                       advice: str = MEET_NOT_MARRY) -> list[str]:
+    """Gives one line on the age for a marriage in India, for somebody under
+    GROOM_AGE, or nothing. The report does not know who is the groom.
+    """
+    if age_on(born, today) >= GROOM_AGE:
+        return []
+    line = (
+        f"In India the law lets a man marry from {GROOM_AGE} and a woman "
+        f"from {MINIMUM_AGE}. {advice}"
+    )
+    return [line.strip()]
 
 
 def rewrite_sections(title: str, sections: list[dict], writer: Writer) -> None:

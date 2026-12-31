@@ -144,7 +144,7 @@
           <a href="{{ url_for('terms') }}">Terms</a>
           <a href="{{ url_for('refund_policy') }}">Refund policy</a>
           {% if config.CONTACT %}<a href="{{ url_for('contact', _anchor='complaints') }}">Complaints</a>{% endif %}
-          <a href="{{ url_for('fair_selling') }}">How we sell{% if audit_is_fresh %}: self-audit certificate{% endif %}</a>
+          <a href="{{ url_for('fair_selling') }}">How we sell</a>
         </div>
       </nav>
     </div>
@@ -154,6 +154,10 @@
     <p>Astrology is a tradition, not a science. Use it for reflection, not for major decisions.</p>
     {% if business.is_named %}
     <p>Sold by {{ business.name }}. <a href="{{ url_for('contact', _anchor='seller') }}">Address and contact</a></p>
+    {% endif %}
+    {% if audit_is_fresh %}
+    {# The rules from 1 January 2027 ask for a certificate in plain view. #}
+    <p><a href="{{ url_for('fair_selling', _anchor='certificate') }}">Certificate: no dark patterns found in our yearly check</a></p>
     {% endif %}
     <p>{{ site_name }} is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL licence</a>. Place data from <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   </footer>

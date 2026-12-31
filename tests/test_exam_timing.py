@@ -93,16 +93,21 @@ def test_the_order_of_the_two_windows():
 
 
 def test_the_way_to_study_is_the_one_of_the_strongest_planet():
+    """Of equal ones the page named the first and called it the strongest."""
     found = set()
+    shared = 0
     for chart in people(60, 9, NOW):
         way = best_way(chart)
-        planet = way["planet"].removeprefix("the ")
-        found.add(planet)
-        assert way["text"] == WAYS_TO_STUDY[planet][1]
-        assert strength_total(chart, planet) == max(
-            strength_total(chart, name) for name in WAYS_TO_STUDY
-        )
+        points = {name: strength_total(chart, name) for name in WAYS_TO_STUDY}
+        best = [name for name in points if points[name] == max(points.values())]
+        found.update(best)
+        shared += len(best) > 1
+        assert way["texts"] == [WAYS_TO_STUDY[name][1] for name in best]
+        assert ("is the strongest" in way["lead"]) == (len(best) == 1)
+        for name in best:
+            assert name in way["lead"]
     assert found == set(WAYS_TO_STUDY)
+    assert shared > 2
 
 
 # --- The page ----------------------------------------------------------------
@@ -112,7 +117,7 @@ def test_the_answer_leads_to_the_career_report(site):
     check_wording(page)
     assert not PROMISES.search(page)
     answer = exam_answer(PERSON, NOW)
-    assert answer["order"] in page and answer["way"]["text"] in page
+    assert answer["order"] in page and answer["way"]["texts"][0] in page
     for side in (answer["exam"], answer["study"]):
         assert side["reason"] in page
     # The months are only in the report.

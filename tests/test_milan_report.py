@@ -934,9 +934,15 @@ def test_month_cards_come_from_both_charts(all_facts):
     for facts in all_facts[:8]:
         year, _ = milan.year_part(facts)
         cards = [item for item in year if item["id"] == "year-months"][0]
-        for card in cards["cards"]:
+        for place, card in enumerate(cards["cards"]):
             lead = card["paragraphs"][0]
-            assert "setting the pace" in lead or "same level" in lead, lead
+            # A month with the band and the pace of the one before is only
+            # compared with it (timing_words.month_lead).
+            goes_on = re.search(r"support (as|than) \w+ \d{4}\.$", lead)
+            assert goes_on or "setting the pace" in lead or (
+                "same level" in lead
+            ), lead
+            assert place or not goes_on
             lists = {part["name"]: part["items"] for part in card["lists"]}
             dates = lists["Dates that matter"]
             for line in dates:

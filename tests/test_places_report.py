@@ -1203,3 +1203,23 @@ def test_checks_on_random_charts():
         check_on_topic(report, places.TOPIC.keeps)
         check_no_age_for_ai(report)
         assert report.words >= 5000
+
+
+def test_the_clearest_place_leads_its_own_list():
+    """A report called Seoul the clearest place, 90 km from the line, while
+    its own list and the key points began with Harbin, 50 km from the same
+    line (30 December 2026)."""
+    for chart in random_charts(25, seed=5):
+        facts = places.calculate(chart, NOW)
+        theme, best = places.clearest_place(facts)
+        found = facts["themes"][theme]
+        firsts = [
+            places.first_big(found[group])
+            for group in ("in_india", "near", "far")
+        ]
+        assert best in firsts
+        for other in places.THEMES:
+            for group in ("in_india", "near", "far"):
+                first = places.first_big(facts["themes"][other][group])
+                if first and places.is_big(first.city):
+                    assert first.score <= best.score + 0.0001

@@ -54,10 +54,12 @@ from ..question_manglik import (
 from ..spouse_timing import NODES, MonthScore, ordinal, score_months
 from ..topic_timing import (
     WINDOW, ScoredMonth, Timing, find_timing, level_of, local_month,
+    one_decimal,
 )
 from .base import (
-    MATCHING_PRICE, MINIMUM_AGE, ReportType, card, chapter, is_old_enough,
-    pick_focus, section, start_with_the, with_the,
+    GROOM_AGE, MATCHING_PRICE, MINIMUM_AGE, ReportType, age_on, birthday_of,
+    card, chapter, is_old_enough, pick_focus, section, start_with_the,
+    with_the,
 )
 from ..meanings.transits import PASSING
 from .book import (
@@ -75,9 +77,11 @@ from .remedies import couple_chapter, person_reasons
 from .scenes import bars_scene, slope_scene, timeline_scene, year_scene
 from .timing_words import (
     NEAR_MONTHS, WAIT, average_of, band_in, band_of, bands, edge_line,
-    from_to, full_name, inside_line, low_support_line, nearest_stretch,
-    next_year_line, score_range, sooner_rival, span_is_wider, span_places,
-    strongest_is_soon, wait_is_free, window_roles,
+    from_to, full_name, inside_line, low_support_line, month_lead,
+    nearest_is_listed,
+    nearest_is_the_top, nearest_stretch, next_year_line, score_range, sooner_rival,
+    span_is_wider, span_places, strongest_is_soon, wait_is_free,
+    window_roles,
 )
 from .timing_words import number_text as score_text
 from .topics.milan import (
@@ -319,7 +323,7 @@ def join_months(first: dict, second: dict) -> list[ScoredMonth]:
 
 def average(scores: list[float]) -> float:
     """Takes some scores. Gives their average with one decimal."""
-    return round(sum(scores) / len(scores), 1)
+    return one_decimal(sum(scores) / len(scores))
 
 
 def year_blocks(joined: list[ScoredMonth], you: dict, partner: dict) -> list:
@@ -1161,6 +1165,28 @@ def mars_line(facts: dict) -> str:
     return f"Mangal (Mars), after the usual exceptions, {state}."
 
 
+def groom_age_lines(facts: dict) -> list[str]:
+    """Gives one line when the groom is too young to marry in India on the
+    day of the report, with the day from which he can. Otherwise nothing.
+    """
+    key = "you" if facts["side"] == GROOM else "partner"
+    chart = facts["charts"][key]
+    born = chart.local_time.date()
+    today = facts["now"].astimezone(chart.local_time.tzinfo).date()
+    age = age_on(born, today)
+    if age >= GROOM_AGE:
+        return []
+    who = facts["who"][key]
+    verb = "are" if who["name"] == "you" else "is"
+    ready = birthday_of(born, GROOM_AGE)
+    return [
+        f"{who['Name']} {verb} {age} on the day of this report. In India the "
+        f"law lets a man marry from {GROOM_AGE}, here from {ready.day} "
+        f"{ready:%B %Y}, and a woman from {MINIMUM_AGE}. Read earlier dates "
+        "in this report as times for talks, not for the wedding."
+    ]
+
+
 def answer_section(facts: dict) -> dict:
     """Gives the first section: the direct answer to the title."""
     match = facts["match"]
@@ -1179,7 +1205,7 @@ def answer_section(facts: dict) -> dict:
     for line in (website_line(facts), wider_view(facts)):
         if line:
             paragraphs.append(line)
-    paragraphs.extend([SUMMARY_SENTENCE, CONSENT])
+    paragraphs.extend([SUMMARY_SENTENCE, CONSENT, *groom_age_lines(facts)])
     when = []
     for role in facts["roles"]:
         if role["role"] in ("strongest", "another"):
@@ -1335,7 +1361,7 @@ def score_section(facts: dict) -> dict:
             f"{number_text(facts['website_total'])} of {MOST_POINTS}"
         )
         paragraphs.append(
-            "The last column shows the Gana number of another table that "
+            "\"Some apps\" shows the Gana number of another table that "
             "some apps use. Our total follows Daivajna Manohara and does not "
             "change."
         )
@@ -1677,8 +1703,8 @@ def vashya_section(facts: dict) -> dict:
             "signs with Aquarius among them, and Scorpio alone.",
             VASHYA_RESULTS[koota.points],
             meaning.means,
-            "Printed tables differ more for Vashya than for any other koota, "
-            "so another page may show up to 2 points more or less here.",
+            "Printed tables do not agree on Vashya, so another page may show "
+            "another number here.",
         ],
         helps_for(facts, koota, meaning.helps),
         "Muhurta Chintamani 6.23. Points: the chart in the commentary "
@@ -3362,7 +3388,11 @@ def when_section(facts: dict) -> dict:
             paragraphs.append(line)
     tips = window_tips(facts)
     year_line = coming_year_line(facts)
-    if year_line not in tips[0]:
+    if (year_line not in tips[0]
+            and not nearest_is_listed(
+                timing, facts["book"]["today"],
+                [window["role"] for window in facts["windows"]],
+            )):
         when.append(year_line)
     when.extend(maha_lines(facts))
     found.append(today_text(facts))
@@ -3517,8 +3547,16 @@ def years_dates(facts: dict) -> str:
     return join_words(dates)
 
 
-def reason_texts(facts: dict, key: str, reasons: dict) -> str:
-    """Takes "you" or "partner" and what acts in a window in that chart."""
+def reason_texts(
+    facts: dict, key: str, reasons: dict, name: str = "", like: str = ""
+) -> str:
+    """Takes "you" or "partner" and what acts in a window in that chart.
+
+    name is the name of the window when a window before it had the same
+    antardasha, and like is the name of the first window in which Jupiter
+    and Saturn touched the same points. The text then says so, instead of
+    coming a second and a third time in the same words.
+    """
     who = facts["who"][key]
     lords = (
         f"In {who['of']} chart the 120-year cycle of dashas is complete, so "
@@ -3529,11 +3567,21 @@ def reason_texts(facts: dict, key: str, reasons: dict) -> str:
             f"In {who['of']} chart it is the antardasha of "
             f"{lords_text(reasons['lords'])}"
         )
+        if name:
+            lords = (
+                f"In {who['of']} chart the {name} has the antardasha of "
+                f"{lords_text(reasons['lords'])} too"
+            )
     transits = []
     for text in reasons["transits"]:
         transits.append(about(text, who))
     if not transits:
         return f"{lords}. Jupiter and Saturn touch no marriage point there."
+    if like:
+        return (
+            f"{lords}. Jupiter and Saturn touch the same points of "
+            f"{who['of']} chart as in the {like}."
+        )
     # Semicolons, because the texts can contain commas of their own.
     return f"{lords}. {'; '.join(transits)}."
 
@@ -3542,15 +3590,26 @@ def why_section(facts: dict) -> dict:
     """Says what acts in both charts in each named window."""
     who = facts["who"]
     paragraphs = []
+    told = []
+    skies = {}  # the points that Jupiter and Saturn touch: the first window
     for window in facts["windows"]:
         role = window["role"]
+        window_name = role["name"][0].lower() + role["name"][1:]
+        texts = []
+        for key in ("you", "partner"):
+            reasons = window[key]["reasons"]
+            said = (key, reasons["lords"])
+            sky = (key, frozenset(reasons["transits"]))
+            texts.append(reason_texts(
+                facts, key, reasons, window_name if said in told else "",
+                skies.get(sky, ""),
+            ))
+            told.append(said)
+            skies.setdefault(sky, window_name)
         paragraphs.append(
-            f"{full_name(role)}, {role['stretch'].dates}. "
-            f"{reason_texts(facts, 'you', window['you']['reasons'])}"
+            f"{full_name(role)}, {role['stretch'].dates}. {texts[0]}"
         )
-        paragraphs.append(
-            reason_texts(facts, "partner", window["partner"]["reasons"])
-        )
+        paragraphs.append(texts[1])
     paragraphs.append(
         "A window is a time in which steps towards a marriage tend to find "
         "less resistance: a first meeting of the families, an engagement, "
@@ -4619,7 +4678,9 @@ def key_points(facts: dict) -> list[str]:
     points = [total_line(facts), heavy_line(facts), mars_line(facts),
               strongest_point(facts)]
     timing = facts["timing"]
-    if not strongest_is_soon(timing, facts["book"]["today"]):
+    today = facts["book"]["today"]
+    if not (strongest_is_soon(timing, today)
+            or nearest_is_the_top(timing, today)):
         line = coming_year_line(facts, short=True)
         if len(line) <= 120:
             points.append(line)
@@ -4868,8 +4929,10 @@ def pace_words(facts: dict, place: int, month) -> str:
     )
 
 
-def pair_month_card(facts: dict, row: dict) -> dict:
-    """Takes one of the twelve months. Gives its card from both charts: the
+def pair_month_card(
+    facts: dict, row: dict, before: dict | None = None
+) -> dict:
+    """Takes one of the twelve months and the one before it. Gives its card from both charts: the
     chart that sets the pace, the Sun's theme and the days that matter for
     the pair (month_days).
     """
@@ -4880,8 +4943,15 @@ def pair_month_card(facts: dict, row: dict) -> dict:
     place = month - timing.months[0].month
     band = band_of(timing, row["score"])
     theme = book["topic"].months[row["house"]]
-    paragraphs = [names.month_leads[band].format(
-        month=month, dasha=pace_words(facts, place, month),
+    last = None
+    if before:
+        last = {
+            "month": before["month"], "score": before["score"],
+            "band": band_of(timing, before["score"]),
+            "dasha": pace_words(facts, place - 1, before["month"]),
+        }
+    paragraphs = [month_lead(
+        names, row, band, pace_words(facts, place, month), last
     )]
     text = theme.theme
     tries = list(theme.move)
@@ -4945,8 +5015,10 @@ def year_part(facts: dict) -> tuple[list[dict], list[dict]]:
     sections, _ = year_chapter(facts["book"])
     for item in sections:
         if item["id"] == "year-months":
+            rows = facts["book"]["year"]
             item["cards"] = [
-                pair_month_card(facts, row) for row in facts["book"]["year"]
+                pair_month_card(facts, row, before)
+                for before, row in zip([None, *rows], rows)
             ]
         if item["id"] == "year":
             item["paragraphs"] = [

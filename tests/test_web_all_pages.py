@@ -426,3 +426,53 @@ def test_no_birth_field_offers_what_was_typed_before(pages):
             checked.add(name.group(1))
         assert "bday-" not in page, address
     assert checked == TYPED_BIRTH_FIELDS
+
+
+# --- Dark patterns (Guidelines of 2023; LAUNCH_LEGAL.md has the yearly check)
+
+# Words that hurry a buyer or shame one who says no.
+PRESSURE = re.compile(
+    r"\bhurry up\b|\bonly \d+ (?:left|remain)|last chance|limited (?:time|offer)"
+    r"|(?:offer|price|sale) ends|ends (?:today|tonight|soon)|\bact now"
+    r"|\bbook now|\bbuy now|don.t miss|miss(?:ing)? out|selling fast|in demand"
+    r"|people are (?:viewing|looking)|no thanks|i don.t (?:want|care)"
+    r"|% off\b|\bwas ₹|instead of ₹|\bworth ₹",
+    re.I,
+)
+# Which parts a buyer's own PDF for the family has. It is no agreement.
+TICKED_ON_PURPOSE = {"show"}
+# The receiver of a gift has nothing to pay any more.
+NOTHING_TO_PAY = re.compile(r"/gift/GIFT-")
+
+
+def test_no_page_has_a_dark_pattern(pages):
+    """What a reader of the pages can find. "How we sell" promises it."""
+    samples = 0
+    for address, page in pages.items():
+        for sentence in sentences_of(page):
+            assert not PRESSURE.search(unescape(sentence)), (address, sentence)
+        for box in re.findall(r"<input[^>]*type=\"checkbox\"[^>]*>", page):
+            if re.search(r"\schecked\b", box):
+                name = re.search(r'name="([^"]*)"', box)[1]
+                assert name in TICKED_ON_PURPOSE, (address, box)
+        assert not re.search(r"<(?:dialog|iframe|video|audio)\b", page)
+        if "<main" not in page or NOTHING_TO_PAY.match(address):
+            continue
+        main = page.split("<main")[1].split("</main>")[0]
+        if 'href="/sample-report' in main:
+            samples += 1
+            words = " ".join(sentences_of(f"<main{main}"))
+            assert re.search(r"\b[Pp]aid\b|₹", words), (
+                address, "names a paid report without saying so")
+    assert samples > 40
+
+
+def test_no_script_interrupts_a_visitor():
+    """No pop-ups, no notifications, nothing that holds a visitor back."""
+    scripts = list((TEMPLATES.parent / "static").glob("*.js"))
+    assert len(scripts) > 10
+    for script in scripts:
+        text = script.read_text(encoding="utf-8")
+        assert not re.search(
+            r"\b(?:alert|confirm|prompt)\(|Notification\b|beforeunload"
+            r"|showModal|window\.open", text), script.name

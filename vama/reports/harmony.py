@@ -65,7 +65,8 @@ from ..planet_rules import count_houses, friendship, join_words
 from ..question_strength import SCORED_PLANETS
 from ..spouse_timing import Month, ordinal
 from ..topic_timing import (
-    ScoredMonth, Timing, find_timing, level_of, make_stretch, score_months,
+    ScoredMonth, Timing, find_timing, level_of, make_stretch, one_decimal,
+    score_months,
 )
 from .base import (
     MAIN_PRICE, MINIMUM_AGE, ReportType, card, chapter, is_old_enough,
@@ -349,7 +350,7 @@ def runs_of(months: list[ScoredMonth], band_list: list[str],
             })
         previous = True
     for run in runs:
-        run["average"] = round(sum(run["scores"]) / len(run["scores"]), 1)
+        run["average"] = one_decimal(sum(run["scores"]) / len(run["scores"]))
         run["length"] = len(run["scores"])
     return runs
 
@@ -1508,6 +1509,28 @@ def role_lines(facts: dict) -> list[str]:
 
 # --- Your answer -------------------------------------------------------------
 
+def leaders(points: list[dict]) -> list[dict]:
+    """Takes ranked points. Gives the first one with all that weigh as much:
+    of equal ones, only the order of our own table puts one first.
+    """
+    return [point for point in points
+            if point["weight"] == points[0]["weight"]]
+
+
+def titles_text(points: list[dict]) -> str:
+    """Gives the titles of points for the middle of a sentence."""
+    return join_words([lower_first(point["title"]) for point in points])
+
+
+def key_titles(points: list[dict]) -> str:
+    """Gives the title of one point, or the short names of several, for a
+    line on the first page.
+    """
+    if len(points) == 1:
+        return titles_text(points)
+    return join_words([lower_first(point["short"]) for point in points])
+
+
 def answer_section(facts: dict) -> dict:
     """Gives the first section: why the two of you clash, in short."""
     rub = facts["frictions"][:FRICTIONS_SHOWN]
@@ -1524,23 +1547,35 @@ def answer_section(facts: dict) -> dict:
             "this: "
             f"{lower_first(first['title'])}. {first['fact']}"
         )
+        first_ones = leaders(rub)
         if len(rub) > 1:
-            others = []
-            for point in rub[1:]:
-                others.append(lower_first(point["title"]))
-            paragraphs.append(
-                f"Next come {join_words(others)}. Each has a section of its "
+            others = rub[len(first_ones):]
+            texts = []
+            if len(first_ones) > 1:
+                texts.append(
+                    f"With just as much weight: {titles_text(first_ones[1:])}."
+                )
+                if others:
+                    texts.append(f"After that: {titles_text(others)}.")
+            else:
+                texts.append(f"Next come {titles_text(others)}.")
+            texts.append(
+                "Each has a section of its "
                 "own in the chapter on fit and friction, with how it tends to "
                 "show in daily life and a way to talk it through."
             )
+            paragraphs.append(" ".join(texts))
         if first["weight"] < MILD_BELOW:
             paragraphs.append(
                 "All of these are mild. Friction between you may have more to "
                 "do with the season of life you are in than with your charts."
             )
+        many = len(first_ones) > 1
         found.append(
-            f"Likeliest friction point: {lower_first(first['title'])}, with "
-            f"{first['weight']:g} of {MOST_WEIGHT} points."
+            f"Likeliest friction point{'s' if many else ''}: "
+            f"{titles_text(first_ones)}, with "
+            f"{first['weight']:g} of {MOST_WEIGHT} points"
+            f"{' each' if many else ''}."
         )
     else:
         paragraphs.append(
@@ -1558,7 +1593,7 @@ def answer_section(facts: dict) -> dict:
             "stand on when the friction points are loud."
         )
         found.append(
-            f"Strongest common ground: {lower_first(fit[0]['title'])}."
+            f"Strongest common ground: {titles_text(leaders(fit))}."
         )
     else:
         paragraphs.append(
@@ -1885,7 +1920,9 @@ def rub_section(facts: dict) -> dict:
         "it is clear.",
         "Some rules come from the old texts on matching, others are modern "
         "ways of laying two charts over each other. The table says which. "
-        "The three heaviest points follow, each in a section of its own.",
+        + ("The first three of the table follow, each in a section of its "
+           "own." if count >= FRICTIONS_SHOWN else
+           "What shows up has a section of its own below."),
     ]
     if count < FRICTIONS_SHOWN:
         paragraphs.append(
@@ -3136,13 +3173,28 @@ def fits_section(facts: dict) -> dict:
 LEAD_WORDS = {"you": "you", "partner": "your partner", "both": "either"}
 
 
-def strongest_text(own: str, other: str) -> str:
-    """Names the strongest planet of each strength table."""
+def strongest_names(points: dict[str, int]) -> str:
+    """Takes a strength table. Gives the planet with the most points, or all
+    that share them.
+    """
+    most = max(points.values())
+    return join_words([
+        with_the(name) for name in points if points[name] == most
+    ])
+
+
+def strongest_text(you: dict[str, int], partner: dict[str, int]) -> str:
+    """Takes both strength tables. Names the strongest planet of each."""
+    own = strongest_names(you)
+    other = strongest_names(partner)
     if own == other:
-        return f"{start_with_the(own)} is the strongest planet in both tables."
+        verb = "are the strongest planets" if " and " in own else (
+            "is the strongest planet"
+        )
+        return f"{own[0].upper()}{own[1:]} {verb} in both tables."
     return (
-        f"Your strongest planet in the table is {with_the(own)}, your "
-        f"partner's is {with_the(other)}."
+        f"Strongest in your table: {own}. Strongest in your partner's: "
+        f"{other}."
     )
 
 
@@ -3157,10 +3209,6 @@ def fits_home_section(facts: dict) -> dict:
         rows.append([
             HOME_TASKS[row["planet"]], row["planet"], LEAD_WORDS[row["lead"]],
         ])
-    you = facts["you"]["strengths"]
-    partner = facts["partner"]["strengths"]
-    own_best = max(you, key=lambda name: you[name])
-    other_best = max(partner, key=lambda name: partner[name])
     paragraphs = [
         "Who does what at home is one of the most common sources of "
         "friction for any couple. Each job here belongs to a planet, and the "
@@ -3175,7 +3223,9 @@ def fits_home_section(facts: dict) -> dict:
         table={"head": ["Work at home", "Planet", "May enjoy leading"],
                "rows": rows},
         rewrite=False,
-        found=[strongest_text(own_best, other_best)],
+        found=[strongest_text(
+            facts["you"]["strengths"], facts["partner"]["strengths"]
+        )],
         helps=[
             "Share the tasks out again every few months. A list that was fair "
             "in one season may not be fair in the next.",
@@ -3260,8 +3310,9 @@ METHOD_TEXT = [
     "compared by natural friendship are modern ways of laying two charts "
     "over each other.",
     "Every point that shows up gets a weight from 0 to 8. The three heaviest "
-    "frictions are the likeliest friction points. The weights are our own "
-    "choice and are listed in the next table.",
+    "frictions are the likeliest friction points; of equal ones, the order "
+    "of the next table decides. The weights are our own choice and are "
+    "listed there.",
     "For the dates, each chart gets a score from 0 to 10 for each month, "
     "from the houses of living together (BPHS 11.3-8), the dasha planets "
     "(BPHS chapter 47) and Jupiter and Saturn counted from the Moon "
@@ -3957,20 +4008,21 @@ def key_points(facts: dict) -> list[str]:
     fit = facts["agreements"]
     points = []
     if rub:
+        first_ones = leaders(rub)
         points.append(
-            f"Likeliest reason for friction: {lower_first(rub[0]['title'])}."
+            f"Likeliest reason{'s' if len(first_ones) > 1 else ''} for "
+            f"friction: {key_titles(first_ones)}."
         )
     else:
         points.append("None of the friction points we check shows up for you.")
-    if len(rub) > 1:
-        others = []
-        for point in rub[1:]:
-            others.append(lower_first(point["short"]))
+    others = []
+    for point in rub[len(leaders(rub)) if rub else 0:]:
+        others.append(lower_first(point["short"]))
+    if others:
         points.append(f"Also worth knowing: {join_words(others)}.")
     if fit:
-        points.append(
-            f"Your best common ground: {lower_first(fit[0]['title'])}."
-        )
+        best = leaders(fit)[:AGREEMENTS_SHOWN]
+        points.append(f"Your best common ground: {key_titles(best)}.")
     points.append(
         f"Your calmest stretch together: "
         f"{window_dates(calmest(facts)['stretch'])}."

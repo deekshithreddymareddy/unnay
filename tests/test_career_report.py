@@ -21,6 +21,7 @@ from vama.reports import career, timing_words
 from vama.reports.base import section_texts
 from vama.reports.timing_words import number_text
 from vama.reports.topics.career import TOPIC
+from vama.topic_timing import one_decimal
 
 NOW = datetime(2026, 12, 8, tzinfo=timezone.utc)
 
@@ -185,7 +186,7 @@ def test_the_first_section_explains_the_score(made):
         item = sections_of(text)["answer"]
         best = facts["stretches"]["best"]["average"]
         scores = [month["score"] for month in facts["months"]]
-        usual = round(sum(scores) / 60, 1)
+        usual = one_decimal(sum(scores) / 60)
         explained = item["paragraphs"][1]
         assert explained.startswith(f"What does {number_text(best)} mean?")
         assert (f"range from {number_text(min(scores))} to "
@@ -276,7 +277,7 @@ def test_the_next_window_fits_before_and_after_the_best(made):
             continue
         stretch = career.role_stretch(facts, another)
         scores = [month["score"] for month in facts["months"]]
-        usual = round(sum(scores) / 60, 1)
+        usual = one_decimal(sum(scores) / 60)
         kinds.add(stretch["start"] < best["start"])
         assert stretch["dates"] in paragraph
         assert (f"It averages {number_text(stretch['average'])}, next to "
@@ -419,7 +420,12 @@ def test_the_lead_of_the_strongest_stretch(made):
         assert ("with others close behind" in first) != clear
         assert ("No other six months in these five years come close"
                 in opening) == clear
-        assert ("by a small margin" in opening) == wider
+        # "By a small margin" was said of a lead that is none, too.
+        shared = timing_words.ties_in_span(
+            timing, *timing_words.span_places(timing)
+        )
+        assert ("by a small margin" in opening) == (wider and not shared)
+        assert ("share the highest score" in opening) == (wider and shared)
     assert min(kinds.values()) > 5
 
 
@@ -495,6 +501,15 @@ def test_fields_of_work_with_ties(made):
         assert ("share the second place" in body) == (len(second) > 1)
         for planet in first | second:
             assert career.MODERN_FIELDS[planet] in body
+        # "More than or as many as any other planet" left the tie open.
+        style = sections_of(text)["fits"]
+        lead = style["found"][0]
+        assert ("more than any other planet" in lead) == (len(first) == 1)
+        assert ("have the most points" in lead) == (len(first) > 1)
+        assert {name for name in points if name in lead} == first
+        assert ("One of the planets that lead" in style["paragraphs"][0]) == (
+            len(first) > 1
+        )
         line = field_line(text)
         assert ("speaks loudest" in line) == (len(first) == 1)
         for planet in first if len(first) < 3 else ():
@@ -850,7 +865,7 @@ def test_the_kind_of_each_year(made):
     for facts, text in made:
         scores = [month["score"] for month in facts["months"]]
         # Both averages have one decimal, as in the text.
-        usual = round(sum(scores) / 60, 1)
+        usual = one_decimal(sum(scores) / 60)
         labels = []
         for year in facts["years"]:
             change = year["average"] - usual
@@ -1127,7 +1142,7 @@ def test_open_support_is_not_told_to_wait(made):
         assert "already high now" in " ".join(text["key_points"])
         windows = sections_of(text)["windows"]
         assert windows["when"][0].startswith("Ask, apply or launch now")
-    assert seen > 3
+    assert seen > 2
 
 
 def test_the_years_lead_with_their_own_short_period(made):

@@ -1,0 +1,4 @@
+{# Right above the Pay button: the two things that must not be found only
+   after paying (dark patterns, "interface interference"). The refund policy
+   has the full rules. Expects: before_paying, the words for this order. #}
+<p id="before-paying">{{ before_paying }} <a href="{{ url_for('refund_policy') }}">Refund policy</a></p>

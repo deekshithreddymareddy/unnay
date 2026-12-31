@@ -161,7 +161,9 @@ def facts_of(*rows, levels):
         "planets": [
             {"name": name, "condition": level} for name, level in levels
         ],
-        "topic": type("Topic", (), {"name": "career"}),
+        "topic": type("Topic", (), {
+            "name": "career", "by_points": False, "main_house": 10,
+        }),
     }
 
 

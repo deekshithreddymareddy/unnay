@@ -8,7 +8,9 @@ from test_packs import paid_pack, use
 from test_web_shop import Shop
 
 from vama_web import create_app
-from vama_web.business import Business, business_from_environment
+from vama_web.business import (
+    Business, business_from_environment, long_day,
+)
 from vama_web.cleanup import UNPAID_DAYS, delete_old_charts
 from vama_web.database import open_database
 from vama_web.payments import TestPayments
@@ -73,7 +75,34 @@ def test_the_certificate_needs_a_fresh_audit(database):
                           audit_day=today - timedelta(days=days))
         text = page(database, "/fair-selling", BUSINESS=seller)
         assert ("I found no dark patterns" in text) == shown, days
+        # Every page leads to it, in words that say what it is.
+        link = 'href="/fair-selling#certificate">Certificate: no dark'
+        assert (link in page(database, "/", BUSINESS=seller)) == shown, days
     assert "I found no dark patterns" not in page(database, "/fair-selling")
+
+
+def test_the_certificate_says_what_was_checked_and_until_when(database):
+    seller = Business(name="Asha", address="Pune", audit_day=date.today())
+    text = page(database, "/fair-selling", BUSINESS=seller)
+    due = date.today() + timedelta(days=365)
+    assert f"The next one is due by {long_day(due)}." in text
+    assert "the payment step on our site" in text
+
+
+def test_the_two_hard_facts_stand_above_the_pay_button(shop):
+    """No buyer should read only after paying that a report is not returned
+    and not a certain prediction. "How we sell" says they stand there."""
+    gift = shop.client.post("/gift/order", data={"report": "milan"}).location
+    pack = shop.client.post(
+        "/packs/order", data={"pack": "pack25", "accept": "yes"}).location
+    for address in (shop.order(), shop.order("bundle"), gift, pack):
+        text = unescape(shop.page(address))
+        form = text.split('id="pay"')[1].split("</form>")[0]
+        facts, button = form.index('id="before-paying"'), form.index(">Pay ₹")
+        assert facts < button, address
+        said = form[facts:button].split("</p>")[0]
+        assert "cannot be returned" in said and "certain prediction" in said
+        assert "/refund-policy" in said
 
 
 def test_security_txt(database):

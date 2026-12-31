@@ -11,6 +11,7 @@ from bisect import bisect_right
 from ..chart import Chart
 from ..planet_rules import join_words, start_with_the, with_the
 from ..shadbala import shadbala
+from ..spouse_timing import ordinal
 from .base import section
 
 # How the share of each planet (what it has, divided by what it needs) spreads
@@ -107,10 +108,12 @@ def shadbala_facts(chart: Chart) -> list[dict]:
             "name": name,
             "rupas": round(strength.rupas, 1), "needed": strength.needed,
             "percent": round(strength.share * 100),
+            # Two planets can show the same percent: this one ranks them.
+            "share": strength.share,
             "tenths": bisect_right(TENTHS[name], strength.share),
             "more": more, "less": less,
         })
-    rows.sort(key=lambda row: row["percent"], reverse=True)
+    rows.sort(key=lambda row: row["share"], reverse=True)
     return rows
 
 
@@ -183,11 +186,14 @@ def both_tables_text(facts: dict) -> str:
             "special help nor a special burden."
         )
     if not texts and own:
-        best = max(own, key=lambda row: row["tenths"])
+        most = max(row["tenths"] for row in own)
+        best = [row for row in own if row["tenths"] == most]
+        names = join_words([with_the(row["name"]) for row in best])
         texts.append(
             "The two counts do not contradict each other about the planets of "
-            f"this report. {start_with_the(best['name'])} does best of them "
-            f"against other births: {compared(best)}."
+            f"this report. {names[0].upper()}{names[1:]} "
+            f"{'does' if len(best) == 1 else 'do'} best of them "
+            f"against other births: {compared(best[0])}."
         )
     return " ".join(texts)
 
@@ -212,6 +218,10 @@ def shadbala_section(facts: dict) -> dict | None:
         (by_name[planet["name"]] for planet in facts["planets"]
          if planet["name"] in by_name), top,
     )
+    topic = facts["topic"]
+    lord = ""
+    if not topic.by_points:
+        lord = f", the lord of your {ordinal(topic.main_house)} house"
     return section(
         "shadbala", "Shadbala: the classical count of strength",
         [
@@ -220,13 +230,13 @@ def shadbala_section(facts: dict) -> dict | None:
             "the old books name an amount that each planet should reach. The "
             "unit is the rupa. The strength table in this report is our short "
             "count, which you can check by hand. This is the long one.",
-            f"For your {facts['topic'].name}, look at "
-            f"{with_the(first['name'])} first: {first['rupas']} rupas, where "
+            f"For your {topic.name}, look first at "
+            f"{with_the(first['name'])}{lord}: {first['rupas']} rupas, where "
             f"{first['needed']:g} are asked for. {reasons_text(first)}",
             both_tables_text(facts),
-            "In most charts five or six planets reach their amount, so the "
-            "last column tells you more: it compares each planet with the "
-            "same planet in other births.",
+            "In most charts five or six planets reach their amount, so "
+            "\"Compared with other births\" tells you more: it sets each "
+            "planet beside the same planet in other charts.",
         ],
         found=[
             f"{count} {start_with_the(top['name'])} stands highest, with "

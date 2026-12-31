@@ -10,7 +10,7 @@ the Moon the 11th house.
 
 import json
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -995,7 +995,7 @@ def test_the_summary_page(made):
         assert summary["chapter"] == "Your summary"
         assert not summary["rewrite"]
         body = " ".join(summary["paragraphs"])
-        assert f"Whom to tell first: {words.WHO_FIRST[facts['who_first']['kind']]}" in body
+        assert f"Whom to tell first: {love.who_first_words(facts)}" in body
         assert summary["when"][0].startswith("Talk at home: ")
         assert len(summary["helps"]) == 3
         assert summary["helps"][0] == f"Step 1: {love.answer_helps(facts)}"
@@ -1107,3 +1107,15 @@ def test_the_first_page_names_an_earlier_stretch_that_is_almost_as_strong(
         assert f"; {dates} {said}." in summary
     assert with_one and without
 
+
+
+@pytest.mark.parametrize("year, elder", [(1964, False), (2000, True)])
+def test_only_a_younger_buyer_is_sent_to_a_grandparent(year, elder):
+    """A buyer of 62 was told to speak to a grandparent first."""
+    facts = {
+        "who_first": {"kind": "elder"},
+        "book": {"born": date(year, 8, 2), "day": date(2026, 12, 8)},
+    }
+    said = love.who_first_words(facts)
+    assert ("grandparent" in said) is elder
+    assert set(words.WHO_FIRST_LATER) == set(words.WHO_FIRST)
