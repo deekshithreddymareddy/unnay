@@ -132,7 +132,7 @@ def product_label(key: str) -> str:
     elif product == SECOND_ID:
         title = "2 Reports (second report added)"
     elif product == UPGRADE_ID:
-        title = "Upgrade to All 12 Reports"
+        title = "Upgrade to all reports"
     elif product == BUNDLE_ID:
         title = BUNDLE.title
     elif kind is not None:

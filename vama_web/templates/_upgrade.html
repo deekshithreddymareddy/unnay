@@ -1,13 +1,13 @@
-{# The upgrade to All 12 Reports on a finished order. It has no deadline and the
-   price is only the bundle price minus what was paid for this order: other
+{# The upgrade to all reports on a finished order. It stays on the page, and its
+   price is only today's bundle price minus what was paid for this order: other
    orders for the same birth details may be someone else's, so they never count
    and never show here (offers_page.upgrade_for). Expects: order and upgrade
    (see Upgrade in offers.py). #}
 <section class="sheet stack upgrade no-print" id="upgrade" aria-labelledby="upgrade-title">
-  <h2 id="upgrade-title">The other {{ upgrade.count }} of All 12 Reports</h2>
-  <p>All 12 Reports cost {{ upgrade.full_price|rupees }}. You paid {{ upgrade.already_paid|rupees }} for this order, so the other {{ upgrade.count }} cost {{ upgrade.basket.amount|rupees }}.</p>
+  <h2 id="upgrade-title">The other {{ upgrade.count }} of {{ bundle.title }}</h2>
+  <p>{{ bundle.title }} cost {{ upgrade.full_price|rupees }}. You paid {{ upgrade.already_paid|rupees }} for this order, so the other {{ upgrade.count }} cost {{ upgrade.basket.amount|rupees }}.</p>
   <p class="hint">Only this order counts. If you bought other reports for these birth details on another order, they are among these {{ upgrade.count }} too.</p>
-  <p class="hint">Bought one by one, those {{ upgrade.count }} add up to {{ upgrade.basket.one_by_one|rupees }}. This offer has no deadline: it stays on this page.</p>
+  <p class="hint">Bought one by one, those {{ upgrade.count }} add up to {{ upgrade.basket.one_by_one|rupees }}. {% if price_offer %}This is the {{ price_offer.name }}, until {{ price_offer.until }}. From {{ price_offer.over_on }} {{ bundle.title }} cost {{ normal_bundle_price|rupees }}.{% else %}This offer has no deadline: it stays on this page.{% endif %}</p>
   <form method="post" action="{{ url_for('upgrade', token=order.token) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button class="button quiet">Get the other {{ upgrade.count }} for {{ upgrade.basket.amount|rupees }}</button>

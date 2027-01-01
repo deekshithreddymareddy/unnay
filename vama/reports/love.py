@@ -3957,7 +3957,7 @@ REPORT = ReportType(
     # The optional order question "Are you seeing someone now?". It only
     # chooses fixed wording that no AI rewrites (see status_of).
     asks=("status",),
-    price=SHORT_PRICE,
+    full_price=SHORT_PRICE,
     method_label=METHOD_LABEL,
     method_note=METHOD_NOTE,
     charts=("d1", "d9"),

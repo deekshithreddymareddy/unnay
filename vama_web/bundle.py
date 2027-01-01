@@ -7,12 +7,16 @@ wrong number.
 
 from dataclasses import dataclass
 
+from vama.price_offers import (
+    ALL_REPORTS, PriceOffer, percent_off, price_before_today, price_today,
+)
 from vama.reports import REPORTS, find_report
 from vama.reports.base import ReportType
 
-BUNDLE_ID = "bundle"
-# "All 12 Reports", in paise, set on 29 December 2026. See
-# "Prices from the big sites" in DECISIONS.md.
+BUNDLE_ID = ALL_REPORTS
+# The normal price of "All 13 Reports", in paise. An offer can lower it for
+# some days (vama/price_offers.py). See "One price for every report" in
+# DECISIONS.md.
 BUNDLE_PRICE = 199900
 
 # Until 9 December 2026 every report cost ₹99 and the bundle ₹299, first with
@@ -35,13 +39,30 @@ class Bundle:
     title: str
     promise: str  # one line for the card
     details: str  # one or two sentences for the order page
-    price: int  # paise
+    full_price: int  # paise
     reports: tuple[ReportType, ...]
     needs: str = ""  # its reports say themselves what they need
     subtitle: str = ""
     # What each report cost alone when this bundle was sold, in the order of
     # reports and in paise. Empty for today's bundle: it uses today's prices.
     single_prices: tuple[int, ...] = ()
+    # True for what an order already holds. Its price no longer changes.
+    sold: bool = False
+
+    @property
+    def price(self) -> int:
+        """What it costs today, or what the order was made with, in paise."""
+        if self.sold:
+            return self.full_price
+        return price_today(self.id, self.full_price)
+
+    @property
+    def price_before(self) -> int:
+        """Its lowest price in the 30 days before today's offer, in paise, or
+        0 if there is no offer today."""
+        if self.sold:
+            return 0
+        return price_before_today(self.id, self.full_price)
 
     @property
     def count(self) -> int:
@@ -61,7 +82,7 @@ class Bundle:
     @property
     def saving(self) -> int:
         """How much less the bundle costs than that, in paise."""
-        return self.one_by_one - self.price
+        return max(0, self.one_by_one - self.price)
 
     @property
     def for_each(self) -> int:
@@ -70,13 +91,14 @@ class Bundle:
 
 
 def make_bundle(
-    reports: tuple[ReportType, ...], price: int, earlier: bool = False
+    reports: tuple[ReportType, ...], price: int, earlier: bool = False,
+    sold: bool = True,
 ) -> Bundle:
     """Takes the reports of a bundle and its price in paise. Gives the bundle.
 
     The title and the texts name the number of reports in it. earlier is True
     for a bundle sold before 9 December 2026: it keeps the name and the single
-    prices of that time.
+    prices of that time. sold is False only for the bundle that is on sale.
     """
     count = len(reports)
     title = f"All {count} Reports"
@@ -93,13 +115,14 @@ def make_bundle(
         details=f"All {count} reports for the same birth details, behind "
                 "one private link. Each one is the complete report that is "
                 "also sold alone.",
-        price=price,
+        full_price=price,
         reports=reports,
         single_prices=single_prices,
+        sold=sold,
     )
 
 
-BUNDLE = make_bundle(REPORTS, BUNDLE_PRICE)
+BUNDLE = make_bundle(REPORTS, BUNDLE_PRICE, sold=False)
 
 
 def find_product(product_id: str) -> ReportType | Bundle | None:
@@ -156,3 +179,12 @@ def single_prices_text(reports: tuple[ReportType, ...]) -> str:
     if len(texts) == 1:
         return texts[0]
     return f"{', '.join(texts[:-1])} or {texts[-1]}"
+
+
+def least_percent_off(offer: PriceOffer) -> int:
+    """Takes an offer. Gives the percent that every product of the shop is at
+    least cheaper in it, for "at least 50% off"."""
+    found = [percent_off(BUNDLE_ID, BUNDLE.full_price, offer)]
+    for kind in BUNDLE.reports:
+        found.append(percent_off(kind.id, kind.full_price, offer))
+    return min(found)

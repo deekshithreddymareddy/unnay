@@ -7,7 +7,7 @@
     <summary><h2 id="add-one-title">Add one more report for {{ second_price|rupees }}</h2></summary>
     <form class="stack" method="post" action="{{ url_for('add_second', token=order.token) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <p>Optional. Any other report for the same birth details, in one order with this one, for {{ second_price|rupees }}. Your order would then cost {{ (order.amount + second_price)|rupees }} in all.</p>
+      <p>Optional. Any other report for the same birth details, in one order with this one, for {{ second_price|rupees }}. Your order would then cost {{ (product.price + second_price)|rupees }} in all.</p>
       {% if second_error %}
       <p class="error" id="second-error" role="alert">Please choose the report to add, or leave this part as it is.</p>
       {% endif %}

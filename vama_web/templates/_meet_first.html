@@ -18,11 +18,8 @@
     <div><dt>For marriage</dt><dd>{{ meeting.ages }}</dd></div>
   </dl>
   <p class="hint">Free, from your own planets. A tendency, not a promise. <a href="#ask">More free answers</a></p>
-  <p class="deeper"><span>Optional, paid: the months by name.</span>
-    {% if offer %}
-    <a href="#report-{{ kind.id }}">{{ kind.title }}, {{ kind.price|rupees }}</a>
-    {% else %}
-    <a href="{{ url_for('sample_report', report_id=kind.id) }}">{{ kind.title }}: read a sample</a>
-    {% endif %}
-  </p>
+  {# With paid reports on, the shelf right below begins with this one. #}
+  {% if not offer %}
+  <p class="deeper"><span>The months by name:</span> <a href="{{ url_for('sample_report', report_id=kind.id) }}">{{ kind.title }}: read a sample</a></p>
+  {% endif %}
 </section>

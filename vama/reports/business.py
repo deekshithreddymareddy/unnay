@@ -4110,7 +4110,7 @@ REPORT = ReportType(
                "months, and the planets, houses and dasha periods behind them",
     calculate=calculate,
     build_text=build_text,
-    price=MIDDLE_PRICE,
+    full_price=MIDDLE_PRICE,
     pages=59,  # the median of 9 random charts; the sample has 61
     graphics=18,
     inside=(

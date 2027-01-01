@@ -8,7 +8,6 @@ from flask import Flask, current_app, render_template, url_for
 from vama.brand import SITE_NAME
 from vama.reports.base import Report, ReportType
 
-from . import bundle as bundle_module
 from .after_report import after_steps
 from .extras import NEEDS, QUESTIONS, answer_text, partner_chart, summary
 from .file_cache import day_in_india
@@ -17,7 +16,9 @@ from .info_pages import site_address
 from .kundli_view import report_charts
 from .learn_next import step_links
 from .offers import (
-    SECOND_ID, SECOND_PRICE, UPGRADE_ID, product_as_sold, second_choices,
+    SECOND_ID, UPGRADE_ID, before_offer, cheaper_basket, product_as_sold,
+    second_amount,
+    second_choices,
 )
 from .orders import Order
 from .samples import sample_report_for
@@ -173,21 +174,31 @@ def show_reading_page(order: Order, report: Report, **details) -> str:
     )
 
 
-def offer_lines(order: Order) -> dict:
-    """Takes an order. Gives what its page says about the offers.
+def offer_lines(order: Order, paid_before: int) -> dict:
+    """Takes an order and what was paid for the order that an upgrade is made
+    from (OrderStore.paid_before). Gives what its page says about the offers.
 
     "second" lists the reports an unpaid single report can add, and
     "first_amount" is what the first report costs in an order with a second
-    one. "paid_before" is what an upgrade order took off the price of All 12.
+    one, and "second_amount" the second. "paid_before" is what an upgrade
+    order took off the price of the bundle. "cheaper" is today's price if an
+    unpaid order was made at a higher one. "before" is what an unpaid order
+    cost before today's price offer (vama/price_offers.py).
     """
-    lines = {"second": [], "first_amount": 0, "paid_before": 0}
+    lines = {
+        "second": [], "first_amount": 0, "second_amount": 0, "paid_before": 0,
+        "cheaper": 0, "before": 0,
+    }
     if not order.paid:
+        cheaper = cheaper_basket(order.product, order.amount)
+        lines["cheaper"] = cheaper.amount if cheaper else 0
+        lines["before"] = before_offer(order.product, order.amount)
         lines["second"] = second_choices(order.product, order.report_ids)
     if order.product == SECOND_ID:
-        lines["first_amount"] = order.amount - SECOND_PRICE
+        lines["second_amount"] = second_amount(order.amount)
+        lines["first_amount"] = order.amount - lines["second_amount"]
     if order.product == UPGRADE_ID:
-        full_price = bundle_module.BUNDLE.price
-        lines["paid_before"] = max(0, full_price - order.amount)
+        lines["paid_before"] = paid_before
     return lines
 
 
@@ -234,9 +245,11 @@ def show_order_page(
         "order.html",
         order=order,
         product=product,
-        # All 12, Any 3, two reports and the upgrade: several reports.
+        # The bundle, Any 3, two reports and the upgrade: several reports.
         is_bundle=len(order.report_ids) > 1,
-        offers=offer_lines(order),
+        offers=offer_lines(
+            order, app.extensions["orders"].paid_before(order)
+        ),
         rupees=f"{order.amount // 100:,}",
         keep=ways_to_keep(app, order),
         inside=inside,

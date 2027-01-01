@@ -30,7 +30,7 @@ from .gifts import (
     NOT_ADULT, gift_basket, gift_reports, gift_title, read_gift_code,
 )
 from .info_pages import site_address
-from .offers import ANY_THREE_ID
+from .offers import ANY_THREE, ANY_THREE_ID, before_offer, full_price_of
 from .order_page import ways_to_keep
 from .orders import Order, OrderStore
 from .places import default_index
@@ -81,6 +81,8 @@ def show_gift_order_page(
         title=gift_title(order.product, order.report_ids, order.amount),
         reports=reports,
         one_by_one=sum(kind.price for kind in reports),
+        before=before_offer(order.product, order.amount),
+        later=full_price_of(order.product),
         state=state,
         gift_link=link,
         whatsapp=gift_message(link) if link else "",
@@ -211,8 +213,11 @@ def add_gifts(
 
     @app.get("/gift/any-3")
     def gift_pick_three():
-        """Gives the page to tick the three reports of a gift of Any 3."""
+        """Gives the page to tick the three reports of a gift of Any 3, or
+        leads back to the gifts while it is not on offer."""
         stop_if_sales_are_off()
+        if not ANY_THREE.is_offered:
+            return redirect(url_for("gift_page"), 303)
         return pick_page([], "", 200)
 
     @app.post("/gift/order")
@@ -223,7 +228,8 @@ def add_gifts(
         wanted = request.form.get("report", "")
         picked = request.form.getlist("pick")
         basket, error = gift_basket(wanted, picked)
-        if basket is None and wanted == ANY_THREE_ID:
+        if (basket is None and wanted == ANY_THREE_ID
+                and ANY_THREE.is_offered):
             return pick_page(picked, error, 400)
         if basket is None:
             return choose_page({"report": error}, status=400)

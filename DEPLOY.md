@@ -367,7 +367,7 @@ without JavaScript, and then the file. Measured again on 10 December 2026 (1 wai
 The first downloads wait longer than before (they take turns with new ones), but they no longer
 hold up anything else: CPU, not threads, is now the limit.
 
-**After a start, and after each midnight in India.** The sample PDFs (about 50 pages each, 12 reports)
+**After a start, and after each midnight in India.** The sample PDFs (about 50 pages each, 13 reports)
 are drawn for each day. serve.py draws them in the background at the start and one minute after
 each midnight in India (`VAMA_SAMPLES_READY=1`, the default): about 36 s of one CPU on an idle
 computer, 92 s during a 200-visitor test. Until then the site is slower; a 200-visitor test that

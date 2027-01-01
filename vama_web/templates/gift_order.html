@@ -1,9 +1,11 @@
 {# The giver's private page of a gift: before the payment the gift and the Pay
    button, after it the gift link and code to pass on. Nothing about the person
    who opens the gift is ever shown here. Expects: order, title, reports,
-   one_by_one, state (GiftState after the payment), gift_link, whatsapp, keep,
+   one_by_one, before and later (before_offer and full_price_of in offers.py),
+   state (GiftState after the payment), gift_link, whatsapp, keep,
    payment_state, mail_state and mail_address (see gifts_page.py). #}
 {% extends "base.html" %}
+{% from "_price_offer.html" import after_offer, order_offer with context %}
 {% block title %}Gift: {{ title }} | {{ site_name }}{% endblock %}
 {% block description %}A private page for a gift of a personal astrology report.{% endblock %}
 {% block head %}
@@ -147,7 +149,9 @@
       {% endfor %}
     </ul>
     {% endif %}
+    {{ order_offer(before, order.amount) }}
     <p class="price"><span>{{ title }}{% if one_by_one > order.amount %} <small>{{ (one_by_one - order.amount)|rupees }} less than one by one ({{ one_by_one|rupees }})</small>{% endif %}</span><strong>{{ order.amount|rupees }}</strong></p>
+    {{ after_offer(before, later) }}
     {% if pay_by_link and payment_state == "open" %}
     {# Nothing more to press here: a second button would look like a second
        payment. #}

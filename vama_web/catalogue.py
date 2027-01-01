@@ -102,6 +102,23 @@ def report_cards(reports: tuple[ReportType, ...]) -> list[dict]:
     return cards
 
 
+# The short list near the top of a page (_shelf.html): four reports that need
+# only the birth details of one person. On the first page, on a kundli page that
+# begins with "When may I meet my spouse?", and on other kundli pages.
+SHELF = ("spouse", "career", "love", "wealth")
+SHELF_AFTER_MEETING = ("love", "spouse", "career", "wealth")
+SHELF_OTHERWISE = ("year", "career", "wealth", "karmic")
+
+
+def shelf_cards(
+    reports: tuple[ReportType, ...], ids: tuple[str, ...]
+) -> list[dict]:
+    """Takes the reports on sale and the ids of a shelf. Gives their cards in
+    the order of the shelf."""
+    by_id = {card["report"].id: card for card in report_cards(reports)}
+    return [by_id[report_id] for report_id in ids if report_id in by_id]
+
+
 def topic_buttons(reports: tuple[ReportType, ...]) -> list[dict]:
     """Takes the paid reports. Gives the buttons that show one topic only."""
     buttons = []

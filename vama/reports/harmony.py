@@ -4183,7 +4183,7 @@ REPORT = ReportType(
                "each month",
     calculate=calculate,
     build_text=build_text,
-    price=MAIN_PRICE,
+    full_price=MAIN_PRICE,
     method_label="Two charts, read together",
     method_note="Temper and mind follow Muhurta Chintamani. Reading two "
                 "charts over each other and joining their dates are modern "

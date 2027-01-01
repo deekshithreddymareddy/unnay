@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import all_reports, chart_drawing, icon, planet, points_drawing, still_switch with context %}
+{% from "_macros.html" import all_reports, chart_drawing, cover, get_button, icon, planet, points_drawing, still_switch with context %}
 {# The signs tell apart the tabs of several people. #}
 {% block title %}Kundli: {{ moon.rashi }} rashi, {{ lagna.rashi }} lagna | {{ site_name }}{% endblock %}
 {% block description %}A private kundli page with the birth chart, planet positions and dasha periods.{% endblock %}
@@ -16,6 +16,10 @@
 {% block top_link %}<a href="{{ url_for('home') }}">New kundli</a>{% endblock %}
 {% block tabs %}{% endblock %}
 {% block main %}
+{% if offer %}
+{% include "_covers.svg" %}
+{% set lead = "Optional. Made from this chart, with one payment and no account." %}
+{% endif %}
 <section class="intro">
   <h1>Your kundli</h1>
   <p>{{ birth.born }}<br>{{ birth.place }}</p>
@@ -59,6 +63,9 @@
 
 {% if meeting %}
 {% include "_meet_first.html" %}
+{% if offer %}
+{% include "_shelf.html" %}
+{% endif %}
 {% endif %}
 
 {# One switch for all charts: every part with a chart comes after its inputs. #}
@@ -102,6 +109,10 @@
   <a class="button quiet for-south" href="{{ url_for('kundli_image', token=token, style='south') }}" data-share>{{ icon("share") }}Share my chart</a>
   <p class="hint">The picture has your chart, but no birth date or place.</p>
 </div>
+
+{% if offer and not meeting %}
+{% include "_shelf.html" %}
+{% endif %}
 
 {% if asked %}
 {% include "_ask.html" %}

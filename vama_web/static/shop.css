@@ -14,7 +14,7 @@
 @media (min-width: 46rem) { #reports.offers { contain-intrinsic-size: auto 192rem; } }
 @media (min-width: 70rem) { #reports.offers { contain-intrinsic-size: auto 160rem; } }
 
-/* The buttons for one topic and the way to all twelve */
+/* The buttons for one topic and the way to all reports */
 .shop-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
 .topics { display: flex; flex-wrap: wrap; gap: .5rem; }
 .topics label { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border-radius: 1.375rem; background: var(--surface); box-shadow: inset 0 0 0 1px var(--field); font-weight: 600; cursor: pointer; }
@@ -42,6 +42,7 @@
 .card p { line-height: 1.4; }
 .card .hook { margin: 0; font: 600 1.25rem/1.15 var(--display); text-wrap: balance; }
 .card-foot strong { font: 600 1.5rem/1 var(--display); }
+.card-foot strong .before { display: block; margin-top: .15rem; }
 .card-foot a { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
 .card form { width: 100%; }
 .get { width: 100%; }
@@ -71,13 +72,18 @@
 .book .card-foot strong { grid-area: 5 / 2; align-self: center; margin-top: .35rem; font-size: 1.4375rem; }
 .book .card-foot a { grid-area: 5 / 1; align-self: center; margin-top: .35rem; font-size: var(--size-small); white-space: nowrap; }
 .book > form, .book > .get { grid-area: 5 / 3; align-self: center; width: auto; margin-top: .35rem; }
-/* Twelve full buttons in a list would all shout. The colour comes when a card is pointed at. */
+/* Thirteen full buttons in a list would all shout. The colour comes when a card is pointed at. */
 .book .get { min-height: 2.75rem; padding-inline: .9rem; background: var(--surface); color: var(--primary); font-size: 1rem; box-shadow: inset 0 0 0 1.5px var(--primary); }
 .book:hover .get { background: var(--primary-lit); color: var(--on-primary); box-shadow: none; }
 /* A short answer stands beside its label on a phone, a longer one below it. */
 @media (max-width: 69.99rem) {
   .books .answer small { display: inline; margin-right: .3rem; }
   .books .answer strong { display: inline-block; }
+}
+/* The earlier price fits beside the button on a 360 px phone. */
+@media (max-width: 30rem) {
+  .book .before { font-size: .875rem; }
+  .book .get { padding-inline: .7rem; }
 }
 /* On the narrowest phones the button has a line of its own. */
 @media (max-width: 22.49rem) {
@@ -86,7 +92,21 @@
   .book > form, .book > .get { grid-area: 6 / 1 / 7 / -1; width: 100%; }
 }
 
-/* All twelve in one order: twelve books on the one night-blue card */
+/* The shelf near the top of a page: four books with a full button each, as rows
+   on a phone. The first button stands on the same screen as the heading. */
+#paid.offers { contain-intrinsic-size: auto 47rem; }
+.short-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; margin-bottom: .6rem; }
+.short-book { display: grid; row-gap: .1rem; grid-template-columns: 4.25rem minmax(0, 1fr) auto; grid-template-rows: auto 1fr auto; column-gap: .85rem; padding: .75rem; }
+.short-book > .cover { grid-area: 1 / 1 / -1 / 2; align-self: center; width: 100%; }
+.short-book > h3 { grid-area: 1 / 2 / 2 / -1; margin: 0; font: 600 1.125rem/1.2 var(--display); text-wrap: balance; }
+.short-book > .asks { grid-area: 2 / 2 / 3 / -1; margin: .1rem 0 .25rem; font-size: var(--size-small); line-height: 1.3; }
+.short-book > .card-foot { grid-area: 3 / 2; align-self: end; font-size: var(--size-small); white-space: nowrap; }
+.short-book .before { display: block; }
+.short-book > form, .short-book > .get { grid-area: 3 / 3; align-self: end; width: auto; }
+.short-book .get { min-height: 2.75rem; padding-inline: 1rem; font-size: 1rem; }
+@media (min-width: 46rem) { .short-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; } #paid.offers { contain-intrinsic-size: auto 32rem; } }
+
+/* All reports in one order: their books on the one night-blue card */
 .card.bundle { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-top: 1.5rem; scroll-margin-top: 4rem; padding: 1.5rem 1.25rem; background: var(--night); box-shadow: none; }
 .card.bundle .hook { font-size: 2rem; }
 .bundle-promise { margin-top: .4rem; color: var(--on-night); }
@@ -97,6 +117,7 @@
 .bundle-price { display: flex; align-items: baseline; gap: .6rem; color: var(--on-night); }
 .bundle-price strong { color: #fff; font: 600 3rem/1 var(--display); }
 .card .bundle-saving { color: var(--on-night); line-height: 1.45; }
+.bundle-price .until { display: block; font-size: var(--size-small); line-height: 1.35; }
 .bundle-saving strong { color: #8fe0b4; }
 .bundle-saving span { display: block; font-size: var(--size-small); }
 .card.bundle .get { min-height: 3.25rem; background: var(--marigold); color: #201c3f; }
@@ -105,6 +126,14 @@
 .bundle-facts { display: flex; flex-wrap: wrap; gap: .3rem 1.25rem; color: var(--on-night); font-size: var(--size-small); line-height: 1.35; }
 .bundle-facts li { display: flex; align-items: center; gap: .5rem; }
 .bundle-facts svg { flex: none; width: 1.125rem; height: 1.125rem; fill: none; stroke: var(--marigold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* On the narrowest phones both lists are a little smaller. */
+@media (max-width: 22.49rem) {
+  .short-book { grid-template-columns: 3.5rem minmax(0, 1fr) auto; column-gap: .7rem; }
+  .short-book .get { padding-inline: .7rem; }
+  .bundle-books { gap: .7rem .5rem; }
+  .bundle-books li { gap: .45rem; font-size: .8125rem; }
+  .bundle-books .cover { width: 2.2rem; }
+}
 
 /* Below it: three of your own choice */
 .more-offers { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; margin-top: .75rem; }
@@ -121,8 +150,8 @@
 @media (min-width: 46rem) {
   .books { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
   .about-year { grid-column: 1 / -1; }
-  .bundle-books { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem .9rem; }
-  .bundle-books li { flex-direction: column; align-items: flex-start; gap: .6rem; }
+  .bundle-books { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1.25rem .7rem; }
+  .bundle-books li { flex-direction: column; align-items: flex-start; gap: .6rem; font-size: .8125rem; }
   .bundle-books .cover { width: 100%; }
   .card.bundle { padding: 2rem; }
 }
@@ -181,8 +210,8 @@
 .inside-reports summary .tag { grid-area: 2 / 2; justify-self: start; align-self: start; }
 .inside-reports summary::after { grid-area: 1 / 3 / 3 / 4; }
 /* What is about to be paid, as a row of books. Later the shelf shows them. */
-.cover-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; max-width: 24rem; margin-block: .5rem .7rem; }
+.cover-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .6rem; max-width: 24rem; margin-block: .5rem .7rem; }
 .cover-row .cover { width: 100%; }
 @media (min-width: 46rem) {
-  .cover-row { grid-template-columns: repeat(12, minmax(0, 3.5rem)); max-width: none; }
+  .cover-row { grid-template-columns: repeat(13, minmax(0, 3.5rem)); max-width: none; }
 }

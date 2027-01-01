@@ -3,6 +3,7 @@
    finished, paid but not finished, not paid. #}
 {% extends "base.html" %}
 {% from "_macros.html" import cover, icon, still_switch %}
+{% from "_price_offer.html" import after_offer, order_offer with context %}
 {% from "_reviews.html" import newest with context %}
 {% set title = order.report.title if order.report and not is_bundle else product.title %}
 {% set your_report = "your reports" if is_bundle else "your report" %}
@@ -206,17 +207,32 @@
     {% include "_why_failed.html" %}
     <p>If money left your account anyway, wait a few minutes and reload this page before you pay again.</p>
     {% endif %}
+    {% if not offers.cheaper %}
     {# The same button is below. Nobody should have to look for it now. The name
        that was typed before stays as it is. #}
     <form method="post" action="{{ url_for('pay', token=order.token) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="button wide">Try again: pay ₹{{ rupees }}</button>
     </form>
+    {% endif %}
   </div>
   {% elif payment_state == "open" and pay_by_link %}
   {% include "_pay_by_link.html" %}
   {% elif payment_state == "open" %}
   {% include "_payment_open.html" %}
+  {% endif %}
+
+  {# An order keeps its price, so a lower one needs a new order. Not while a
+     payment for this one may still arrive. #}
+  {% if offers.cheaper and payment_state != "open" %}
+  <section class="state state-good" id="cheaper">
+    <h2>This costs {{ offers.cheaper|rupees }} now</h2>
+    <p>Your order was made when it cost ₹{{ rupees }}. Order it again with the same birth details, and you pay {{ offers.cheaper|rupees }}.</p>
+    <form method="post" action="{{ url_for('order_at_price_today', token=order.token) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button wide">Order it for {{ offers.cheaper|rupees }}</button>
+    </form>
+  </section>
   {% endif %}
 
   <section class="sheet stack">
@@ -225,7 +241,7 @@
     {# After Pay with the owner's link, the payment steps are above: no
        button here may look like a second payment. #}
     {% set can_pay_now = (is_bundle or not order.open_needs) and not (pay_by_link and payment_state == "open") %}
-    {% if can_pay_now %}
+    {% if can_pay_now and not offers.cheaper %}
     <p class="not-on-phones"><a class="button" href="#pay">Go to payment: ₹{{ rupees }}</a></p>
     {% endif %}
   </section>
@@ -247,7 +263,7 @@
   {{ newest("", "What buyers say") }}
   {% endif %}
 
-  {% if can_pay_now %}
+  {% if can_pay_now and not offers.cheaper %}
   {# On a phone the way to pay stays in reach while the page is read. It ends
      above the payment form, so it never covers the form. #}
   <aside class="buy-bar phone-bar no-print" aria-label="Pay for this order">
@@ -269,7 +285,9 @@
         {% endif %}
         <p class="hint" id="name-hint">A name to show at the top, in English letters. You can change it until you have paid.</p>
       </div>
+      {{ order_offer(offers.before, order.amount) }}
       <p class="price"><span>{{ product.title }}{% if is_bundle and product.one_by_one > order.amount %} <small>{{ (product.one_by_one - order.amount)|rupees }} less than one by one ({{ product.one_by_one|rupees }})</small>{% endif %}</span><strong>₹{{ rupees }}</strong></p>
+      {{ after_offer(offers.before, product.full_price) }}
       {% set before_paying = "Your reports are made for you, so they cannot be returned once they are delivered. They are guidance, not certain predictions." if is_bundle else "Your report is made for you, so it cannot be returned once it is delivered. It is guidance, not a certain prediction." %}
       {% include "_before_paying.html" %}
       {% if order.open_needs and not is_bundle %}

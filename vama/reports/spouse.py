@@ -4649,7 +4649,7 @@ REPORT = ReportType(
                "Ashtakoota points of all 27 Moon stars with yours",
     calculate=calculate,
     build_text=build_text,
-    price=MAIN_PRICE,
+    full_price=MAIN_PRICE,
     charts=("d1", "d9"),
     # The chapter on the sky is left out (TOPIC.sky), so 18 graphics.
     pages=57,  # the median of 9 random charts; the sample has 58

@@ -4013,7 +4013,7 @@ REPORT = ReportType(
                "behind them",
     calculate=calculate,
     build_text=build_text,
-    price=WORK_PRICE,
+    full_price=WORK_PRICE,
     charts=("d1", "d10"),
     pages=53,  # the median of 9 random charts; the sample has 53
     graphics=13,

@@ -25,8 +25,9 @@ START_PAGES = {
 }
 # The buttons of an order. They lead to the order's own page.
 ORDER_BUTTONS = (
-    "pay", "report", "email", "second", "second/remove", "upgrade", "pack",
-    "pay-mail", "family-page.pdf", "gift-card.pdf", "review/<report_id>",
+    "pay", "report", "email", "second", "second/remove", "price-today",
+    "upgrade", "pack", "pay-mail", "family-page.pdf", "gift-card.pdf",
+    "review/<report_id>",
 )
 
 

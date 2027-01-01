@@ -33,6 +33,7 @@ from pathlib import Path
 from vama.reports import find_report
 from vama.reports.base import MINIMUM_AGE
 
+from .bundle import BUNDLE
 from .offers import Pack
 from .order_code import ALPHABET, SEPARATORS
 
@@ -68,13 +69,12 @@ CLOSED = "This pack is closed, so its code can no longer be used."
 USED_UP = "Every credit of this pack has been used."
 # A pack is for reports about many different people. One pack pays for at
 # most this many reports about the same birth details, so that it is never a
-# cheaper way to buy All 12 Reports for oneself (owner decision, 10 December
+# cheaper way to buy all reports for oneself (owner decision, 10 December
 # 2026).
 PER_PERSON = 2
 PERSON_LIMIT = (
     f"One pack pays for at most {PER_PERSON} reports about the same person. "
-    "For more reports about one person, Any 3 Reports or All 12 Reports cost "
-    "less."
+    f"{BUNDLE.title} are there for more reports about one person."
 )
 ONE_REPORT = "A pack credit pays for an order of one report."
 STARTED = (

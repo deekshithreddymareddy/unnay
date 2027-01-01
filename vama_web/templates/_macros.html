@@ -1,3 +1,4 @@
+{% from "_price_offer.html" import before, offer_ticket with context %}
 {% macro planet(name) %}
 <svg class="planet" viewBox="0 0 64 64" aria-hidden="true"><use href="#p-{{ name }}"/></svg>
 {% endmacro %}
@@ -163,11 +164,8 @@
   {% if own %}
   <p class="found"><strong>Your chart</strong> {{ own }}</p>
   {% endif %}
-  {% if rating.average or report.method_label or report.needs or report.id == "year" %}
+  {% if rating.average or report.method_label or report.needs %}
   <ul class="card-facts">
-    {% if report.id == "year" %}
-    <li>Sold on its own, not part of All {{ bundle.count }}</li>
-    {% endif %}
     {% if rating.average %}
     <li>{{ rating.average }} of {{ most_stars }} stars from {{ rating.count }} buyers</li>
     {% endif %}
@@ -179,12 +177,12 @@
     {% endif %}
   </ul>
   {% endif %}
-  <p class="card-foot"><strong>{{ report.price|rupees }}</strong> <a href="{{ url_for('sample_report', report_id=report.id) }}" aria-label="See sample: {{ report.title }}">See sample</a></p>
+  <p class="card-foot"><strong>{{ report.price|rupees }}{{ before(report) }}</strong> <a href="{{ url_for('sample_report', report_id=report.id) }}" aria-label="See sample: {{ report.title }}">See sample</a></p>
   {{ get_button(report.id, report.title, "Get this report", on_sale, token, csrf) }}
 </li>
 {% endmacro %}
 
-{# All reports in one order: the twelve books, then the price. #}
+{# All reports in one order: their books, then the price. #}
 {% macro bundle_card(bundle, on_sale, token="", csrf="") %}
 <div class="card paid bundle"{% if token %} id="report-{{ bundle.id }}"{% endif %}>
   <div class="bundle-story">
@@ -197,8 +195,8 @@
     {% endfor %}
   </ul>
   <div class="bundle-buy">
-    <p class="bundle-price"><strong>{{ bundle.price|rupees }}</strong><span>for all {{ bundle.count }}</span></p>
-    {# Only plain sums of today's prices, never a former price. #}
+    <p class="bundle-price"><strong>{{ bundle.price|rupees }}</strong><span>for all {{ bundle.count }}{% if price_offer %} <small class="until">Before {{ bundle.price_before|rupees }}. {{ price_offer.name }} until {{ price_offer.until }}.</small>{% endif %}</span></p>
+    {# Plain sums of today's prices. #}
     <p class="bundle-saving"><strong>{{ bundle.saving|rupees }} less</strong> than the {{ bundle.count }} bought one by one <span>The {{ bundle.count }} alone add up to {{ bundle.one_by_one|rupees }}. Together it is about {{ bundle.for_each|rupees }} for each.</span></p>
     {{ get_button(bundle.id, bundle.title, "Get all " ~ bundle.count, on_sale, token, csrf) }}
     <ul class="bundle-facts">
@@ -210,10 +208,10 @@
 {% endmacro %}
 
 {# The shop: a way to the bundle, buttons for one topic, the cards of all
-   reports with the most bought first, the bundle, and then Any 3. The buttons
-   work without JavaScript (shop.css). Arguments as above. #}
+   reports with the most bought first, the bundle, and then Any 3 while it is on
+   offer. The buttons work without JavaScript (shop.css). The page includes
+   _covers.svg. Arguments as above. #}
 {% macro all_reports(on_sale, token="", csrf="") %}
-{% include "_covers.svg" %}
 <div class="shop-top">
   <div class="topics" role="group" aria-label="Show reports about">
     <input type="radio" name="topic" id="topic-all" class="unseen" checked><label for="topic-all">All reports</label>
@@ -221,23 +219,24 @@
     <input type="radio" name="topic" id="topic-{{ topic.id }}" class="unseen"><label for="topic-{{ topic.id }}">{{ topic.word }}</label>
     {% endfor %}
   </div>
-  <a class="to-bundle" href="#all-{{ bundle.count }}"><span class="few-books">{% for item in report_cards[::4] %}{{ cover(item.report.id) }}{% endfor %}</span><span><strong>All {{ bundle.count }} for {{ bundle.price|rupees }}</strong> <small>{{ bundle.saving|rupees }} less than one by one</small></span></a>
+  <a class="to-bundle" href="#all-{{ bundle.count }}"><span class="few-books">{% for item in report_cards[::4] %}{{ cover(item.report.id) }}{% endfor %}</span><span><strong>All {{ bundle.count }} for {{ bundle.price|rupees }}</strong> <small>{% if price_offer %}Before {{ bundle.price_before|rupees }}. {% endif %}{{ bundle.saving|rupees }} less than one by one</small></span></a>
 </div>
+{{ offer_ticket() }}
 <ul class="books">
   {% for item in report_cards %}
-  {{ report_card(item, on_sale, token, csrf) }}
-  {% if loop.index == 4 %}
-  {# The year sells about as well as these four and has the row below them. #}
-  {% for alone in separate_cards %}
-  {{ report_card(alone, on_sale, token, csrf, look="about-year") }}
+  {# The year is the fifth and has the row below the first four to itself. #}
+  {{ report_card(item, on_sale, token, csrf, look="about-year" if item.report.id == "year" else "") }}
   {% endfor %}
-  {% endif %}
+  {% for alone in separate_cards %}
+  {{ report_card(alone, on_sale, token, csrf) }}
   {% endfor %}
 </ul>
 {{ bundle_card(bundle, on_sale, token, csrf) }}
+{% if any_three.is_offered %}
 <div class="more-offers">
   {{ any_three_card(on_sale, token) }}
 </div>
+{% endif %}
 {% endmacro %}
 
 {# Any 3 Reports. On the kundli page it leads to the page where three are ticked,

@@ -7,10 +7,11 @@ make baskets, so a price is never typed into a page or a route.
 The product ids that an order can have:
 
 - the id of a report, such as "spouse": one report at its own price
-- "bundle": All 12 Reports (vama_web/bundle.py)
-- "any3": Any 3 Reports, three reports that the buyer ticked
-- "second": one report and one more added at checkout for SECOND_PRICE
-- "upgrade": the reports of All 12 that a paid order does not have, for the
+- "bundle": All 13 Reports (vama_web/bundle.py)
+- "any3": Any 3 Reports, three reports that the buyer ticked. It is not on
+  offer while three single reports cost no more (AnyThree.is_offered)
+- "second": one report and one more added at checkout, each at its own price
+- "upgrade": the reports of the bundle that a paid order does not have, for the
   bundle price minus what was paid for that order. Other orders for the same
   birth details never count: they may be someone else's
 - "pack25", "pack100" and "bureau50": a pack of report credits for astrologers
@@ -29,6 +30,7 @@ from a Basket too, and keep what they add in columns of their own.
 from dataclasses import dataclass
 
 from vama.reports import REPORTS, find_report
+from vama.price_offers import PRICES_OF_2026
 from vama.reports.base import ReportType
 
 from . import bundle as bundle_module
@@ -39,10 +41,12 @@ from .bundle import BUNDLE_ID, Bundle, product_as_sold as bundle_as_sold
 ANY_THREE_ID = "any3"
 ANY_THREE_PRICE = 99900
 ANY_THREE_COUNT = 3
-# A second report added on the order page of a single report, in paise.
+# A second report added on the order page of a single report. It costs what it
+# costs alone: the two need only one payment.
 SECOND_ID = "second"
-SECOND_PRICE = 29900
-# The rest of All 12 Reports after a paid order for the same birth details.
+# What it cost on the public site until 1 January 2027, in paise.
+EARLIER_SECOND_PRICE = 29900
+# The rest of the bundle after a paid order for the same birth details.
 UPGRADE_ID = "upgrade"
 # The Kundli Matching Report, the only report a Bureau Pack pays for.
 MATCHING_ID = "milan"
@@ -87,10 +91,11 @@ class AnyThree:
     reports: tuple[ReportType, ...]  # the reports to choose from
 
     @property
-    def cheapest(self) -> int:
-        """What the three cheapest reports cost together, in paise."""
+    def is_offered(self) -> bool:
+        """True while it can save money. With one low price for every report
+        three of them cost less one by one, so pages do not show it."""
         prices = sorted(kind.price for kind in self.reports)
-        return sum(prices[:self.count])
+        return self.price < sum(prices[-self.count:])
 
 
 ANY_THREE = AnyThree(
@@ -106,10 +111,10 @@ ANY_THREE = AnyThree(
 
 @dataclass(frozen=True)
 class Upgrade:
-    """The offer to get the rest of All 12 Reports, after a paid order."""
+    """The offer to get the rest of the bundle, after a paid order."""
     basket: Basket
     already_paid: int  # paise, for the same birth details
-    full_price: int  # paise, the price of All 12 Reports today
+    full_price: int  # paise, the price of the bundle today
 
     @property
     def count(self) -> int:
@@ -164,9 +169,10 @@ PACKS = (
 # --- Finding what was clicked ----------------------------------------------
 
 def find_product(product_id: str) -> ReportType | Bundle | AnyThree | None:
-    """Takes the id on a card. Gives the report, All 12 or Any 3, or None."""
+    """Takes the id on a card. Gives the report, the bundle or Any 3, or
+    None."""
     if product_id == ANY_THREE_ID:
-        return ANY_THREE
+        return ANY_THREE if ANY_THREE.is_offered else None
     return bundle_module.find_product(product_id)
 
 
@@ -186,13 +192,14 @@ def single_basket(kind: ReportType) -> Basket:
 
 
 def bundle_basket() -> Basket:
-    """Gives All 12 Reports at the bundle price."""
+    """Gives all reports at the bundle price."""
     bundle = bundle_module.BUNDLE
     return Basket(BUNDLE_ID, bundle.reports, bundle.price)
 
 
 def card_basket(product_id: str) -> Basket | None:
-    """Takes the id on the button of a report or of All 12. Gives its basket.
+    """Takes the id on the button of a report or of the bundle. Gives its
+    basket.
 
     Any 3 needs the ticked reports (see any_three_basket), so it gives None,
     like an unknown id.
@@ -203,6 +210,15 @@ def card_basket(product_id: str) -> Basket | None:
     if isinstance(product, Bundle):
         return bundle_basket()
     return single_basket(product)
+
+
+def cheaper_basket(product: str, amount: int) -> Basket | None:
+    """Takes what an unpaid order is for and its amount, in paise. Gives the
+    same one at today's price if that is lower, else None."""
+    basket = card_basket(product)
+    if basket is None or basket.amount >= amount:
+        return None
+    return basket
 
 
 def read_picks(picked: list[str]) -> tuple[tuple[ReportType, ...], str]:
@@ -246,50 +262,82 @@ def second_choices(product: str, report_ids: list[str]) -> list[ReportType]:
 
 
 def with_second_basket(
-    product: str, report_ids: list[str], amount: int, second_id: str
+    product: str, report_ids: list[str], second_id: str
 ) -> Basket | None:
     """Takes a single-report order and the id of the report to add.
 
-    Gives the first report at the order's own amount plus the second one for
-    SECOND_PRICE, or None if that report cannot be added.
+    Gives both at today's prices, or None if that report cannot be added.
     """
     choices = second_choices(product, report_ids)
     for second in choices:
         if second.id == second_id:
             first = find_report(product)
-            return Basket(SECOND_ID, (first, second), amount + SECOND_PRICE)
+            return Basket(
+                SECOND_ID, (first, second), first.price + second.price
+            )
     return None
 
 
-def without_second_basket(
-    product: str, report_ids: list[str], amount: int
-) -> Basket | None:
-    """Takes an order with a second report. Gives the first report alone.
+def second_amount(amount: int) -> int:
+    """Takes the amount of an order with a second report. Gives what the
+    second one cost in it, in paise.
 
-    It keeps the price the first report had in that order. None if the order
-    has no second report.
+    Since 1 January 2027 both cost the same. Before, the first one had its
+    price of 2026 and the second one EARLIER_SECOND_PRICE.
+    """
+    if amount - EARLIER_SECOND_PRICE in PRICES_OF_2026.values():
+        return EARLIER_SECOND_PRICE
+    return amount // 2
+
+
+def before_offer(product: str, amount: int) -> int:
+    """Takes what an unpaid order is for and its amount, in paise. Gives what
+    the same cost before today's offer, or 0.
+
+    0 also if the order was made at another price, and for two reports or an
+    upgrade, whose lines name their own prices.
+    """
+    basket = card_basket(product)
+    if basket is None or basket.amount != amount:
+        return 0
+    before = bundle_module.find_product(product).price_before
+    return before if before > amount else 0
+
+
+def full_price_of(product: str) -> int:
+    """Takes what an order is for. Gives its price without an offer, in paise,
+    or 0 if it is not one report or the bundle."""
+    found = bundle_module.find_product(product)
+    return found.full_price if found is not None else 0
+
+
+def without_second_basket(
+    product: str, report_ids: list[str]
+) -> Basket | None:
+    """Takes an order with a second report. Gives the first report alone, at
+    today's price, or None if the order has no second report.
     """
     if product != SECOND_ID or len(report_ids) != 2:
         return None
     first = find_report(report_ids[0])
     if first is None:
         return None
-    return Basket(first.id, (first,), amount - SECOND_PRICE)
+    return single_basket(first)
 
 
 def upgrade_offer(already_paid: int, owned_ids: set[str]) -> Upgrade | None:
     """Takes what was paid for an order and the reports it bought (see
     OrderStore.paid_for_order).
 
-    Gives the reports of All 12 that are still missing, for the bundle price
+    Gives the reports of the bundle that are still missing, for its price
     minus what was paid, or None. It is not offered if nothing is missing, if
     the price would be 0 or less, or if the missing reports cost no more one
     by one.
     """
     bundle = bundle_module.BUNDLE
     if owned_ids - {kind.id for kind in bundle.reports}:
-        # Part of the money was for a report outside All 12 (the Year Ahead
-        # Report), so it cannot be taken off the price of All 12.
+        # Part of the money was for a report outside the bundle, so it cannot
+        # be taken off its price.
         return None
     missing = tuple(
         kind for kind in bundle.reports if kind.id not in owned_ids
@@ -331,8 +379,8 @@ def product_as_sold(
     """Takes what an order saved: the product id, its reports and its price.
 
     Gives what it was sold as: a report, a Bundle with the reports of the
-    order and their sum today (one_by_one), a Pack, or None. All 12 Reports
-    bought earlier keep their own name and prices (see bundle.py).
+    order and their sum today (one_by_one), a Pack, or None. A bundle bought
+    earlier keeps its own name and prices (see bundle.py).
     """
     pack = find_pack(product_id)
     if pack is not None:
@@ -356,12 +404,13 @@ def product_as_sold(
                    "private link. Each one is the complete report that is "
                    "also sold alone.")
     else:
-        title = "Upgrade to All 12 Reports"
-        details = (f"The {len(kinds)} reports of All 12 Reports that the "
-                   "order this upgrade comes from does not have, behind one "
-                   "private link. Together with that order, they make all "
-                   "12.")
+        # Without a number: an upgrade bought before a report was added to the
+        # bundle has fewer.
+        title = "Upgrade to all reports"
+        details = (f"The other {len(kinds)} reports, which the order this "
+                   "upgrade comes from does not have, behind one private "
+                   "link. Together with that order, they make all reports.")
     return Bundle(
         id=product_id, icon="bundle", title=title, promise=details,
-        details=details, price=price, reports=kinds,
+        details=details, full_price=price, reports=kinds, sold=True,
     )

@@ -45,6 +45,7 @@ from .scene_art import FittingScene, beside_blocks, scenes_blocks
 NUMBER_WORDS = {
     2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven",
     8: "Eight", 9: "Nine", 10: "Ten", 11: "Eleven", 12: "Twelve",
+    13: "Thirteen",
 }
 CHART_WIDTH = 236  # of a chart inside the report, in points
 PHONE_CHART_WIDTH = 236  # so that a chart fills the width of a phone

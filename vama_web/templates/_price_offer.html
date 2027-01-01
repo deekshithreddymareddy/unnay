@@ -1,0 +1,33 @@
+{# Words about today's price offer (vama/price_offers.py). Import with context.
+   Who announces a lower price must show the one before it, and the offer names
+   its last day and the price after it: no countdown, nothing crossed out. #}
+
+{# What a report or the bundle cost before the offer. #}
+{% macro before(kind) %}
+{%- if price_offer and kind.price_before > kind.price %}<small class="before">Before {{ kind.price_before|rupees }}</small>{% endif -%}
+{% endmacro %}
+
+{# The offer in two lines, drawn like a coupon that is already applied. #}
+{% macro offer_ticket() %}
+{% if price_offer and sales_on %}
+<p class="offer-ticket"><strong>{{ price_offer.name }}: at least {{ offer_percent }}% off</strong> <span>Until {{ price_offer.until }}, no code needed. After that {{ normal_report_price|rupees }} a report and {{ normal_bundle_price|rupees }} for all {{ bundle.count }}.</span></p>
+{% endif %}
+{% endmacro %}
+
+{# The lines above the price of an unpaid order. cost is what it cost before the
+   offer (before_offer in offers.py), or 0. #}
+{% macro order_offer(cost, amount) %}
+{% if price_offer and cost %}
+<ul class="order-lines offer-lines">
+  <li><span>Price before the offer</span><span>{{ cost|rupees }}</span></li>
+  <li><span>{{ price_offer.name }} <small>Until {{ price_offer.until }}, no code needed</small></span><strong>−{{ (cost - amount)|rupees }}</strong></li>
+</ul>
+{% endif %}
+{% endmacro %}
+
+{# The line below that price. later is what it costs after the offer. #}
+{% macro after_offer(cost, later) %}
+{% if price_offer and cost %}
+<p class="hint">From {{ price_offer.over_on }} it costs {{ later|rupees }}. This order keeps its price.</p>
+{% endif %}
+{% endmacro %}

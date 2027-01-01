@@ -1,0 +1,24 @@
+{# Four paid reports with their covers and buttons, the bundle, and the way to
+   all reports further down. Expects shelf (shelf_cards in catalogue.py), lead,
+   and on a kundli page token. Import cover and get_button from _macros.html and
+   include _covers.svg first. #}
+{% from "_price_offer.html" import before, offer_ticket with context %}
+<section class="offers" id="paid" aria-labelledby="paid-title">
+  <h2 id="paid-title">Paid reports, {{ single_prices }} each</h2>
+  {{ offer_ticket() }}
+  <p class="lead">{{ lead }}</p>
+  <ul class="short-list">
+    {% for item in shelf %}
+    {% set report = item.report %}
+    <li class="card short-book">
+      {{ cover(report.id) }}
+      <h3>{{ report.title }}</h3>
+      <p class="asks">{{ "In which months may I meet someone?" if meeting and report.id == "love" else item.question }}</p>
+      <p class="card-foot">{{ before(report) }}<a href="{{ url_for('sample_report', report_id=report.id) }}" aria-label="See sample: {{ report.title }}">See sample</a></p>
+      {{ get_button(report.id, report.title, "Get for " ~ report.price|rupees, sales_on, token, csrf_token() if token else "") }}
+    </li>
+    {% endfor %}
+  </ul>
+  <a class="to-bundle" href="#all-{{ bundle.count }}"><span class="few-books">{% for item in report_cards[::4] %}{{ cover(item.report.id) }}{% endfor %}</span><span><strong>All {{ bundle.count }} for {{ bundle.price|rupees }}</strong> <small>{% if price_offer %}Before {{ bundle.price_before|rupees }}. {% endif %}{{ bundle.saving|rupees }} less than one by one</small></span></a>
+  <p class="actions"><a class="button quiet" href="#reports">See all {{ report_cards|length + separate_cards|length }} reports</a></p>
+</section>

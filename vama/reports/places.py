@@ -4527,7 +4527,7 @@ REPORT = ReportType(
                "periods and transits behind the travel dates",
     calculate=calculate,
     build_text=build_text,
-    price=MAIN_PRICE,
+    full_price=MAIN_PRICE,
     method_label="Partly a modern Western method",
     method_note="The signs for a life abroad and all dates are Vedic; "
                 "counting the signs is modern practice. The map is "

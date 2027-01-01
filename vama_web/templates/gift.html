@@ -5,6 +5,7 @@
    a gift code is shown. #}
 {% extends "base.html" %}
 {% from "_macros.html" import error %}
+{% from "_price_offer.html" import before, offer_ticket with context %}
 {% block title %}Give a report as a gift | {{ site_name }}{% endblock %}
 {% block description %}Give a personal astrology report as a gift. You pay, and the person you give it to enters their own birth details. You never see them.{% endblock %}
 {% block head %}
@@ -16,7 +17,7 @@
   <h1 id="gift-title">Give a report as a gift</h1>
   <p>You choose and pay. The person you give it to enters their own birth details and reads the reports behind a private link of their own. You never see their birth details or their reports.</p>
   <ol class="gift-steps">
-    <li>Choose one report, {{ any_three.title }} or {{ bundle.title }} below, and pay.</li>
+    <li>Choose one report{% if any_three.is_offered %}, {{ any_three.title }}{% endif %} or {{ bundle.title }} below, and pay.</li>
     <li>You get a gift link and a gift code to send, for example on WhatsApp, and a gift card to print, with a greeting for a birthday, a wedding or a festival.</li>
     <li>They confirm that they are {{ minimum_age }} or over and enter their own birth date, time and place.</li>
     <li>Their reports are written for their own chart, on their own private page.</li>
@@ -27,7 +28,8 @@
 <section class="sheet narrow stack" aria-labelledby="give-all-title">
   <h2 id="give-all-title">Give {{ bundle.title }}</h2>
   <p>{{ bundle.count }} reports for the chart of the person who opens the gift, behind one private link.</p>
-  <p class="price"><span>{{ bundle.title }} <small>{{ bundle.saving|rupees }} less than the {{ bundle.count }} one by one ({{ bundle.one_by_one|rupees }})</small></span><strong>{{ bundle.price|rupees }}</strong></p>
+  {{ offer_ticket() }}
+  <p class="price"><span>{{ bundle.title }} <small>{{ bundle.saving|rupees }} less than the {{ bundle.count }} one by one ({{ bundle.one_by_one|rupees }})</small></span><strong>{{ bundle.price|rupees }}{{ before(bundle) }}</strong></p>
   <form method="post" action="{{ url_for('new_gift') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% include "_ref_field.html" %}
@@ -36,12 +38,14 @@
   </form>
 </section>
 
+{% if any_three.is_offered %}
 <section class="sheet narrow stack" aria-labelledby="give-three-title">
   <h2 id="give-three-title">Give {{ any_three.title }}</h2>
   <p>You tick the three reports on the next page.</p>
   <p class="price"><span>{{ any_three.title }} <small>If the three cost less than {{ any_three.price|rupees }} one by one, you pay only their sum.</small></span><strong>{{ any_three.price|rupees }}</strong></p>
   <p><a class="button wide quiet" href="{{ url_for('gift_pick_three', ref=ref_code or None) }}">Choose 3 reports to give</a></p>
 </section>
+{% endif %}
 
 <form class="sheet narrow stack pick-three" id="give-one" method="post" action="{{ url_for('new_gift') }}" novalidate>
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -54,7 +58,7 @@
   <fieldset class="pick-group{% if errors.report %} has-error{% endif %}"{% if errors.report %} aria-describedby="report-error"{% endif %}>
     <legend>{{ group.title }}</legend>
     {% for kind in group.reports %}
-    <label class="choice"><input type="radio" name="report" value="{{ kind.id }}"><span>{{ kind.title }} <small>{{ kind.subtitle }}. {{ kind.price|rupees }}.</small></span></label>
+    <label class="choice priced"><input type="radio" name="report" value="{{ kind.id }}"><span>{{ kind.title }} <small>{{ kind.subtitle }}.</small></span><strong>{{ kind.price|rupees }}{{ before(kind) }}</strong></label>
     {% endfor %}
   </fieldset>
   {% endfor %}

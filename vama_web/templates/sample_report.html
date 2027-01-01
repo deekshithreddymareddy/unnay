@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros.html" import icon, still_switch %}
+{% from "_price_offer.html" import before with context %}
 {% from "_reviews.html" import newest with context %}
 {% block title %}{{ kind.title }}: sample | {{ site_name }}{% endblock %}
 {% block description %}{{ report.title }}: {{ kind.subtitle }}. Read a complete sample.{% endblock %}
@@ -52,7 +53,7 @@
   {# Stays at the bottom of the screen while the sample is read. #}
   <aside class="buy-bar no-print" aria-label="Get this report">
     {% if sales_on %}
-    <p><strong>{{ kind.price|rupees }}</strong> <span data-first-time>for your own chart. The free kundli comes first.</span></p>
+    <p><strong>{{ kind.price|rupees }}</strong> {{ before(kind) }} {% if price_offer %}<small class="until">{{ price_offer.name }} until {{ price_offer.until }}</small> {% endif %}<span data-first-time>{% if not price_offer %}for your own chart. {% endif %}The free kundli comes first.</span></p>
     <a class="button" data-way-back="{{ kind.id }}" href="{{ url_for('home', report=kind.id, _anchor='birth') }}">Get this report</a>
     {% else %}
     <p>Not on sale at the moment.</p>

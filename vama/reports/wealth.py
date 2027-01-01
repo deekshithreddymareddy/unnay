@@ -3512,7 +3512,7 @@ REPORT = ReportType(
                "planets, houses and dasha periods behind them",
     calculate=calculate,
     build_text=build_text,
-    price=WORK_PRICE,
+    full_price=WORK_PRICE,
     method_label="Not financial advice",
     method_note=NOT_ADVICE,
     charts=("d1", "d9"),

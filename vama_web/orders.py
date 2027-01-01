@@ -110,7 +110,7 @@ LATER_COLUMNS = {
     # When paid_mail.py last began to send that email. A server runs several
     # copies of the site, and only the one that writes this may send it.
     "mail_tried_at": "TEXT",
-    # An order for the rest of All 12 Reports (offers_page.py): the number of
+    # An order for the rest of the bundle (offers_page.py): the number of
     # the paid order it was made from. The upgrade counts only that order and
     # the upgrades made from it, never other people's orders for the same
     # birth details. NULL for every other order.
@@ -716,7 +716,7 @@ class OrderStore:
 
     def paid_for_order(self, order: Order) -> tuple[int, set[str]]:
         """Takes an order. Gives what was paid for it and the reports it
-        bought, for the upgrade to All 12 Reports (offers_page.py).
+        bought, for the upgrade to all reports (offers_page.py).
 
         That is the order itself and the paid upgrades made from it: the sum
         of their amounts, in paise, and the ids of their reports. Other
@@ -742,6 +742,22 @@ class OrderStore:
             paid += row["amount"]
             owned.update(row["report_ids"].split(","))
         return paid, owned
+
+    def paid_before(self, order: Order) -> int:
+        """Takes the order of an upgrade. Gives what was paid, in paise, for
+        the order it is made from and for earlier upgrades of that one: what
+        was taken off the price of the bundle. 0 for every other order."""
+        with self._open() as db:
+            row = db.execute(
+                "SELECT SUM(paid.amount) AS paid FROM orders AS upgrade"
+                " JOIN orders AS paid ON paid.number = upgrade.upgrade_of"
+                " OR (paid.upgrade_of = upgrade.upgrade_of"
+                " AND paid.number < upgrade.number)"
+                " WHERE upgrade.number = ? AND paid.paid_at IS NOT NULL"
+                " AND paid.refunded_at IS NULL",
+                (order.number,),
+            ).fetchone()
+        return row["paid"] or 0
 
     def find_by_code(self, code: str) -> FoundOrder | None:
         """Takes an order number as people see it. Gives the order, or None."""

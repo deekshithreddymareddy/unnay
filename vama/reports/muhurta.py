@@ -4996,7 +4996,7 @@ REPORT = ReportType(
                "and the taras from your birth star",
     calculate=calculate,
     build_text=build_text,
-    price=SHORT_PRICE,
+    full_price=SHORT_PRICE,
     method_label="Classical rules, modern points",
     method_note="The rules come from Muhurta Chintamani and Kalaprakasika. The "
                 "points that rank the dates are our own. Vehicles, "

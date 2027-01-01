@@ -10,14 +10,15 @@ from datetime import datetime
 
 from flask import Flask, abort, redirect, render_template, request, url_for
 
-from vama.reports.base import MINIMUM_AGE, is_old_enough
+from vama.price_offers import offer_today, price_today
+from vama.reports.base import MINIMUM_AGE, REPORT_PRICE, is_old_enough
 
-from .bundle import rupees_text
+from .bundle import BUNDLE, BUNDLE_PRICE, least_percent_off, rupees_text
 from .catalogue import report_groups
 from .counts import ORDER, count
 from .offers import (
-    ANY_THREE, SECOND_PRICE, UPGRADE_ID, Upgrade, second_choices,
-    upgrade_offer, with_second_basket, without_second_basket,
+    ANY_THREE, SECOND_ID, UPGRADE_ID, Upgrade, cheaper_basket,
+    second_choices, upgrade_offer, with_second_basket, without_second_basket,
 )
 from .orders import Order, OrderStore
 from .referrals import current_ref
@@ -46,7 +47,7 @@ def show_pick_page(
 
 
 def upgrade_for(orders: OrderStore, order: Order) -> Upgrade | None:
-    """Takes an order. Gives the upgrade to All 12 Reports, or None.
+    """Takes an order. Gives the upgrade to all reports, or None.
 
     Only a paid order offers it, for the reports this order does not have,
     at the bundle price minus what was paid for this order (and for an
@@ -57,9 +58,9 @@ def upgrade_for(orders: OrderStore, order: Order) -> Upgrade | None:
     The own order of a gift or of a pack has no birth details, so it never
     offers it. Nor does an order for which nothing was paid, such as a gift
     receiver's or one paid with a pack credit: for it the upgrade would only
-    be All 12 Reports at the full price, which the kundli page already
-    sells. An upgrade's own order completes All 12 with the order it was
-    made from, so it offers nothing more.
+    be the bundle at the full price, which the kundli page already sells. An
+    upgrade's own order completes the bundle with the order it was made from,
+    so it offers nothing more.
     """
     if not order.paid or not order.has_birth or order.product == UPGRADE_ID:
         return None
@@ -69,20 +70,35 @@ def upgrade_for(orders: OrderStore, order: Order) -> Upgrade | None:
     return upgrade_offer(paid, owned)
 
 
+def range_text(prices: list[int]) -> str:
+    """Takes prices in paise. Gives them as "₹299 to ₹699", or as one price
+    if all are the same."""
+    lowest, highest = min(prices), max(prices)
+    if lowest == highest:
+        return rupees_text(lowest)
+    return f"{rupees_text(lowest)} to {rupees_text(highest)}"
+
+
 def upgrade_mail_text(upgrade: Upgrade | None) -> str:
     """Takes the upgrade of an order, or None. Gives email lines, or ""."""
     if upgrade is None:
         return ""
+    offer = offer_today()
+    how_long = "There is no deadline."
+    if offer is not None:
+        how_long = (
+            f"This is the {offer.name}: from {offer.over_on} "
+            f"{BUNDLE.title} cost {rupees_text(BUNDLE.full_price)}."
+        )
     price = rupees_text(upgrade.basket.amount)
     full = rupees_text(upgrade.full_price)
     paid = rupees_text(upgrade.already_paid)
     return (
-        "\nAll 12 Reports for the same birth details: the other "
+        f"\n{BUNDLE.title} for the same birth details: the other "
         f"{upgrade.count} reports for {price} ({full} less the {paid} "
         "paid for this order). Only this order counts, so if you bought "
         "other reports for these birth details on another order, they are "
-        "among these too. There is no deadline. Open the link above to see "
-        "it.\n"
+        f"among these too. {how_long} Open the link above to see it.\n"
     )
 
 
@@ -96,8 +112,20 @@ def add_offers(
 
     @app.context_processor
     def offer_facts() -> dict:
-        """Gives the pages Any 3 Reports and the price of a second report."""
-        return {"any_three": ANY_THREE, "second_price": SECOND_PRICE}
+        """Gives the pages Any 3 Reports, the price of a second report, and
+        today's price offer with what it saves at least, or None."""
+        offer = offer_today()
+        return {
+            "any_three": ANY_THREE,
+            "second_price": price_today(SECOND_ID, REPORT_PRICE),
+            "price_offer": offer,
+            "offer_percent": least_percent_off(offer) if offer else 0,
+            "normal_report_price": REPORT_PRICE,
+            "normal_bundle_price": BUNDLE_PRICE,
+            "prices_before": range_text(
+                [kind.price_before for kind in BUNDLE.reports]
+            ),
+        }
 
     def stop_if_sales_are_off() -> None:
         """Gives the 404 page if there is no payment service."""
@@ -129,18 +157,23 @@ def add_offers(
 
     @app.get("/kundli/<token>/any-3")
     def pick_three(token):
-        """Takes a kundli's token. Gives the page to tick three reports."""
+        """Takes a kundli's token. Gives the page to tick three reports, or
+        leads to the cards while Any 3 is not on offer."""
         stop_if_sales_are_off()
         birth = charts.get(token)
         if birth is None:
             abort(404)
         if not is_old_enough(chart_from_birth(birth), now()):
             return too_young_page()
+        if not ANY_THREE.is_offered:
+            return redirect(
+                url_for("show_kundli", token=token, _anchor="reports"), 303
+            )
         return show_pick_page(token, birth, [], "", 200)
 
     @app.post("/order/<token>/second")
     def add_second(token):
-        """Makes a new order with one more report, for SECOND_PRICE."""
+        """Makes a new order with one more report."""
         stop_if_sales_are_off()
         order = find_order(token)
         # A gift or a pack has no birth details for a second report.
@@ -149,8 +182,7 @@ def add_offers(
         ):
             return redirect(url_for("show_order", token=token), 303)
         basket = with_second_basket(
-            order.product, order.report_ids, order.amount,
-            request.form.get("second", ""),
+            order.product, order.report_ids, request.form.get("second", ""),
         )
         if basket is None:
             return order_page(order, 400, second_error=True)
@@ -162,16 +194,24 @@ def add_offers(
         """Makes a new order without the second report."""
         stop_if_sales_are_off()
         order = find_order(token)
-        basket = without_second_basket(
-            order.product, order.report_ids, order.amount
-        )
+        basket = without_second_basket(order.product, order.report_ids)
         if order.paid or basket is None:
+            return redirect(url_for("show_order", token=token), 303)
+        return new_order_from(order, basket, order.extras)
+
+    @app.post("/order/<token>/price-today")
+    def order_at_price_today(token):
+        """Makes the same order again at today's price, if that is lower."""
+        stop_if_sales_are_off()
+        order = find_order(token)
+        basket = cheaper_basket(order.product, order.amount)
+        if order.paid or not order.has_birth or basket is None:
             return redirect(url_for("show_order", token=token), 303)
         return new_order_from(order, basket, order.extras)
 
     @app.post("/order/<token>/upgrade")
     def upgrade(token):
-        """Makes an order for the rest of All 12, after a paid order."""
+        """Makes an order for the rest of the bundle, after a paid order."""
         stop_if_sales_are_off()
         order = find_order(token)
         offer = upgrade_for(orders, order)

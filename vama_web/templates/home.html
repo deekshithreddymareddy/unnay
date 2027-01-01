@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import all_reports, chart_drawing, icon, tool_row with context %}
+{% from "_macros.html" import all_reports, chart_drawing, cover, get_button, icon, tool_row with context %}
 {% from "_graphics.html" import timeline %}
 {% from "_reviews.html" import newest with context %}
 {% block title %}Free kundli with planet positions | {{ site_name }}{% endblock %}
@@ -12,6 +12,7 @@
 {% endblock %}
 {% block still %}{% endblock %}
 {% block main %}
+{% include "_covers.svg" %}
 <section class="hero">
   <input type="checkbox" id="still" class="unseen">
   <div class="hero-text">
@@ -50,8 +51,14 @@
   <p class="hint after">Your kundli gets a private link. We delete it after {{ keep_days }} days, unless you order a report. <a href="{{ url_for('privacy') }}">Privacy</a></p>
 </form>
 
-{# Right after the form: the questions people come with, marriage first
-   (FREE_PAGES in free_tools.py). #}
+{# Right after the form, so that nobody has to look for them. #}
+{% if sales_on %}
+{% set lead = "Made from your own birth chart. Your free kundli comes first, then you choose." %}
+{% include "_shelf.html" %}
+{% endif %}
+
+{# The questions people come with, marriage first (FREE_PAGES in
+   free_tools.py). #}
 <section class="offers ask-first" aria-labelledby="ask-first-title">
   <h2 id="ask-first-title">Or start with your question</h2>
   <p class="lead">Each one gives a free answer, without an account or a payment.</p>

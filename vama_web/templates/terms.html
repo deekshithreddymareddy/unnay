@@ -31,11 +31,14 @@
     {% if not sales_on %}
     <li>No reports are on sale at the moment. The points below apply when they are.</li>
     {% endif %}
-    <li>Each paid report costs {{ single_prices }}, as shown on its card. All {{ bundle.count }} together cost {{ bundle.price|rupees }}. Any {{ any_three.count }} reports you tick cost {{ any_three.price|rupees }}, or their sum if that is less. On the order page of one report you can add one more for {{ second_price|rupees }}. After an order is paid, the rest of the {{ bundle.count }} for the same birth details cost {{ bundle.price|rupees }} minus what was paid for that order. Only that order counts, not other orders for the same birth details. You pay once. It is not a subscription, and we never set up a UPI autopay.</li>
+    <li>Each paid report costs {{ single_prices }}, as shown on its card. All {{ bundle.count }} together cost {{ bundle.price|rupees }}.{% if any_three.is_offered %} Any {{ any_three.count }} reports you tick cost {{ any_three.price|rupees }}, or their sum if that is less.{% endif %} On the order page of one report you can add one more for {{ second_price|rupees }}. After an order is paid, the rest of the {{ bundle.count }} for the same birth details cost {{ bundle.price|rupees }} minus what was paid for that order. Only that order counts, not other orders for the same birth details. You pay once. It is not a subscription, and we never set up a UPI autopay.</li>
+    {% if price_offer %}
+    <li>{{ price_offer.name }}: these prices hold until {{ price_offer.until }}, for everybody and without a code. From {{ price_offer.over_on }} each report costs {{ normal_report_price|rupees }} and all {{ bundle.count }} together {{ normal_bundle_price|rupees }}. An order made before then keeps its price, also if you pay it later. Until the offer began, each report cost {{ prices_before }} and the set of all reports {{ bundle.price_before|rupees }}.</li>
+    {% endif %}
     <li>These are the full prices in Indian rupees. We add no tax, fee or delivery charge when you pay.</li>
     <li>Delivery is online only. Your report opens on your order page, usually within minutes of the payment and at the latest within 24 hours. Nothing is sent by post. A receipt is on the same page.</li>
     <li>You must be 18 or older to buy a report.</li>
-    <li>You can give one report, {{ any_three.title }} or {{ bundle.title }} as a gift, at the same price. The person who opens it must be 18 or older and enters their own birth details. A gift opens once and has no end date. Send the gift link or code only to the person it is for: whoever opens it first gets the reports.</li>
+    <li>You can give one report{% if any_three.is_offered %}, {{ any_three.title }}{% endif %} or {{ bundle.title }} as a gift, at the same price. The person who opens it must be 18 or older and enters their own birth details. A gift opens once and has no end date. Send the gift link or code only to the person it is for: whoever opens it first gets the reports.</li>
     <li>Check the birth details before you pay, because the report is written for those details.</li>
     <li>The <a href="{{ url_for('refund_policy') }}">refund policy</a> says when you get your money back.</li>
     {% if test_mode %}

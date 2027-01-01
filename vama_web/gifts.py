@@ -1,6 +1,6 @@
 """Gifts: one person pays, another enters their own birth details.
 
-1. The giver chooses one report, Any 3 Reports or All 12 Reports on /gift and
+1. The giver chooses one report, Any 3 Reports or all reports on /gift and
    pays for it like any order. The gift's order has no birth details: it only
    holds what was bought, its price and a gift code (column "gift_code").
 2. After the payment, the giver's private order page shows a gift link and
@@ -26,8 +26,8 @@ from vama.reports.base import MINIMUM_AGE, ReportType
 
 from .bundle import Bundle
 from .offers import (
-    ANY_THREE_ID, Basket, any_three_basket, card_basket, product_as_sold,
-    read_picks,
+    ANY_THREE, ANY_THREE_ID, Basket, any_three_basket, card_basket,
+    product_as_sold, read_picks,
 )
 from .order_code import ALPHABET, SEPARATORS
 
@@ -76,9 +76,10 @@ def gift_basket(product_id: str, picked: list[str]) -> tuple[Basket | None, str]
     """Takes the product chosen on /gift and, for Any 3, the ticked ids.
 
     Gives the basket of the gift at today's price, or None and an error to
-    show. One report, Any 3 and All 12 can be given.
+    show. One report, Any 3 (while it is on offer) and the bundle can be
+    given.
     """
-    if product_id == ANY_THREE_ID:
+    if product_id == ANY_THREE_ID and ANY_THREE.is_offered:
         kinds, error = read_picks(picked)
         if error:
             return None, error
@@ -90,7 +91,7 @@ def gift_basket(product_id: str, picked: list[str]) -> tuple[Basket | None, str]
 
 
 def gift_title(product_id: str, report_ids: list[str], amount: int) -> str:
-    """Takes what a gift's order saved. Gives its name, such as "All 12
+    """Takes what a gift's order saved. Gives its name, such as "All 13
     Reports" or "Spouse Report"."""
     product = product_as_sold(product_id, report_ids, amount)
     if product is None:

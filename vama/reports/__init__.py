@@ -9,7 +9,8 @@ The cards, the order page, the payment, the sample page and the printed layout
 then work by themselves. Do not remove a report that has been sold, because
 its buyers still open their links.
 
-REPORTS are the twelve of the bundle, and SEPARATE_REPORTS the others.
+REPORTS are the thirteen of the bundle, and SEPARATE_REPORTS the others. There
+are none of those today.
 
 The order below is the order of the shop: what people buy most stands first
 (see "The reports in the order people buy them" in DECISIONS.md).
@@ -26,6 +27,7 @@ REPORTS: tuple[ReportType, ...] = (
     spouse.REPORT,
     milan.REPORT,
     wealth.REPORT,
+    year.REPORT,
     harmony.REPORT,
     love.REPORT,
     business.REPORT,
@@ -35,10 +37,10 @@ REPORTS: tuple[ReportType, ...] = (
     places.REPORT,
     muhurta.REPORT,
 )
-# Reports with a card of their own that are sold one by one only. They are not
-# part of "All 12 Reports", Any 3 Reports or the second report at checkout,
-# so those offers keep what they promise.
-SEPARATE_REPORTS: tuple[ReportType, ...] = (year.REPORT,)
+# Reports with a card of their own that are sold one by one only: not in the
+# bundle, in Any 3 Reports or as the second report at checkout. The Year Ahead
+# Report was one until 1 January 2027.
+SEPARATE_REPORTS: tuple[ReportType, ...] = ()
 EVERY_REPORT: tuple[ReportType, ...] = REPORTS + SEPARATE_REPORTS
 
 

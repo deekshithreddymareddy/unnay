@@ -1,18 +1,21 @@
 {# What an unpaid order of an offer is made of, above its price. Expects: order,
-   product, offers (see offer_lines in order_page.py) and second_price. #}
+   product and offers (see offer_lines in order_page.py). #}
 {% if order.product == "second" and product.reports|length == 2 %}
 {% set first, second = product.reports %}
 <ul class="order-lines">
   <li><span>{{ first.title }}</span><strong>{{ offers.first_amount|rupees }}</strong></li>
-  <li><span>{{ second.title }} <small>Added for {{ second_price|rupees }}{% if second.price > second_price %}, {{ (second.price - second_price)|rupees }} less than alone ({{ second.price|rupees }}){% endif %}</small></span><strong>{{ second_price|rupees }}</strong></li>
+  <li><span>{{ second.title }} <small>Added for {{ offers.second_amount|rupees }}{% if second.price > offers.second_amount %}, {{ (second.price - offers.second_amount)|rupees }} less than alone ({{ second.price|rupees }}){% endif %}</small></span><strong>{{ offers.second_amount|rupees }}</strong></li>
 </ul>
 <form class="remove-second" method="post" action="{{ url_for('remove_second', token=order.token) }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <button class="button quiet" aria-label="Remove {{ second.title }} from this order">Remove {{ second.title }}</button>
 </form>
-<p class="hint">Removing it leaves {{ first.title }} alone, for {{ offers.first_amount|rupees }}.</p>
+<p class="hint">Removing it leaves {{ first.title }} alone, for {{ first.price|rupees }}.</p>
+{% if price_offer and order.amount == first.price + second.price %}
+<p class="hint">{{ price_offer.name }} until {{ price_offer.until }}. From {{ price_offer.over_on }} the two cost {{ (first.full_price + second.full_price)|rupees }}. This order keeps its price.</p>
+{% endif %}
 {% elif order.product == "upgrade" and offers.paid_before %}
-<p>All {{ bundle.count }} Reports cost {{ (order.amount + offers.paid_before)|rupees }}. You have already paid {{ offers.paid_before|rupees }} for the order this upgrade comes from, so the other {{ product.reports|length }} cost {{ order.amount|rupees }}.</p>
+<p>{{ bundle.title }} cost {{ (order.amount + offers.paid_before)|rupees }}. You have already paid {{ offers.paid_before|rupees }} for the order this upgrade comes from, so the other {{ product.reports|length }} cost {{ order.amount|rupees }}.</p>
 {% elif order.product == "any3" %}
 <ul class="order-lines">
   {% for kind in product.reports %}

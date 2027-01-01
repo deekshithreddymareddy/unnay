@@ -857,7 +857,7 @@ REPORT = ReportType(
                "ruler, and the Mudda dasha",
     calculate=calculate,
     build_text=build_text,
-    price=MAIN_PRICE,
+    full_price=MAIN_PRICE,
     method_label="Partly a modern method",
     method_note="Dashas, houses and the annual chart follow old books. The "
                 "scores, the Mudda dasha, and naming a month by the Sun's "

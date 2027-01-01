@@ -5,12 +5,37 @@ only once its page shows one, from reviews by its buyers (reviews.py).
 """
 
 from vama.brand import SITE_NAME
+from vama.price_offers import offer_today
 from vama.reports.base import ReportType
 
 from .reviews import MOST_STARS, Rating
 
 CONTEXT = "https://schema.org"
 BRAND = SITE_NAME
+# Google asks every shop for its shipping and returns. A report is a page and a
+# PDF: nothing is sent, and it costs nothing extra. It is there minutes after
+# the payment, and the refund policy promises it within a day. Once delivered it
+# cannot be returned; the same page says when the money comes back.
+DELIVERY = {
+    "@type": "OfferShippingDetails",
+    "shippingRate": {
+        "@type": "MonetaryAmount", "value": "0", "currency": "INR",
+    },
+    "shippingDestination": {
+        "@type": "DefinedRegion", "addressCountry": "IN",
+    },
+    "deliveryTime": {
+        "@type": "ShippingDeliveryTime",
+        "handlingTime": {
+            "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1,
+            "unitCode": "DAY",
+        },
+        "transitTime": {
+            "@type": "QuantitativeValue", "minValue": 0, "maxValue": 0,
+            "unitCode": "DAY",
+        },
+    },
+}
 
 
 def site_data(address: str) -> dict:
@@ -57,10 +82,10 @@ def faq_data(questions: list[dict]) -> dict:
 
 def product_data(
     kind: ReportType, page_url: str, picture_url: str, really_sold: bool,
-    rating: Rating = Rating(),
+    rating: Rating = Rating(), refund_url: str = "",
 ) -> dict:
-    """Takes a paid report, its page, picture and rating. Gives the product
-    facts.
+    """Takes a paid report, its page, picture, rating and the page of the
+    refund policy. Gives the product facts.
 
     really_sold is False while nothing is on sale or payments are only a
     test. Then the reviews are only tries, so there is no rating here.
@@ -68,6 +93,7 @@ def product_data(
     availability = "OutOfStock"
     if really_sold:
         availability = "InStock"
+    offer = offer_today()
     data = {
         "@context": CONTEXT,
         "@type": "Product",
@@ -83,8 +109,18 @@ def product_data(
             "priceCurrency": "INR",
             "availability": f"{CONTEXT}/{availability}",
             "url": page_url,
+            "shippingDetails": DELIVERY,
+            "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "IN",
+                "returnPolicyCategory":
+                    f"{CONTEXT}/MerchantReturnNotPermitted",
+                "merchantReturnLink": refund_url,
+            },
         },
     }
+    if offer is not None:
+        data["offers"]["priceValidUntil"] = offer.last_day.isoformat()
     if really_sold and rating.average:
         data["aggregateRating"] = {
             "@type": "AggregateRating", "ratingValue": rating.average,

@@ -2926,7 +2926,7 @@ REPORT = ReportType(
                "birth chart, the dasha periods and time windows",
     calculate=calculate,
     build_text=build_text,
-    price=MIDDLE_PRICE,
+    full_price=MIDDLE_PRICE,
     method_label="A separate tradition",
     method_note="Numerology is not part of Vedic astrology and is not proven "
                 "by science. It only adds up letters and digits. This report "

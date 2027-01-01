@@ -18,3 +18,8 @@
 
 /* The note on the order of someone who opened a gift. */
 .gift-note { margin: 0; }
+
+/* One report to give: its name and line on the left, its price on the right. */
+.priced span { flex: 1 1 auto; }
+.priced strong { font: 800 1.1rem/1.1 var(--display); white-space: nowrap; }
+.priced .before { display: block; margin-top: .2rem; }

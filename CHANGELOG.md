@@ -18,6 +18,16 @@ The first public version.
 - The kundli page of an adult up to 45 answers "When may I meet my spouse?" above
   the chart: the best half-year of the coming year, where, and the age for
   marriage. The same answers as in the free check and the two reports.
+- Every paid report costs ₹199, and all 13 together ₹1,999. The Year Ahead Report is
+  part of the set. Any 3 Reports is not offered while it saves nothing. An unpaid
+  order at an earlier, higher price offers today's price.
+- A New Year offer without a code: ₹99 a report and ₹999 for all 13, until 15
+  January 2027. Pages and orders show the price before it, its last day and the
+  price after it, and the prices go up by themselves. The next offer is one entry
+  in vama/price_offers.py.
+- Four paid reports stand with cover, price and button right after the birth form
+  of the first page and right after the first free answer of a kundli page.
+- The facts for search engines name the delivery and the returns of a report.
 - The form of "When will I find love?" asks one thing at a time: the date, then
   the time, then the place. Its button stands on the first screen of a phone,
   and an example shows what an answer looks like.

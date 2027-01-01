@@ -106,36 +106,48 @@ under it stand a few true lines on what the paid report holds for the same chart
   nakshatras, the 12 rashis and the nine mahadashas), each with its rule and source, and two
   pages on the checks Papasamyam and Dasa Sandhi
 
-**Twelve reports,** each as a page and a PDF. Each starts with a clear answer, then shows the
-reasons. The two marriage reports, timing and matching, come first. Each has a plain name that
-says what it is, and its own price:
+**Thirteen reports,** each as a page and a PDF, and each for ₹199
+(₹99 in the New Year offer until 15 January 2027). Each starts with a clear answer,
+then shows the reasons. Each has a plain name that says what it is:
 
-| Group | Reports and prices |
+| Group | Reports |
 |---|---|
-| Love & Marriage | Marriage Timing Report ₹499, Kundli Matching Report ₹599, Love or Arranged Marriage Report ₹299, Couple Compatibility Report ₹499 |
-| Career & Money | Career Report (5 Years) ₹699, Business or Job Report ₹399, Money and Wealth Report ₹699 |
-| Timing | Muhurat Report (Good Dates) ₹299 |
-| Self & Destiny | Kundli Yogas Report ₹399, Will I Settle Abroad? Report ₹499, Rahu Ketu Report ₹299, Numerology Report ₹399 |
+| Love & Marriage | Marriage Timing Report, Kundli Matching Report, Love or Arranged Marriage Report, Couple Compatibility Report |
+| Career & Money | Career Report (5 Years), Business or Job Report, Money and Wealth Report |
+| Timing | Year Ahead Report (Varshphal), Muhurat Report (Good Dates) |
+| Self & Destiny | Kundli Yogas Report, Will I Settle Abroad? Report, Rahu Ketu Report, Numerology Report |
 
-"All 12 Reports" cost ₹1,999 together. The pages work out the saving from the real prices
-(₹5,588 one by one, so ₹3,589 less). An order keeps the price it was made with.
+"All 13 Reports" cost ₹1,999 together (₹999 in the offer). The pages work out the saving from
+the real prices (₹2,587 one by one, so ₹588 less; ₹288 less in the offer). An order keeps the price it was made with; if an unpaid order
+is dearer than today's price, its page says so and offers a new order at today's price.
 
-**The Year Ahead Report (Varshphal) (₹499)** stands beside the twelve and is sold on its own: the
-next twelve months of love, work and money on one map, and the varshphal, which is the chart of the
-person's own year with its ruler, its Muntha and its short periods (`vama/varshphal.py`). It is not part of All 12, Any 3 or the second report
-at checkout (`SEPARATE_REPORTS` in `vama/reports/__init__.py`).
+Four of the reports stand with their covers and buttons right after the birth form of the first
+page, and right after the first free answer of a kundli page (`_shelf.html`; `SHELF` in
+`vama_web/catalogue.py`). All of them stand further down on both pages.
+
+The Year Ahead Report shows the next twelve months of love, work and money on one map, and the
+varshphal, which is the chart of the person's own year with its ruler, its Muntha and its short
+periods (`vama/varshphal.py`).
 
 The Will I Settle Abroad? Report (`places`) reads the signs and the dates from the Vedic chart. Its
 city map is astrocartography, a modern Western technique. Numerology is a tradition of its own.
 The pages say so. There are no reports about health, death, children, loyalty or investments.
 
+**A price offer for some days** is one entry in `OFFERS` in `vama/price_offers.py`: its name, its
+first and last day, the price of a report and of all 13. Everybody gets it without a code. On the
+day after the last one the normal prices come back by themselves, ten minutes after midnight in
+India, on every page, in new orders and in what PayU is asked for. The pages show the lowest price
+of the 30 days before the offer, which the E-Commerce Rules ask for since 1 January 2027, the last
+day and the price after it. After a change run `python -m pytest tests/test_price_offers.py`: it
+refuses an offer that is not lower than that earlier price, such as the same one again a week later.
+
 **Other ways to buy,** with every price in `vama_web/offers.py`:
 
 | Offer | Page | Price |
 |---|---|---|
-| Any 3 Reports | `/kundli/<token>/any-3`, from a card on the kundli page | ₹999, or the sum of the three if that is less |
-| One more report | an optional box on the order page of one report | ₹299 |
-| The rest of All 12 | the finished order page and the order email, no deadline | ₹1,999 minus what was paid for that order |
+| Any 3 Reports | `/kundli/<token>/any-3`, from a card on the kundli page | not on offer now: three single reports cost ₹597 (₹297 in the offer), less than its price of ₹999 (`AnyThree.is_offered`) |
+| One more report | an optional box on the order page of one report | what it costs alone, in the same payment |
+| The rest of all 13 | the finished order page and the order email | the price of all 13 on that day minus what was paid for that order |
 | A gift | `/gift`: the receiver enters their own birth details | the same prices as for yourself |
 | Report packs for astrologers and marriage bureaus | `/packs`, linked from the footer | 25 reports ₹999, 100 reports ₹2,999, 50 Kundli Matching reports ₹2,499; at most 2 reports about the same person per pack |
 
@@ -488,7 +500,7 @@ advice, promises or frightening words.
 | Folder or file | What it holds |
 |---|---|
 | `vama/` | Chart, dasha, panchang, D9, D10, yogas and the free answers |
-| `vama/reports/` | The twelve reports, and the Year Ahead Report (`year.py`) |
+| `vama/reports/` | The thirteen paid reports |
 | `vama/meanings/` | The tables of meanings that all reports share |
 | `vama_web/` | Pages, forms, orders and payments |
 | `vama_web/exports/` | The PDF files and the chart picture |

@@ -40,8 +40,8 @@ from .bundle import BUNDLE, rupees_text, single_prices_text
 from .button_addresses import add_button_addresses
 from .cache_headers import add_static_versions, page_rule, static_rule
 from .catalogue import (
-    ALSO_NEEDS, FREE_TOOLS, how_it_works, reasons_to_trust, report_cards,
-    topic_buttons,
+    ALSO_NEEDS, FREE_TOOLS, SHELF, SHELF_AFTER_MEETING, SHELF_OTHERWISE,
+    how_it_works, reasons_to_trust, report_cards, shelf_cards, topic_buttons,
 )
 from .chart_checks import add_chart_checks
 from .cleanup import KEEP_DAYS, LOG_DAYS, UNPAID_DAYS, add_cleanup
@@ -336,6 +336,7 @@ def create_app(config: dict | None = None) -> Flask:
             months=list(calendar.month_name)[1:],
             wheel=wheel_points(200, 180),
             wanted=find_product(request.values.get("report", "")),
+            shelf=shelf_cards(EVERY_REPORT, SHELF),
             new_year=new_year_block(day_in_india(now)),
             love_season=is_love_season(day_in_india(now)),
             wedding_season=wedding_season(
@@ -417,11 +418,13 @@ def create_app(config: dict | None = None) -> Flask:
         adult = is_old_enough(chart, now)
         offer = payments is not None and adult
         found = found_for(birth, now) if has_lines(chart, now) else None
+        meeting = found.meeting if found else None
+        shelf = SHELF_AFTER_MEETING if meeting else SHELF_OTHERWISE
         return render_template(
             "kundli.html", token=token, birth=birth, offer=offer, adult=adult,
             found=found.lines if found else {},
             asked=found.answers if found else [],
-            meeting=found.meeting if found else None,
+            meeting=meeting, shelf=shelf_cards(EVERY_REPORT, shelf),
             kinds={kind.id: kind for kind in EVERY_REPORT},
             **kundli_view(chart, now),
         )
@@ -441,6 +444,7 @@ def create_app(config: dict | None = None) -> Flask:
             kind, address + url_for("sample_report", report_id=kind.id),
             address + picture, really_sold,
             app.extensions["reviews"].rating(kind.id),
+            address + url_for("refund_policy"),
         )
         return render_template(
             "sample_report.html", report=report, kind=kind,

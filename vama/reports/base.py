@@ -21,6 +21,7 @@ from typing import Callable, Protocol
 from ..chart import Chart
 from ..chart_rules import LIFE_AREAS
 from ..planet_rules import start_with_the, with_the
+from ..price_offers import price_before_today, price_today
 from ..spouse_timing import HORIZON_MONTHS, WINDOW_MONTHS, Month, ordinal
 from .checks import count_words, find_problems, tidy_text
 
@@ -45,15 +46,17 @@ MINIMUM_AGE = 18  # for every paid report, as the terms page says
 # woman can from MINIMUM_AGE. Checked on 30 December 2026: a bill of 2021 for
 # one age for both never became law.
 GROOM_AGE = 21
-# The prices of a single report, in paise. The owner asked on 29 December 2026
-# to set them from what the big astrology sites charge (see "Prices from the
-# big sites" in DECISIONS.md, with every rival price). Each report names its
-# own. An order keeps the amount it was made with.
-WORK_PRICE = 69900  # career and money, the dearest topics everywhere
-MATCHING_PRICE = 59900  # two charts, bought by families
-MAIN_PRICE = 49900  # the big questions people ask most
-MIDDLE_PRICE = 39900  # a narrower question
-SHORT_PRICE = 29900  # the lowest price, for a careful first buyer
+# The normal prices of a single report, in paise. An offer with a last day can
+# lower them for some days: see vama/price_offers.py. On 1 January 2027 the
+# owner set one price for every report (see "One price for every report" in
+# DECISIONS.md). Each report still names its group, so that the groups can
+# differ again. An order keeps the amount it was made with.
+REPORT_PRICE = 19900
+WORK_PRICE = REPORT_PRICE  # career and money, the dearest topics everywhere
+MATCHING_PRICE = REPORT_PRICE  # two charts, bought by families
+MAIN_PRICE = REPORT_PRICE  # the big questions people ask most
+MIDDLE_PRICE = REPORT_PRICE  # a narrower question
+SHORT_PRICE = REPORT_PRICE  # short reports, for a careful first buyer
 MINIMUM_WORDS = 5000  # in every new report
 MINIMUM_GRAPHICS = 12  # with the birth charts
 MINIMUM_PAGES = 30  # of the PDF, with the cover
@@ -164,7 +167,7 @@ class ReportType:
     # Takes the chart and the time. A report with needs also takes the details.
     calculate: Callable[..., dict]
     build_text: Callable[[dict], dict]
-    price: int  # paise: one of the prices above, such as MAIN_PRICE
+    full_price: int  # paise: one of the prices above, such as MAIN_PRICE
     # Shown on the card, the order page and the report, if there is one.
     method_label: str = ""
     method_note: str = ""
@@ -200,6 +203,17 @@ class ReportType:
     # they must never be put into a section with rewrite=True, so they never
     # reach the AI service.
     asks: tuple[str, ...] = ()
+
+    @property
+    def price(self) -> int:
+        """What it costs today, in paise: full_price, or less in an offer."""
+        return price_today(self.id, self.full_price)
+
+    @property
+    def price_before(self) -> int:
+        """Its lowest price in the 30 days before today's offer, in paise, or
+        0 if there is no offer today."""
+        return price_before_today(self.id, self.full_price)
 
 
 @dataclass(frozen=True)

@@ -46,7 +46,8 @@ from .info_pages import site_address
 from .mailer import MailError, read_address
 from .manual_pay_page import add_manual_payments
 from .offers import (
-    ANY_THREE_ID, any_three_basket, card_basket, product_as_sold, read_picks,
+    ANY_THREE, ANY_THREE_ID, any_three_basket, card_basket, product_as_sold,
+    read_picks,
 )
 from .offers_page import (
     add_offers, show_pick_page, too_young_page, upgrade_for,
@@ -132,7 +133,7 @@ def add_shop(app: Flask, charts: ChartStore) -> None:
     def order_page(order: Order, status: int = 200, **details):
         """Takes an order. Gives its page. The details are in order_page.py.
 
-        A finished order also shows the upgrade to All 12 Reports, and an
+        A finished order also shows the upgrade to all reports, and an
         unpaid order of one report the form for a pack code. The own orders
         of a gift and of a pack have pages of their own (gifts_page.py,
         packs_page.py).
@@ -289,11 +290,12 @@ def add_shop(app: Flask, charts: ChartStore) -> None:
         birth = charts.get(kundli)
         wanted = request.form.get("report", "")
         basket = card_basket(wanted)
-        if birth is None or (basket is None and wanted != ANY_THREE_ID):
+        picks_three = wanted == ANY_THREE_ID and ANY_THREE.is_offered
+        if birth is None or (basket is None and not picks_three):
             abort(404)
         if not is_old_enough(chart_from_birth(birth), now()):
             return too_young_page()
-        if wanted == ANY_THREE_ID:
+        if picks_three:
             picked = request.form.getlist("pick")
             kinds, error = read_picks(picked)
             if error:
@@ -580,7 +582,7 @@ def add_shop(app: Flask, charts: ChartStore) -> None:
 
 def payment_description(order: Order) -> str:
     """Takes an order. Gives what the payment company shows for it, such as
-    "All 12 Reports" or "Gift: Spouse Timing Report"."""
+    "All 13 Reports" or "Gift: Spouse Timing Report"."""
     # An old bundle is paid with its own name, such as "All 5 reports".
     product = product_as_sold(order.product, order.report_ids, order.amount)
     if order.is_gift:
@@ -601,7 +603,7 @@ def order_mail_text(app: Flask, orders: OrderStore, order: Order) -> str:
     """Takes an order. Gives the text of the email with its link.
 
     A gift adds its link and code, a pack its code and credits, and a
-    finished order the upgrade to All 12 Reports.
+    finished order the upgrade to all reports.
     """
     text = (
         f"{payment_description(order)}\n"

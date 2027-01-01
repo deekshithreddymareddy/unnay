@@ -5153,7 +5153,7 @@ REPORT = ReportType(
                "score of each month",
     calculate=calculate,
     build_text=build_text,
-    price=MATCHING_PRICE,
+    full_price=MATCHING_PRICE,
     method_label="A traditional summary",
     method_note=f"{SUMMARY_SENTENCE} The points follow Muhurta Chintamani and "
                 "its commentaries. Joining the timing of two charts is a "

@@ -2856,7 +2856,7 @@ REPORT = ReportType(
                "the months",
     calculate=calculate,
     build_text=build_text,
-    price=SHORT_PRICE,
+    full_price=SHORT_PRICE,
     method_label="Partly a modern reading",
     method_note="Places, dashas and Atmakaraka follow the old books. Reading "
                 "Ketu as what comes easily and Rahu as what you are learning, "

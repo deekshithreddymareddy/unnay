@@ -26,6 +26,7 @@ DEFAULT_LIMITS = {
     # The offers make new orders too (offers_page.py).
     "add_second": 150,
     "remove_second": 150,
+    "order_at_price_today": 150,
     "upgrade": 150,
     # Gifts (gifts_page.py): buying one makes an order, and a gift code
     # must not be found by trying many.

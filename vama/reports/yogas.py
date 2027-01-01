@@ -3594,5 +3594,5 @@ REPORT = ReportType(
     ),
     calculate=calculate,
     build_text=build_text,
-    price=MIDDLE_PRICE,
+    full_price=MIDDLE_PRICE,
 )
