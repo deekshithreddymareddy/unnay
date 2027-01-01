@@ -23,11 +23,11 @@ from vama.reports.career import (
     LATER_FROM, MONTHS, NEXT_MONTHS, PLANS, STRETCH_REASON, YEARS, house_list,
 )
 from vama.reports.career_service import NUMBERS
-from vama.spouse_timing import Month
 
 from .ask_chart import lord_answer
 from .birth_form import BirthForm
 from .free_tools import form_parts, listing, months
+from .half_years import half_year
 from .in_report import lines_for
 from .places import PlaceIndex
 from .work_checks import CAREER_ID, read_worker
@@ -42,12 +42,6 @@ JUPITER_START = "Jupiter in the "
 SUB_PERIOD_IN_FIVE_YEARS = 72
 SUB_PERIOD_IN_ONE_YEAR = 34
 ANY_IN_ONE_YEAR = 91
-
-
-def half_year(month: Month) -> str:
-    """Takes a month. Gives "first half of 2027" or "second half of 2027"."""
-    name = "first" if month.month <= 6 else "second"
-    return f"{name} half of {month.year}"
 
 
 def window_end(facts: dict, window: dict) -> str:

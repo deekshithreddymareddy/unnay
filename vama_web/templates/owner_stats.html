@@ -143,17 +143,20 @@
   {% if free_pages %}
   <div class="owner-table wide" role="region" aria-label="Free pages, scrolls sideways on a small screen" tabindex="0">
     <table>
-      <thead><tr><th scope="col">Page</th><th scope="col" class="number">Opened</th><th scope="col" class="number">Answers shown</th><th scope="col" class="number">Order pages from it</th></tr></thead>
+      <thead><tr><th scope="col">Page</th><th scope="col" class="number">Opened</th><th scope="col" class="number">Forms begun</th><th scope="col" class="number">Answers shown</th><th scope="col" class="number">Order pages from it</th></tr></thead>
       <tbody>
         {% for line in free_pages %}
-        <tr><th scope="row">{{ line.label }}</th><td class="number">{{ line.opened }}</td>{% for number in (line.answers, line.orders) %}<td class="number">{{ "-" if number is none else number }}</td>{% endfor %}</tr>
+        <tr><th scope="row">{{ line.label }}</th><td class="number">{{ line.opened }}</td>{% for number in (line.begun, line.answers, line.orders) %}<td class="number">{{ "-" if number is none else number }}</td>{% endfor %}</tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
-  <p class="hint">Many opened pages with few answers mean that people leave at the form. Many answers with few order pages mean that the answer does not make them want the report. An order made later, from a kundli or a sample, is not counted here.</p>
+  <p class="hint">Many opened pages with few forms begun mean that people leave without typing anything. Many forms begun with few answers mean that they leave in the middle of the form. Many answers with few order pages mean that the answer does not make them want the report. An order made later, from a kundli or a sample, is not counted here.</p>
   {% else %}
   <p>No free page was opened in these days.</p>
+  {% endif %}
+  {% if mistakes %}
+  <p><strong>Birth forms that came back, by the part that was wrong:</strong> {{ mistakes }}.</p>
   {% endif %}
 </section>
 

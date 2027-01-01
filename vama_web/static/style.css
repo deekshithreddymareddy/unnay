@@ -610,6 +610,12 @@ input.unseen { position: absolute; opacity: 0; width: 1px; height: 1px; min-heig
 /* Each half of "X to Y" stays on one line if it fits. A longer one, such as
    "Wednesday, 20 January 2027" on a phone, wraps inside the box. */
 .dates span { display: inline-block; max-width: 100%; }
+/* The first answer on the kundli page. */
+.meet-first h2 { font: 600 1.25rem/1.25 var(--display); }
+.meet-first dl { display: grid; gap: .35rem; margin: .3rem 0; }
+.meet-first dl div { display: grid; grid-template-columns: 7.75rem minmax(0, 1fr); gap: .75rem; }
+.meet-first dt { font-weight: 600; }
+.meet-first dd { margin: 0; }
 .timeline { display: block; width: 100%; height: 2rem; margin-top: .4rem; }
 .year-marks { display: block; width: 100%; height: 1.15rem; margin-top: -.4rem; overflow: visible; }
 .year-marks line { stroke: var(--ink); stroke-width: 1; }

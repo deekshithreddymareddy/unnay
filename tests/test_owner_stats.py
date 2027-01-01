@@ -294,6 +294,7 @@ def test_the_page_adds_up_steps_and_sales(shop):
     assert short.pop("Visitors who") == ["Everybody", "PRIYA Priya, Instagram"]
     assert short == {
         "Came to the site": ["1", "1"],
+        "Began a birth form": ["0", "0"],
         "Read a free answer or kundli": ["2", "2"],
         "Opened an order page": ["5", "5"], "Paid": ["3", "3"],
         "Money": [taken, taken],
@@ -392,9 +393,61 @@ def test_the_page_shows_which_free_pages_bring_orders(shop):
     free = table(stats(shop).text, "free-title")
     del free["Page"]
     assert free == {
-        "When will I get married?": ["2", "1", "1"],
-        "Learning pages": ["1", "-", "-"],
+        "When will I get married?": ["2", "0", "1", "1"],
+        "Learning pages": ["1", "-", "-", "-"],
     }
+
+
+def test_the_page_shows_who_began_a_form(shop):
+    """form.js tells it once per page, with the path and the link's code, and
+    never what was typed. Of 72 people from our ad nobody sent the form, and
+    the numbers could not say whether one of them had begun it."""
+    love = "/when-will-i-find-love"
+
+    def begin(path, address="49.37.10.20", **headers):
+        return shop.client.post(
+            "/form-begun", data={"path": path, "ref": "PRIYA"},
+            headers={**BROWSER, **headers},
+            environ_base={"REMOTE_ADDR": address})
+
+    for path in (love, "/", "/no-such-page", "/owner/stats", "/static/x.js",
+                 "", "https://example.com/"):
+        answer = begin(path)
+        assert (answer.status_code, answer.text) == (204, ""), path
+    begin(love, **{"User-Agent": "Googlebot/2.1"})
+    begin(love, address="173.252.70.12")  # one of Meta's computers
+    # A new visitor, without the cookie of the first one.
+    FlaskClient(shop.app).get(love + "?ref=PRIYA", headers=BROWSER)
+
+    page = stats(shop).text
+    assert table(page, "short-title")["Began a birth form"] == ["2", "2"]
+    assert table(page, "free-title")["When will I find love?"] == [
+        "1", "1", "0", "0"]
+    assert "how many people began to fill in a birth form" in (
+        shop.page("/privacy"))
+
+
+def test_the_page_shows_which_part_of_a_form_was_wrong(shop):
+    """Two people from our ad sent the form again and again, and the numbers
+    could not say where they were stuck. Only the part is counted."""
+    assert "came back" not in stats(shop).text
+    for wrong in ({"place": "", "place_text": "Nowhereville"}, {"ampm": ""},
+                  {"place": "", "month": ""}):
+        shop.client.post("/kundli", data=BIRTH | wrong, headers=BROWSER)
+    shop.client.post("/when-will-i-marry", data=BIRTH | {"ampm": ""},
+                     headers=BROWSER)
+    # Right forms, a robot and a computer of Meta add nothing.
+    shop.client.post("/kundli", data=BIRTH, headers=BROWSER)
+    shop.client.post("/kundli", data=BIRTH | {"day": ""},
+                     headers={"User-Agent": "Googlebot/2.1"})
+    shop.client.post("/kundli", data=BIRTH | {"day": ""}, headers=BROWSER,
+                     environ_base={"REMOTE_ADDR": "173.252.70.12"})
+
+    assert {key[1]: number for key, number in counted(shop).items()
+            if key[0] == "mistake"} == {"place": 2, "time": 2, "date": 1}
+    page = stats(shop).text
+    assert "the part that was wrong:</strong> place 2, time 2, date 1." in page
+    assert "Nowhereville" not in page
 
 
 def test_free_pages_alone_make_no_line_by_day(shop):

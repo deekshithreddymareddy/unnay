@@ -12,6 +12,12 @@ The first public version.
   than the screen when a phone is set to large letters.
 - A buyer inside the Instagram or Facebook app reads what to do if a UPI app
   does not open from there.
+- The owner's page shows how many people began a birth form, so that a page which
+  nobody touches can be told from a form that people give up, and which part of
+  the birth form comes back as wrong. Only numbers per day are kept.
+- The kundli page of an adult up to 45 answers "When may I meet my spouse?" above
+  the chart: the best half-year of the coming year, where, and the age for
+  marriage. The same answers as in the free check and the two reports.
 - The form of "When will I find love?" asks one thing at a time: the date, then
   the time, then the place. Its button stands on the first screen of a phone,
   and an example shows what an answer looks like.

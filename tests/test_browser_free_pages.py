@@ -139,6 +139,9 @@ def test_the_love_form_asks_one_thing_at_a_time(open_home):  # noqa: F811
     assert not form.locator("[name=hour]").is_visible()
     assert not send.is_visible()
 
+    told = []
+    page.on("request", lambda sent: told.append(sent.post_data)
+            if sent.url.endswith("/form-begun") else None)
     page.fill("[name=day]", "3")
     go_on.click()
     assert "day, month and year" in form.locator("#date-error").inner_text()
@@ -158,6 +161,9 @@ def test_the_love_form_asks_one_thing_at_a_time(open_home):  # noqa: F811
     assert send.is_visible() and not go_on.is_visible()
     assert form.locator("[name=day]").is_visible()  # can still be changed
 
+    # The daily totals learn once that somebody began, and not what was typed.
+    assert len(told) == 1 and "find-love" in told[0]
+    assert "1998" not in told[0] and "day" not in told[0]
     page.type("#place-text", "Hyder")
     page.locator("#place-list li").first.click()
     with page.expect_navigation():

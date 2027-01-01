@@ -88,6 +88,18 @@
     }
   };
 
+  // Once, when somebody begins to type: the daily totals count how many begin
+  // a birth form (counts.py). What is typed is not sent.
+  const tellBegin = () => {
+    const body = new URLSearchParams({ path: location.pathname });
+    ["csrf_token", "ref"].forEach((name) => {
+      const field = form.elements[name];
+      if (field) body.set(name, field.value);
+    });
+    fetch("/form-begun", { method: "POST", body, keepalive: true }).catch(() => {});
+  };
+
+  form.addEventListener("input", tellBegin, { once: true });
   form.addEventListener("input", onEdit);
   form.addEventListener("change", onEdit);
 })();

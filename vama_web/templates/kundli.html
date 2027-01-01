@@ -57,6 +57,10 @@
   {% endif %}
 </section>
 
+{% if meeting %}
+{% include "_meet_first.html" %}
+{% endif %}
+
 {# One switch for all charts: every part with a chart comes after its inputs. #}
 <div class="kundli-parts" id="charts">
   <input type="radio" name="style" id="style-north" checked>

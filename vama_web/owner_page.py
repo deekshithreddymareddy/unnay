@@ -33,9 +33,10 @@ from vama.reports import find_report
 from .arrivals import SOURCES
 from .bundle import BUNDLE, BUNDLE_ID
 from .counts import (
-    ARRIVAL, EVENTS, FREE_PAGES, GIFT_PREFIX, INDIA, KUNDLI, ORDER, ORDER_EVENTS,
-    PAGE, PAGE_EVENTS, PAGE_ORDER, PAYMENT_DONE, PAYMENT_STARTED, RESULT,
-    CountRow, CountStore, add_counts, india_day, product_key,
+    ARRIVAL, BEGUN, EVENTS, FORM_PARTS, FREE_PAGES, GIFT_PREFIX, INDIA,
+    KUNDLI, MISTAKE, ORDER, ORDER_EVENTS, PAGE, PAGE_EVENTS, PAGE_ORDER,
+    PAYMENT_DONE, PAYMENT_STARTED, RESULT, CountRow, CountStore, add_counts,
+    india_day, product_key,
 )
 from .info_pages import site_address
 from .offers import ANY_THREE_ID, SECOND_ID, UPGRADE_ID, find_pack
@@ -227,9 +228,9 @@ def by_product(rows: list[CountRow], sales: list[Sale]) -> list[dict]:
 
 def by_free_page(rows: list[CountRow]) -> list[dict]:
     """Takes the count rows of the period. Gives one line per free page that
-    was used: opened, answers shown and orders made from the answer. The last
-    two are None where a page has no answer or no button to an order. The
-    most opened page first."""
+    was used: opened, forms begun, answers shown and orders made from the
+    answer. The last three are None where a page has no answer or no button to
+    an order. The most opened page first."""
     totals: dict[str, Counter] = {}
     for row in rows:
         if row.event in PAGE_EVENTS:
@@ -240,11 +241,24 @@ def by_free_page(rows: list[CountRow]) -> list[dict]:
             counted = totals[page.name]
             lines.append({
                 "label": page.label, "opened": counted[PAGE],
+                "begun": counted[BEGUN] if page.answer else None,
                 "answers": counted[RESULT] if page.answer else None,
                 "orders": counted[PAGE_ORDER] if page.sells else None,
             })
     lines.sort(key=lambda line: -line["opened"])
     return lines
+
+
+def mistakes_text(rows: list[CountRow]) -> str:
+    """Takes the count rows of the period. Gives the parts of the birth forms
+    that were wrong, such as "place 5, time 2", or "". The most first."""
+    wrong: Counter = Counter()
+    for row in rows:
+        if row.event == MISTAKE:
+            wrong[row.product] += row.count
+    return ", ".join(
+        f"{FORM_PARTS[part]} {number}" for part, number in wrong.most_common()
+    )
 
 
 def by_source(rows: list[CountRow]) -> list[dict]:
@@ -319,6 +333,7 @@ def by_referral(
             "open": bool(referral and referral.is_open),
             "link": f"{address}/?{REF_FIELD}={code}",
             "visits": counted[ARRIVAL],
+            "begun": counted[BEGUN],
             "kundli": counted[KUNDLI],
             "answers": counted[RESULT],
             "orders": counted[ORDER],
@@ -341,7 +356,8 @@ def in_short(
     totals = step_totals(rows)
     sold = [sale for sale in period if is_money(sale)]
     everybody = {
-        "visits": totals[ARRIVAL], "kundli": totals[KUNDLI],
+        "visits": totals[ARRIVAL], "begun": totals[BEGUN],
+        "kundli": totals[KUNDLI],
         "answers": totals[RESULT], "orders": totals[ORDER],
         "sold": len(sold), "money": sum(sale.amount for sale in sold),
     }
@@ -350,6 +366,7 @@ def in_short(
     columns = [everybody, *used[:LINKS_IN_SHORT]]
     steps = (
         ("Came to the site", lambda line: line["visits"]),
+        ("Began a birth form", lambda line: line["begun"]),
         ("Read a free answer or kundli",
          lambda line: line["answers"] + line["kundli"]),
         ("Opened an order page", lambda line: line["orders"]),
@@ -406,6 +423,7 @@ def add_owner_pages(
             products=by_product(rows, period),
             free_pages=by_free_page(rows),
             sources=by_source(rows),
+            mistakes=mistakes_text(rows),
             money=money_lines(period, ever),
             failures=orders.failures_since(
                 # In UTC, as the times in the database.

@@ -19,6 +19,7 @@ from vama.reports.spouse import sooner_month, sooner_rivals
 
 from .ask_chart import answers
 from .in_report import many
+from .meeting import is_asked_first, meeting_answer
 from .saved_charts import chart_from_birth
 
 # The reports whose facts need only the birth details. The report about places
@@ -191,6 +192,7 @@ class Found:
 
     lines: dict[str, str]  # report id: its line, left out if there is none
     answers: list[dict]  # see answers() in ask_chart.py
+    meeting: dict | None  # see meeting_answer() in meeting.py
 
 
 @lru_cache(maxsize=256)
@@ -222,7 +224,12 @@ def read_reports(local_time: str, latitude: float, longitude: float, tz: str,
         "year": year_line(facts["year"]),
     }
     lines = {name: line for name, line in lines.items() if line}
-    return Found(lines, answers(chart, facts, lines))
+    meeting = None
+    if is_asked_first(chart, hour):
+        meeting = meeting_answer(
+            facts["love"], spouse_ages(chart, facts["spouse"])
+        )
+    return Found(lines, answers(chart, facts, lines), meeting)
 
 
 def found_for(birth: dict, now: datetime) -> Found:

@@ -46,6 +46,7 @@ from .catalogue import (
 from .chart_checks import add_chart_checks
 from .cleanup import KEEP_DAYS, LOG_DAYS, UNPAID_DAYS, add_cleanup
 from .compress import pack_page, pack_static_file
+from .counts import note_mistakes
 from .csrf import add_csrf_protection
 from .daily_rashifal import add_daily_rashifal
 from .dasha_page import add_dasha_page
@@ -302,6 +303,7 @@ def create_app(config: dict | None = None) -> Flask:
         if form:
             values = form.values
             errors = form.errors
+            note_mistakes(errors)
             choices = form.choices
             clock_choices = form.clock_choices
         ai_writes = not app.config["WRITER"].is_sample
@@ -419,6 +421,7 @@ def create_app(config: dict | None = None) -> Flask:
             "kundli.html", token=token, birth=birth, offer=offer, adult=adult,
             found=found.lines if found else {},
             asked=found.answers if found else [],
+            meeting=found.meeting if found else None,
             kinds={kind.id: kind for kind in EVERY_REPORT},
             **kundli_view(chart, now),
         )

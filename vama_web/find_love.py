@@ -11,7 +11,6 @@ The page promises nobody a partner and tells nobody to wait. As with the tools
 in free_tools.py, nothing typed here is saved.
 """
 
-from collections import Counter
 from datetime import date, datetime
 
 from flask import Flask, render_template, request, url_for
@@ -22,10 +21,7 @@ from vama.planet_rules import join_words
 from vama.reports import find_report
 from vama.reports.base import with_the
 from vama.reports.love import leading_path
-from vama.reports.timing_words import (
-    NEXT_MONTHS, SUPPORTIVE, best_months_of_year,
-)
-from vama.reports.topics.love import SETTINGS
+from vama.reports.timing_words import NEXT_MONTHS, SUPPORTIVE
 from vama.spouse_timing import Month
 from vama.topic_timing import Stretch
 
@@ -33,9 +29,9 @@ from .birth_form import BirthForm
 from .file_cache import day_in_india
 from .found import has_lines
 from .free_tools import LOVE_ID, form_parts, listing, months, read_adult
+from .half_years import half_year, nearest
 from .in_report import lines_of
-from .job_timing import half_year
-from .my_year import halves_text
+from .meeting import places_to_meet
 from .parents_agree import AGES
 from .places import PlaceIndex
 
@@ -68,30 +64,6 @@ def strongest(best: Stretch) -> str:
     return f"from the {half_year(best.start)}"
 
 
-def nearest(line: list) -> dict:
-    """Takes the months of a line. Gives how many of the next twelve have more
-    support than the rest, in which half-year they lie, and the half-year with
-    most of them, or all that share the first place."""
-    found = [item.month for item in best_months_of_year(line[:NEXT_MONTHS])]
-    if not found:
-        return {
-            "count": 0, "best": "",
-            "text": "The next twelve months are alike for it, so any of them "
-                    "is as good as the others.",
-        }
-    verb = "has" if len(found) == 1 else "have"
-    halves = Counter(f"the {half_year(month)}" for month in found)
-    most = max(halves.values())
-    return {
-        "count": len(found),
-        "best": join_words(
-            [name for name, count in halves.items() if count == most]
-        ),
-        "text": f"Of the next twelve months, {len(found)} {verb} more "
-                f"support than the rest. {halves_text(found)}",
-    }
-
-
 def leader(paths: dict) -> str:
     """Takes both lines of the report. Says which way of meeting has more
     support in the next twelve months."""
@@ -108,21 +80,6 @@ def leader(paths: dict) -> str:
         if counts[name]:
             parts.append(f"{words} {counts[name]}")
     return f"Of the next twelve months, {join_words(parts)}."
-
-
-def places_to_meet(facts: dict) -> list[dict]:
-    """Takes the facts of the report. Gives the ways to meet that share the
-    first place."""
-    settings = facts["meeting"]["settings"]
-    found = []
-    for setting in settings:
-        if setting["points"] == settings[0]["points"]:
-            words = SETTINGS[setting["house"]]
-            found.append({
-                "title": words.title, "means": words.means,
-                "helps": words.helps,
-            })
-    return found
 
 
 def love_answer(chart: Chart, now: datetime) -> dict:

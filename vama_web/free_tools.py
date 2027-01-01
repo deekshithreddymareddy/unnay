@@ -31,6 +31,7 @@ from vama.reports.love import (
 )
 
 from .birth_form import FIELDS, BirthForm, read_form
+from .counts import note_mistakes
 from .in_report import lines_for
 from .info_pages import site_address
 from .places import PlaceIndex
@@ -227,6 +228,7 @@ def form_parts(form: BirthForm | None) -> dict:
     if form is None:
         return {"values": {}, "errors": {}, "choices": [],
                 "clock_choices": []}
+    note_mistakes(form.errors)
     return {
         "values": dict(form.values), "errors": form.errors,
         "choices": form.choices, "clock_choices": form.clock_choices,

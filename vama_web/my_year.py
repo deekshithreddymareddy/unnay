@@ -22,14 +22,13 @@ from vama.reports.base import MINIMUM_AGE
 from vama.reports.book import area, capital
 from vama.reports.year import SIDES, YEAR_MONTHS, dates_of
 from vama.reports.year_saturn import answer_text, cycle_line
-from vama.spouse_timing import Month
 
 from .birth_form import BirthForm
 from .file_cache import day_in_india
 from .found import OLDEST_AGE, has_lines
 from .free_tools import form_parts, listing, months, read_adult
+from .half_years import halves_text
 from .in_report import lines_for, many
-from .job_timing import half_year
 from .places import PlaceIndex
 from .star_tools import first_year
 
@@ -49,22 +48,6 @@ QUIET_WORDS = {
     "work": "It suits learning, order and finishing what lies open.",
     "money": "It suits counting, sorting and saving.",
 }
-
-
-def halves_text(stronger: list[Month]) -> str:
-    """Takes the stronger months of a side. Says how many of them lie in
-    which half-year, without naming a month."""
-    halves = {}
-    for month in stronger:
-        name = f"the {half_year(month)}"
-        halves[name] = halves.get(name, 0) + 1
-    if len(halves) == 1:
-        name = next(iter(halves))
-        if len(stronger) == 1:
-            return f"It lies in {name}."
-        return f"{'Both' if len(stronger) == 2 else 'All'} lie in {name}."
-    parts = [f"{count} in {name}" for name, count in halves.items()]
-    return f"You find {join_words(parts)}."
 
 
 def side_view(side: dict, name: str) -> dict:

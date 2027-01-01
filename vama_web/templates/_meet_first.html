@@ -1,0 +1,28 @@
+{# "When may I meet my spouse?" above the chart. Expects meeting (see
+   meeting.py), kinds (the paid reports by id) and offer. #}
+{% set kind = kinds.love %}
+<section class="window meet-first" id="meet" aria-labelledby="meet-title">
+  <h2 id="meet-title">When may I meet my spouse?</h2>
+  {% if meeting.own %}
+  <p class="dates">{{ meeting.own[0]|upper }}{{ meeting.own[1:] }}</p>
+  <p>Your best time in the coming year to meet someone by yourself.</p>
+  {% else %}
+  <p class="dates">Any time in the coming year</p>
+  <p>For meeting someone by yourself, the next twelve months are alike in your chart.</p>
+  {% endif %}
+  <dl>
+    {% if meeting.family %}
+    <div><dt>By introduction</dt><dd>{% if meeting.family == meeting.own %}The same time{% else %}{{ meeting.family[0]|upper }}{{ meeting.family[1:] }}{% endif %}</dd></div>
+    {% endif %}
+    <div><dt>Where</dt><dd>{{ meeting.where }}</dd></div>
+    <div><dt>For marriage</dt><dd>{{ meeting.ages }}</dd></div>
+  </dl>
+  <p class="hint">Free, from your own planets. A tendency, not a promise. <a href="#ask">More free answers</a></p>
+  <p class="deeper"><span>Optional, paid: the months by name.</span>
+    {% if offer %}
+    <a href="#report-{{ kind.id }}">{{ kind.title }}, {{ kind.price|rupees }}</a>
+    {% else %}
+    <a href="{{ url_for('sample_report', report_id=kind.id) }}">{{ kind.title }}: read a sample</a>
+    {% endif %}
+  </p>
+</section>

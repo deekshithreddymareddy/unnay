@@ -168,8 +168,8 @@ def test_the_kundli_page_reads_from_top_to_bottom(open_home, width):
     page = open_home(width)
     open_kundli(page, folded=True)
     parts = [box(page, f"#{name}") for name in (
-        "overview", "d1", "ask", "brief", "dasha", "questions", "tables",
-        "reports",
+        "overview", "meet", "d1", "ask", "brief", "dasha", "questions",
+        "tables", "reports",
     )]
     for above, below in zip(parts, parts[1:]):
         assert above["y"] + above["height"] <= below["y"]
