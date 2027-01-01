@@ -80,10 +80,10 @@ def test_each_offer_says_what_it_holds_for_the_chart(site, path):
 
 
 @pytest.mark.parametrize("path, words", [
-    ("/future-spouse", "Marriage Timing Report, ₹499"),
-    ("/love-or-arranged", "Love or Arranged Marriage Report, ₹299"),
-    ("/numerology", "Numerology Report, ₹399"),
-    ("/kundli-not-matching", "Kundli Matching Report, ₹599"),
+    ("/future-spouse", "Marriage Timing Report, ₹99"),
+    ("/love-or-arranged", "Love or Arranged Marriage Report, ₹99"),
+    ("/numerology", "Numerology Report, ₹99"),
+    ("/kundli-not-matching", "Kundli Matching Report, ₹99"),
 ])
 def test_the_form_says_what_is_free_and_what_is_paid(site, path, words):
     page = unescape(site.client.get(path).text)

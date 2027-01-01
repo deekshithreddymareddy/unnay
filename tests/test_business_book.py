@@ -127,7 +127,7 @@ def test_the_chapters_stand_in_the_agreed_order():
 def test_title_and_shop_texts():
     assert REPORT.id == "business"
     assert REPORT.title == "Business or Job Report"
-    assert REPORT.price == 39900
+    assert REPORT.price == 9900
     assert REPORT.group == "Career & Money"
     report = make_report(REPORT, main_chart())
     assert report.graphics_count == REPORT.graphics

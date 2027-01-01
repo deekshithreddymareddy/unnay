@@ -56,7 +56,7 @@ def test_a_site_that_sells_has_nothing_to_fix(site, monkeypatch):
     found = check.check_site(address + "/", with_order=True)
     assert found.to_fix == 0, said(found, check.FIX)
     good = said(found, check.OK)
-    assert 'with the button "Pay ₹699"' in good
+    assert 'with the button "Pay ₹99"' in good
     assert "The owner's page is closed" in good
     assert "5 pages picked at random open" in good
 

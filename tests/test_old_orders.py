@@ -281,14 +281,14 @@ def test_old_orders_offer_the_upgrade_and_stay_as_they_were(old_database):
     shop = Shop(old_database, TestPayments())
     page = shop.page("/order/spouse-token")
     assert "You paid ₹99 for this order" in page
-    assert "Get the other 11 for ₹1,900" in page
-    # An unpaid old order offers a second report at its own price.
-    assert "Your order would then cost ₹398 in all." in shop.page(
+    assert "Get the other 12 for ₹900" in page
+    # An unpaid old order offers a second report.
+    assert "Your order would then cost ₹198 in all." in shop.page(
         "/order/unpaid-token"
     )
     upgrade = shop.client.post("/order/spouse-token/upgrade").location
     saved = shop.saved(upgrade.split("#")[0])
-    assert saved.amount == 190000 and len(saved.report_ids) == 11
+    assert saved.amount == 90000 and len(saved.report_ids) == 12
     assert "spouse" not in saved.report_ids
     assert {"career", "business", "yogas"} <= set(saved.report_ids)
     # The old orders did not change. Only the new one was added.

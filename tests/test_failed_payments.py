@@ -13,7 +13,7 @@ KEY = "9d2b7c4e1f0a8b6c3d5e7f9a1b2c4d6e8f0a"
 def fail(shop, fake, step, **details):  # noqa: F811
     """PayU records that the payment of this step failed."""
     txnid = step.rsplit("/", 1)[1]
-    fake.settle(txnid, "499.00", "failure", "failed")
+    fake.settle(txnid, "99.00", "failure", "failed")
     fake.payments[txnid] |= details
 
 
@@ -39,7 +39,7 @@ def test_the_reason_in_payus_answer(fake, details, reason):  # noqa: F811
 
 
 def test_a_paid_payment_has_no_reason(fake):  # noqa: F811
-    fake.settle("T1", "499.00")
+    fake.settle("T1", "99.00")
     fake.payments["T1"]["field9"] = LIMIT
     assert payu(fake).fetch("T1").reason == ""
 
@@ -73,7 +73,7 @@ def test_the_owner_sees_what_costs_sales(
     fail(payu_shop, fake, step)
     payu_shop.page(order)
     step = payu_shop.client.post(f"{order}/pay").location
-    fake.settle(step.rsplit("/", 1)[1], "499.00")
+    fake.settle(step.rsplit("/", 1)[1], "99.00")
     assert "Payment received" in payu_shop.page(order)
 
     page = payu_shop.page(stats)

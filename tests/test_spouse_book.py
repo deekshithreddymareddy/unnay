@@ -140,7 +140,7 @@ def test_names_on_the_card():
         "When marriage is most likely in the next seven years, and the six "
         "months that stand out"
     )
-    assert SPOUSE.price == 49900
+    assert SPOUSE.price == 9900
     assert SPOUSE.group == "Love & Marriage"
     assert SPOUSE.charts == ("d1", "d9")
 

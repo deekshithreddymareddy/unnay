@@ -134,19 +134,18 @@ def test_the_word_tables_are_complete():
 
 # --- How it is sold ---------------------------------------------------------
 
-def test_it_is_sold_alone_and_changes_no_offer():
-    assert SEPARATE_REPORTS == (REPORT,)
-    assert EVERY_REPORT == REPORTS + (REPORT,)
-    assert find_report("year") is REPORT and REPORT.price == MAIN_PRICE
-    assert REPORT not in BUNDLE.reports and BUNDLE.count == 12
-    assert REPORT not in ANY_THREE.reports
-    assert REPORT not in second_choices("career", ["career"])
+def test_it_is_one_of_the_thirteen():
+    assert SEPARATE_REPORTS == () and EVERY_REPORT == REPORTS
+    assert find_report("year") is REPORT and REPORT.full_price == MAIN_PRICE
+    assert REPORT in BUNDLE.reports and BUNDLE.count == 13
+    assert REPORT in second_choices("career", ["career"])
 
 
-def test_its_price_is_never_taken_off_all_12():
-    assert upgrade_offer(49900, {"year"}) is None
-    assert upgrade_offer(49800, {"year", "love"}) is None
-    assert upgrade_offer(29900, {"love"}) is not None
+def test_its_price_counts_for_an_upgrade():
+    upgrade = upgrade_offer(9900, {"year"})
+    assert upgrade.count == 12 and "year" not in upgrade.basket.report_ids
+    # It was sold alone for ₹499 before, which also counts.
+    assert upgrade_offer(49900, {"year"}).basket.amount == 50000
 
 
 def test_each_month_card_names_love_work_and_money(charts):

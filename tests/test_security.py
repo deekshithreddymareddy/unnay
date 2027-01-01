@@ -259,6 +259,7 @@ def test_limits_are_on_by_default(site):
         "save_kundli": 150, "new_order": 150, "save_extra": 200,
         "order_from_tool": 150,
         "add_second": 150, "remove_second": 150, "upgrade": 150,
+        "order_at_price_today": 150,
         "new_gift": 150, "enter_gift_code": 20, "show_gift": 30,
         "open_gift": 20, "new_pack": 150, "use_pack": 20, "owner_stats": 20,
         "send_review": 20, "owner_reviews": 60, "decide_review": 60,

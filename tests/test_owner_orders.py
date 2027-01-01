@@ -70,10 +70,10 @@ def paid_twice(shop, fake) -> tuple[str, dict, dict]:
     what went to PayU for both payments."""
     order, step = start_payment(shop)
     first = form_for_payu(shop, step)
-    fake.settle(first["txnid"], "499.00", "pending", "pending")
+    fake.settle(first["txnid"], "99.00", "pending", "pending")
     shop.now += timedelta(minutes=1)
     second = form_for_payu(shop, shop.client.post(f"{order}/pay").location)
-    fake.settle(second["txnid"], "499.00", "pending", "pending")
+    fake.settle(second["txnid"], "99.00", "pending", "pending")
     return order, first, second
 
 
@@ -139,9 +139,9 @@ def test_asking_payu_finds_a_payment(payu_shop, fake):
     order, step = start_payment(payu_shop)
     sent = form_for_payu(payu_shop, step)
     code = code_of(payu_shop, order)
-    fake.settle(sent["txnid"], "499.00", "pending", "pending")
+    fake.settle(sent["txnid"], "99.00", "pending", "pending")
     assert "no finished payment" in press(payu_shop, code, "check").text
-    fake.settle(sent["txnid"], "499.00")
+    fake.settle(sent["txnid"], "99.00")
     assert "The order is paid" in press(payu_shop, code, "check").text
     assert payu_shop.saved(order).paid
 
@@ -185,13 +185,13 @@ def test_an_order_that_waits_for_the_buyer_is_not_stuck(shop):
 
 def test_a_second_payment_waits_until_it_is_refunded(payu_shop, fake):
     order, first, second = paid_twice(payu_shop, fake)
-    fake.settle(first["txnid"], "499.00")
-    fake.settle(second["txnid"], "499.00")
+    fake.settle(first["txnid"], "99.00")
+    fake.settle(second["txnid"], "99.00")
     payu_shop.page(order)
     page = payu_shop.page(PAGE)
     waiting = page.split('id="waiting-title"')[1]
     assert second["txnid"] in waiting and first["txnid"] not in waiting
-    assert "Paid twice" in waiting and "₹499" in waiting
+    assert "Paid twice" in waiting and "₹99" in waiting
     told = waiting_for_owner(Path(payu_shop.database), payu_shop.now)
     assert len(told) == 1 and second["txnid"] in told[0]
     answer = press(payu_shop, "", "returned", payment=second["txnid"])
@@ -205,10 +205,10 @@ def test_the_watch_finds_a_second_payment_that_came_later(payu_shop, fake):
     """The buyer closed the browser and no notice came: only our own question
     can find it. Before, a paid order was never looked at again."""
     order, first, second = paid_twice(payu_shop, fake)
-    fake.settle(first["txnid"], "499.00")
+    fake.settle(first["txnid"], "99.00")
     payu_shop.page(order)
     assert payu_shop.saved(order).paid
-    fake.settle(second["txnid"], "499.00")
+    fake.settle(second["txnid"], "99.00")
     watch = PaymentWatch(payu_shop.app)
     watch.look()
     assert "Paid twice" not in payu_shop.page(PAGE)  # too early
@@ -222,7 +222,7 @@ def test_the_watch_finds_a_second_payment_that_came_later(payu_shop, fake):
 
 def test_an_order_with_one_payment_is_not_asked_about_again(payu_shop, fake):
     order, step = start_payment(payu_shop)
-    fake.settle(form_for_payu(payu_shop, step)["txnid"], "499.00")
+    fake.settle(form_for_payu(payu_shop, step)["txnid"], "99.00")
     payu_shop.page(order)
     payu_shop.now += timedelta(hours=1)
     before = len(fake.requests)
@@ -256,11 +256,11 @@ def test_a_refund_is_written_down(shop):
     shop.client.post(f"{order}/report")
     assert not shop.saved(order).reports
     receipt = shop.page(f"{order}/receipt")
-    assert "<span>Refunded</span><strong>₹499</strong>" in receipt
+    assert "<span>Refunded</span><strong>₹99</strong>" in receipt
     stats = shop.page(f"/owner/stats?key={KEY}")
     sold = stats.split("Paid with money")[1].split("</tr>")[0]
     back = stats.split("Refunded (not counted above)")[1].split("</tr>")[0]
-    assert ">0<" in sold and ">1<" in back and "₹499" in back
+    assert ">0<" in sold and ">1<" in back and "₹99" in back
     # A second time changes nothing.
     assert press(shop, code, "refund", sure="yes").status_code == 400
 
@@ -356,7 +356,7 @@ def test_deleting_leaves_only_the_payment_record(shop):
 
     answer = press(shop, code, "erase", sure="yes")
     assert "details are deleted" in answer.text
-    assert "Details deleted" in answer.text and "₹599" in answer.text
+    assert "Details deleted" in answer.text and "₹99" in answer.text
     left = everything_in(shop.database)
     for private in ("Asha", "1995-06-01", "1993-03-14", "Hyderabad",
                     "useful words", saved.token):
@@ -366,7 +366,7 @@ def test_deleting_leaves_only_the_payment_record(shop):
     assert shop.client.get(kundli).status_code == 404
     assert saved.number not in cache.kept_order_numbers()
     # The money still counts, and the site's own cleanup is content.
-    assert "₹599" in shop.page(f"/owner/stats?key={KEY}")
+    assert "₹99" in shop.page(f"/owner/stats?key={KEY}")
     delete_old_charts(shop.database, shop.now)
     tidy_kept_files(cache, shop.database, shop.now)
     assert shop.client.get("/find-report").status_code == 200
@@ -401,7 +401,7 @@ def test_nothing_is_deleted_while_a_payment_may_finish(payu_shop, fake):
     code = code_of(payu_shop, order)
     answer = press(payu_shop, code, "erase", sure="yes")
     assert answer.status_code == 400 and "may still finish" in answer.text
-    fake.settle(sent["txnid"], "499.00")
+    fake.settle(sent["txnid"], "99.00")
     assert "Payment received" in payu_shop.page(order)
 
 

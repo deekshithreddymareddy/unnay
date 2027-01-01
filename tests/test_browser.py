@@ -168,14 +168,15 @@ def test_the_kundli_page_reads_from_top_to_bottom(open_home, width):
     page = open_home(width)
     open_kundli(page, folded=True)
     parts = [box(page, f"#{name}") for name in (
-        "overview", "meet", "d1", "ask", "brief", "dasha", "questions",
+        "overview", "meet", "paid", "d1", "ask", "brief", "dasha", "questions",
         "tables", "reports",
     )]
     for above, below in zip(parts, parts[1:]):
         assert above["y"] + above["height"] <= below["y"]
         assert abs(above["x"] - below["x"]) < 1
-    # All free parts together, from the birth details to the reports.
-    assert parts[-1]["y"] < 6.5 * HEIGHT
+    # All free parts together, from the birth details to the list of reports.
+    shelf = box(page, "#paid")["height"]
+    assert parts[-1]["y"] - shelf < 6.5 * HEIGHT
 
 
 def test_the_dates_of_the_dasha_list_begin_at_one_edge(open_home):

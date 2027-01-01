@@ -125,9 +125,9 @@ def test_metas_checks_of_an_ad_are_no_visits(shop):
 def test_names_and_shares():
     assert product_label("spouse") == find_report("spouse").title
     assert product_label("gift:any3") == "Gift: Any 3 Reports"
-    assert product_label("bundle") == "All 12 Reports"
+    assert product_label("bundle") == "All 13 Reports"
     assert product_label("pack25") == "Astrologer Pack, 25 reports"
-    assert product_label("upgrade") == "Upgrade to All 12 Reports"
+    assert product_label("upgrade") == "Upgrade to all reports"
     assert product_label("second").startswith("2 Reports")
     assert product_label("gone") == "gone"
     assert product_key("spouse", True) == "gift:spouse"

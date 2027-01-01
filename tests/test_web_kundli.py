@@ -8,14 +8,15 @@ from html import escape, unescape
 import pytest
 from book_checks import random_charts
 
-from vama.reports import (
-    EVERY_REPORT, REPORTS, SEPARATE_REPORTS, find_report,
-)
+from vama.reports import EVERY_REPORT, REPORTS, find_report
 from vama.yogas import YOGA_TYPES, find_yogas
 from vama_web import create_app
 from vama_web.birth_form import read_form
 from vama_web.bundle import BUNDLE
-from vama_web.catalogue import FREE_TOOLS, QUESTIONS, report_cards
+from vama_web.catalogue import (
+    FREE_TOOLS, QUESTIONS, SHELF, SHELF_AFTER_MEETING, SHELF_OTHERWISE,
+    report_cards,
+)
 from vama_web.chart_layout import (
     BORDER_POINTS, FONT, NORTH, SIZE, SOUTH, arrange, border_signs,
 )
@@ -576,22 +577,20 @@ def test_home_page_cards(client):
     # answer that stands at the top of its sample.
     cards = re.split(r'<(?:li|div) class="card paid book ', page)[1:]
     # What people buy most comes first, and the Year Ahead has the fifth place.
-    in_order = [*REPORTS[:4], *SEPARATE_REPORTS, *REPORTS[4:]]
-    assert len(cards) == len(in_order) == len(EVERY_REPORT)
-    assert [kind.id for kind in in_order[:5]] == [
+    assert len(cards) == len(REPORTS) == len(EVERY_REPORT) == 13
+    assert [kind.id for kind in REPORTS[:5]] == [
         "career", "spouse", "milan", "wealth", "year",
     ]
-    assert page.count("Sold on its own, not part of All 12") == 1
     # The text above the cards promises an answer with reasons, not a number of
-    # pages. The cards do not repeat it twelve times.
+    # pages. The cards do not repeat it thirteen times.
     shop_part = page.split('id="reports"')[1].split("How it works")[0]
     assert "a clear answer" in shop_part and "shows the reasons" in shop_part
     assert "samples for a made-up person" in shop_part
     assert "Reasons shown" not in shop_part
     assert not re.search(r"\d+ (pages|graphics|words)", shop_part)
-    for kind, card in zip(in_order, cards):
+    for kind, card in zip(REPORTS, cards):
         assert f'<h3 class="hook">{escape(kind.title)}</h3>' in card
-        assert f"<strong>₹{kind.price // 100}</strong>" in card
+        assert f"<strong>₹{kind.price // 100}<small" in card
         assert f'href="#cover-{kind.id}"' in card
         assert f'id="cover-{kind.id}"' in page
         assert QUESTIONS[kind.id] in card
@@ -605,22 +604,21 @@ def test_home_page_cards(client):
         if kind.method_label:
             assert f"<li>{escape(kind.method_label)}</li>" in card
     # The bundle: its price, and the saving as the plain sum of the single
-    # prices. The prices differ, so no "12 × ₹..." line is shown.
-    assert BUNDLE.one_by_one == sum(kind.price for kind in REPORTS) == 558800
-    assert BUNDLE.saving == 358900
-    assert "<strong>₹1,999</strong><span>for all 12</span>" in page
-    assert "<strong>₹3,589 less</strong> than the 12 bought one by one" in page
-    assert "The 12 alone add up to ₹5,588." in page
-    assert BUNDLE.for_each == 16700
-    assert "Together it is about ₹167 for each." in page
+    # prices.
+    assert BUNDLE.one_by_one == sum(kind.price for kind in REPORTS) == 128700
+    assert BUNDLE.saving == 28800
+    assert "<strong>₹999</strong><span>for all 13 <small" in page
+    assert "<strong>₹288 less</strong> than the 13 bought one by one" in page
+    assert "The 13 alone add up to ₹1,287." in page
+    assert BUNDLE.for_each == 7700
+    assert "Together it is about ₹77 for each." in page
     # The offer shows every report that is in it, and no other.
     offer = page.split('class="bundle-books"')[1].split("</ul>")[0]
     assert re.findall(r'href="#cover-(\w+)"', offer) == [
         item["report"].id for item in report_cards(REPORTS)
     ]
     assert " × ₹" not in page
-    for old in ("₹99<", "₹889", "1,188", "1188", "The complete set"):
-        assert old not in page
+    assert "The complete set" not in page
     # Nothing is on sale here, so no card leads to a purchase.
     assert "Get this report" not in page
     assert "Reports cannot be bought at the moment" in page
@@ -629,10 +627,46 @@ def test_home_page_cards(client):
     assert "How we calculate" in page
 
 
+def test_paid_reports_stand_right_after_the_birth_form(shop_client):
+    """deekshith, 1 January 2027: "keep paid reports visible". They began five
+    screens down on a phone."""
+    page = shop_client.get("/").text
+    form_end = page.index("</form>", page.index('id="birth"'))
+    shelf = page[page.index('id="paid"'):].split("</section>")[0]
+    assert form_end < page.index('id="paid"') < page.index("ask-first-title")
+    assert "Paid reports, ₹99 each" in shelf
+    for report_id in SHELF:
+        assert f'href="#cover-{report_id}"' in shelf
+        assert f'href="/?report={report_id}#birth"' in shelf
+        page_of_sample = report_id.replace("spouse", "")
+        assert f'href="/sample-report/{page_of_sample}'.rstrip("/") in shelf
+    assert shelf.count(">Get for ₹99</a>") == len(SHELF) == 4
+    assert "All 13 for ₹999" in shelf and 'href="#reports"' in shelf
+
+
+@pytest.mark.parametrize("year, ids", [
+    ("1995", SHELF_AFTER_MEETING), ("1960", SHELF_OTHERWISE),
+])
+def test_paid_reports_stand_near_the_top_of_a_kundli(shop_client, year, ids):
+    page = open_kundli(shop_client, {**BIRTH, "year": year}).text
+    shelf = page[page.index('id="paid"'):].split("</section>")[0]
+    assert re.findall(r'name="report" value="(\w+)"', shelf) == list(ids)
+    assert page.index('id="paid"') < page.index('id="brief"')
+    assert shelf.count(">Get for ₹99</button>") == 4
+
+
+def test_no_paid_reports_for_children_or_without_a_shop(shop_client, client):
+    assert 'id="paid"' not in open_kundli(shop_client, {**BIRTH, "year": "2015"}).text
+    assert 'id="paid"' not in open_kundli(client).text
+    assert 'id="paid"' not in client.get("/").text
+
+
 def test_questions_fit_beside_the_covers():
     assert set(QUESTIONS) == {kind.id for kind in EVERY_REPORT}
     for kind in REPORTS:
         question = QUESTIONS[kind.id]
+        if kind.id == "year":  # its card is as wide as the page
+            continue
         assert question.endswith("?") and len(question) <= 31, question
 
 

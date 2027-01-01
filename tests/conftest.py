@@ -3,6 +3,7 @@
 import os
 import shutil
 import uuid
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -35,6 +36,15 @@ os.environ["VAMA_ENV"] = "development"
 def fonts():
     """Many tests measure words. Each one must also pass on its own."""
     load_fonts()
+
+
+@pytest.fixture(autouse=True, scope="session")
+def a_day_of_the_new_year_offer():
+    """The prices of all tests are those of 5 January 2027, in the New Year
+    offer. tests/test_price_offers.py sets other days."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr("vama.price_offers.today", lambda: date(2027, 1, 5))
+        yield
 
 
 @pytest.fixture(autouse=True)
@@ -93,3 +103,14 @@ def database():
             pass  # Windows: still open in a thread that ends soon
     # The PDF files kept for it (vama_web/file_cache.py).
     shutil.rmtree(path.with_name(f"{path.stem}-files"), ignore_errors=True)
+
+
+@pytest.fixture
+def any_three_on(monkeypatch):
+    """Sets a price for Any 3 that saves ₹48, so that the offer is shown.
+
+    Today's price saves nothing, so it is not on offer."""
+    from vama_web.offers import ANY_THREE
+
+    monkeypatch.setitem(vars(ANY_THREE), "price", 24900)
+    monkeypatch.setattr("vama_web.offers.ANY_THREE_PRICE", 24900)

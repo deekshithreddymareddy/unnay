@@ -160,7 +160,7 @@ def test_the_names_of_the_report():
         "Which way your chart leans, love or arranged, and the months that "
         "favour each way"
     )
-    assert kind.price == 29900
+    assert kind.price == 9900
     assert kind.group == "Love & Marriage"
     assert kind.method_label == "Modern method"
     assert kind.charts == ("d1", "d9")

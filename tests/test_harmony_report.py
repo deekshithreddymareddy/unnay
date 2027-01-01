@@ -508,7 +508,7 @@ def test_the_report_type():
         "For couples already together: where you agree, where you clash, and "
         "how to talk"
     )
-    assert kind.price == 49900
+    assert kind.price == 9900
     assert kind.group == "Love & Marriage"
     assert kind.needs == "partner"
     assert kind.charts == ("d1", "partner-d1", "d9", "partner-d9")

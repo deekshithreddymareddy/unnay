@@ -93,7 +93,7 @@ def test_the_page_answers_first_and_leads_to_the_report(site):
     body = page.split("<main")[1]
     assert body.index(answer_text(2027)) < body.index("Jupiter transit 2027")
     assert "Shani gochar" in page and "Guru gochar" in page
-    assert "report=year" in page and "₹499" in page
+    assert "report=year" in page and "₹99" in page
     assert 'href="/rashifal/2027/mesha"' in page
     # The plain address and the one with the year are one page for a search.
     assert '<link rel="canonical" href="http://localhost/gochar/2027">' in page

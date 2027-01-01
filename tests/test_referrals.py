@@ -107,7 +107,9 @@ def test_the_command_checks_what_it_is_given(database):
 
 # --- Carrying the code ------------------------------------------------------
 
-def test_a_link_puts_the_code_in_the_forms_but_sets_no_cookie(shop):
+def test_a_link_puts_the_code_in_the_forms_but_sets_no_cookie(
+    shop, any_three_on
+):
     response = shop.client.get("/?ref=priya")
     assert hidden_ref(response.text) == ["PRIYA"]
     assert REF_COOKIE not in str(response.headers.getlist("Set-Cookie"))

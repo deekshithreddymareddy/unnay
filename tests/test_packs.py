@@ -23,7 +23,7 @@ from test_web_shop import BIRTH, CODE, Shop
 
 from vama.brand import SITE_NAME
 from vama.reports import find_report
-from vama_web.bundle import BUNDLE_PRICE
+from vama_web.bundle import BUNDLE
 from vama_web.offers import (
     PACKS, Pack, credit_basket, find_pack, pack_basket, product_as_sold,
 )
@@ -35,6 +35,9 @@ from vama_web.packs import (
     unused_refund,
 )
 from vama_web.payments import TestPayments
+
+# What all 13 reports cost in the New Year offer (conftest.py sets the day).
+OFFER_PRICE = 99900
 
 PACK_CODE = (
     r"PACK-[2-9A-HJKMNP-TV-Z]{4}-[2-9A-HJKMNP-TV-Z]{4}-[2-9A-HJKMNP-TV-Z]{4}"
@@ -111,7 +114,7 @@ def test_pack_codes_are_random_and_easy_to_type():
 
 def test_the_packs_and_their_prices():
     """BUSINESS_PLAN.md 4.1: 25 for ₹999, 100 for ₹2,999, 50 matching for
-    ₹2,499. All 12 Reports costs ₹1,999."""
+    ₹2,499. All 13 Reports cost ₹999."""
     found = {pack.id: (pack.size, pack.price, pack.only) for pack in PACKS}
     assert found == {
         "pack25": (25, 99900, ""), "pack100": (100, 299900, ""),
@@ -124,7 +127,7 @@ def test_the_packs_and_their_prices():
         assert basket.reports == ()
         assert product_as_sold(pack.id, [pack.id], pack.price) == pack
     assert pack_basket("bundle") is None and find_pack("nothing") is None
-    assert BUNDLE_PRICE == 199900
+    assert BUNDLE.price == OFFER_PRICE
     credit = credit_basket(find_report("spouse"))
     assert credit.amount == 0 and credit.report_ids == ["spouse"]
 
@@ -344,7 +347,7 @@ def order_for(shop, report: str, **birth) -> str:
 
 
 def test_a_pack_pays_at_most_two_reports_for_one_person(shop):
-    """A pack is for many people: it is never a cheaper way to buy All 12
+    """A pack is for many people: it is never a cheaper way to buy all
     Reports for oneself."""
     assert PER_PERSON == 2
     _, code = paid_pack(shop)
@@ -409,10 +412,6 @@ def test_only_orders_of_one_report_take_a_credit(shop):
         shop.client.post(
             "/order", data={"kundli": kundli, "report": "bundle"}
         ).location,
-        shop.client.post("/order", data={
-            "kundli": kundli, "report": "any3",
-            "pick": ["spouse", "career", "wealth"],
-        }).location,
         shop.client.post(
             f"{shop.order('career')}/second", data={"second": "yogas"}
         ).location.split("#")[0],

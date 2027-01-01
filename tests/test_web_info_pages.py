@@ -8,14 +8,15 @@ import pytest
 from vama_web import create_app
 from vama_web.bundle import BUNDLE
 
-# The sitemap lists the samples in the order of the twelve reports.
+# The sitemap lists the samples in the order of the thirteen reports.
 PAGES = (
     "/", "/sample-report/career", "/sample-report", "/sample-report/milan",
-    "/sample-report/wealth", "/sample-report/harmony", "/sample-report/love",
+    "/sample-report/wealth", "/sample-report/year",
+    "/sample-report/harmony", "/sample-report/love",
     "/sample-report/business", "/sample-report/karmic",
     "/sample-report/numerology", "/sample-report/yogas",
     "/sample-report/places", "/sample-report/muhurta",
-    "/sample-report/year", "/method", "/about", "/privacy", "/terms", "/refund-policy", "/contact",
+    "/method", "/about", "/privacy", "/terms", "/refund-policy", "/contact",
     "/fair-selling",
     # The free tools (vama_web/free_tools.py).
     "/guna-milan", "/love-or-arranged", "/guna-milan/meaning",
@@ -169,9 +170,9 @@ def test_policies_cover_what_they_must(database):
     assert "Astrology is for reflection" in terms
     assert "major decisions" in terms
     # The prices of single reports, and the bundle, from the code.
-    assert BUNDLE.price == 199900
-    assert "Each paid report costs ₹299, ₹399, ₹499, ₹599 or ₹699" in terms
-    assert f"All {BUNDLE.count} together cost ₹1,999" in terms
+    assert BUNDLE.price == 99900
+    assert "Each paid report costs ₹99, as shown on its card" in terms
+    assert f"All {BUNDLE.count} together cost ₹999" in terms
     assert "only way back" not in terms
 
 

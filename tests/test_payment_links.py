@@ -430,7 +430,7 @@ def test_buying_with_a_razorpay_link(rzp_shop, fake):
     assert response.status_code == 303
     [link] = fake.links.values()
     assert response.location == link["short_url"]
-    assert link["amount"] == rzp_shop.saved(order).amount == 49900
+    assert link["amount"] == rzp_shop.saved(order).amount == 9900
     assert link["reference_id"] == rzp_shop.saved(order).code
     callback = fake.requests[0]["body"]["callback_url"]
     assert callback == f"http://localhost{order}/return"
@@ -739,7 +739,7 @@ def test_paying_through_the_owners_link(by_hand):
     page = by_hand.page(order)
     code = by_hand.saved(order).code
     assert 'id="pay-by-link"' in page
-    assert "Pay ₹499 with our payment link" in page
+    assert "Pay ₹99 with our payment link" in page
     assert f'<strong class="order-code">{code}</strong> in the payment note' \
         in page
     assert f'href="{PAY_LINK.replace("&", "&amp;")}"' in page
@@ -769,7 +769,7 @@ def test_the_owner_marks_an_order_paid(by_hand, mailer):
 
     page = owner(by_hand).text
     assert "Waiting for payment (2)" in page
-    assert code in page and "₹499" in page and "₹299" in page
+    assert code in page and "₹99" in page
     assert find_report("spouse").title in page
     # Nothing about the buyer's birth details.
     saved = by_hand.saved(order)
@@ -1056,7 +1056,7 @@ def test_after_pay_the_page_says_how_to_change_the_order(by_hand):
     assert 'id="pack-pay"' not in page and 'id="add-one"' not in page
     part = page.split('id="change-order"')[1].split("</section>")[0]
     assert "Add a report or pay with a pack code" in part
-    assert "a second report for ₹299 or to pay with a pack code" in part
+    assert "a second report for ₹99 or to pay with a pack code" in part
     assert 'href="/?report=spouse#birth"' in part
     assert "If you have already paid for this one, do not." in part
     # Not in test mode, where an open payment can still be finished.

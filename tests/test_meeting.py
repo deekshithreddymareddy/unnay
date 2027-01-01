@@ -58,11 +58,16 @@ def test_it_stands_above_the_chart_and_names_no_month(database):
     assert not re.search(
         r"January|February|March|April|June|July|August|September|October"
         r"|November|December", part)
-    # The free answer comes first, then one marked offer.
-    assert part.index("half of 202") < part.index("Optional, paid") < (
-        part.index("₹"))
-    assert part.count("₹") == 1
-    assert 'href="#report-love"' in part and 'id="report-love"' in page
+    # The free answer has no price. The paid reports follow right below it,
+    # marked as such, and begin with the one that goes on from this answer.
+    assert "₹" not in part
+    shelf = page.split('id="paid"')[1].split("</section>")[0]
+    assert page.index('id="meet"') < page.index('id="paid"') < (
+        page.index('id="d1"'))
+    assert "Paid reports, ₹99 each" in shelf and "Optional." in shelf
+    assert "In which months may I meet someone?" in shelf
+    assert re.findall(r'name="report" value="(\w+)"', shelf) == [
+        "love", "spouse", "career", "wealth"]
     assert 'href="#ask"' in part and 'id="ask"' in page
     check_wording(page)
 

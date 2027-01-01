@@ -69,7 +69,7 @@ def test_guna_milan_takes_the_second_person_over(site, side):
     birth = order.extras["partner"]["birth"]
     assert birth["local_time"].startswith("1993-03-14T18:20")
     shown = site.client.get(answer.location).text
-    assert "Pay \u20b9599" in shown  # MATCHING_PRICE
+    assert "Pay \u20b999" in shown  # MATCHING_PRICE
     # The written report counts the same points as the free score.
     points = re.search(r"([\d.]+) (?:of|out of) 36", page)[1]
     paid = site.client.post(f"{answer.location}/pay")

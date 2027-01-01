@@ -155,7 +155,7 @@ def test_title_and_shop_texts():
         "The special combinations already in your chart, ranked by power, and "
         "when each one wakes up"
     )
-    assert REPORT.price == 39900
+    assert REPORT.price == 9900
     assert REPORT.group == "Self & Destiny"
     assert 3 <= len(REPORT.inside) <= 5
     assert (REPORT.pages, REPORT.graphics) == (61, 18)

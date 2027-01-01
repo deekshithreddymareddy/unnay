@@ -304,7 +304,16 @@ def test_search_engines_get_the_average_only_from_real_reviews():
         (True, Rating(3, 14), {"ratingValue": "4.6", "reviewCount": 3}),
         (True, Rating(2, 10), None), (False, Rating(3, 14), None),
     ):
-        data = product_data(kind, "/a", "/b", really_sold, rating)
+        data = product_data(kind, "/a", "/b", really_sold, rating, "/c")
+        # Google asks for these two of every offer (1 January 2027). They
+        # say what the refund policy says: no returns, and nothing to pay
+        # for the delivery.
+        offer = data["offers"]
+        assert offer["price"] == "99"
+        assert offer["shippingDetails"]["shippingRate"]["value"] == "0"
+        returns = offer["hasMerchantReturnPolicy"]
+        assert returns["returnPolicyCategory"].endswith("NotPermitted")
+        assert returns["merchantReturnLink"] == "/c"
         found = data.get("aggregateRating")
         assert found is expected or expected.items() <= found.items()
 

@@ -1,6 +1,7 @@
 """Checks on every kind of page: AI claims, links, repeated text, wording."""
 
 import re
+import sqlite3
 from collections import Counter
 from html import unescape
 from html.parser import HTMLParser
@@ -11,9 +12,10 @@ from book_checks import EXACT_SENTENCES
 from test_web_shop import Shop
 
 from vama.brand import SITE_NAME
+from vama.price_offers import OFFERS
 from vama.reports import EVERY_REPORT
 from vama.writer import SampleWriter
-from vama_web.bundle import BUNDLE_ID
+from vama_web.bundle import BUNDLE_ID, least_percent_off
 from vama_web.payments import TestPayments
 from vama_web.rate_limit import WINDOW
 from vama_web.settings import SOURCE_PLACEHOLDER
@@ -75,15 +77,19 @@ PUBLIC_PAGES = (
 def offer_pages(shop) -> list[str]:
     """Takes a shop. Gives the pages of the offers (see offers.py).
 
-    Other birth details, because All 12 is already bought for the first.
+    Other birth details, because the whole set is already bought for the first.
     Later, because the orders before used up the limit of new orders.
     """
     shop.now += WINDOW
     token = shop.kundli(year="1990").rsplit("/", 1)[1]
-    any_three = shop.client.post("/order", data={
-        "kundli": token, "report": "any3",
-        "pick": ["spouse", "career", "wealth"],
-    }).location
+    # An unpaid order from before the price went down offers today's price.
+    dearer = shop.client.post(
+        "/order", data={"kundli": token, "report": "wealth"}
+    ).location
+    with sqlite3.connect(shop.database) as db:
+        db.execute("UPDATE orders SET amount = 69900 WHERE token = ?",
+                   (dearer.rsplit("/", 1)[1],))
+    db.close()
     pair = shop.client.post(
         f"{shop.order('career')}/second", data={"second": "yogas"}
     ).location.split("#")[0]
@@ -94,7 +100,7 @@ def offer_pages(shop) -> list[str]:
     shop.page(single)
     shop.client.post(f"{single}/report")
     upgrade = shop.client.post(f"{single}/upgrade").location.split("#")[0]
-    return [f"/kundli/{token}/any-3", any_three, pair, single, upgrade]
+    return [dearer, pair, single, upgrade]
 
 
 def gift_pages(shop) -> list[str]:
@@ -105,7 +111,7 @@ def gift_pages(shop) -> list[str]:
     The pages are read at the end, so the gift that is opened here and the
     one that is not are two different gifts.
     """
-    pages = ["/gift", "/gift/any-3"]
+    pages = ["/gift"]
     pages.append(
         shop.client.post("/gift/order", data={"report": "milan"}).location
     )
@@ -298,7 +304,7 @@ def test_every_link_and_file_opens(database, monkeypatch):
             response = shop.client.get(path)
             if response.status_code == 429:
                 # The download limit counts this crawl too (a bundle page
-                # links an A4 and a phone PDF for each of 12 reports). After
+                # links an A4 and a phone PDF for each of 13 reports). After
                 # the limit's window the same file must open.
                 response.close()
                 shop.now += WINDOW
@@ -439,6 +445,9 @@ PRESSURE = re.compile(
     r"|% off\b|\bwas ₹|instead of ₹|\bworth ₹",
     re.I,
 )
+# The one discount that is named: that of today's price offer. It is worked out
+# from real prices, and tests/test_price_offers.py checks that it is true.
+TODAYS_OFFER = f"New Year offer: at least {least_percent_off(OFFERS[0])}% off"
 # Which parts a buyer's own PDF for the family has. It is no agreement.
 TICKED_ON_PURPOSE = {"show"}
 # The receiver of a gift has nothing to pay any more.
@@ -450,7 +459,8 @@ def test_no_page_has_a_dark_pattern(pages):
     samples = 0
     for address, page in pages.items():
         for sentence in sentences_of(page):
-            assert not PRESSURE.search(unescape(sentence)), (address, sentence)
+            said = unescape(sentence).replace(TODAYS_OFFER, "")
+            assert not PRESSURE.search(said), (address, sentence)
         for box in re.findall(r"<input[^>]*type=\"checkbox\"[^>]*>", page):
             if re.search(r"\schecked\b", box):
                 name = re.search(r'name="([^"]*)"', box)[1]

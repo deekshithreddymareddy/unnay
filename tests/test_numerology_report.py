@@ -443,7 +443,7 @@ def test_the_report_passes_for_forty_people(many_reports):
 
 def test_the_report_keeps_its_promises():
     assert REPORT.title == "Numerology Report"
-    assert REPORT.price == 39900
+    assert REPORT.price == 9900
     assert REPORT.group == "Self & Destiny"
     assert REPORT.needs == "numbers"
     assert REPORT.method_label == "A separate tradition"

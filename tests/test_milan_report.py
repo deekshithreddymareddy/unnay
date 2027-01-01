@@ -579,7 +579,7 @@ def test_the_report_type():
     assert kind.title == "Kundli Matching Report"
     # "Kundali Milan" is what many people search for.
     assert kind.subtitle.startswith("Kundali Milan: the 36-guna match")
-    assert kind.price == 59900
+    assert kind.price == 9900
     assert kind.group == "Love & Marriage"
     assert kind.needs == "partner"
     assert kind.charts == ("d1", "partner-d1", "d9", "partner-d9")

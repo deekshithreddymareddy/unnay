@@ -22,12 +22,13 @@ from vama_web.samples import sample_chart, sample_partner, sample_report_for
 CHARTS = 200
 # How far the real sample PDF may be from the page count on the card.
 PAGES_OFF = 4
-# The plain names and prices that the owner chose on 9 December 2026.
+# The plain names that the owner chose in December 2026.
 NAMES = {
     "career": "Career Report (5 Years)",
     "spouse": "Marriage Timing Report",
     "milan": "Kundli Matching Report",
     "wealth": "Money and Wealth Report",
+    "year": "Year Ahead Report (Varshphal)",
     "harmony": "Couple Compatibility Report",
     "love": "Love or Arranged Marriage Report",
     "business": "Business or Job Report",
@@ -36,11 +37,6 @@ NAMES = {
     "yogas": "Kundli Yogas Report",
     "places": "Will I Settle Abroad? Report",
     "muhurta": "Muhurat Report (Good Dates)",
-}
-PRICES = {
-    "spouse": 49900, "milan": 59900, "career": 69900, "wealth": 69900,
-    "love": 29900, "harmony": 49900, "business": 39900, "yogas": 39900,
-    "muhurta": 29900, "karmic": 29900, "numerology": 39900, "places": 49900,
 }
 each_report = pytest.mark.parametrize("kind", REPORTS, ids=lambda r: r.id)
 
@@ -51,7 +47,7 @@ def charts():
     return random_charts(CHARTS)
 
 
-def test_twelve_reports_with_their_plain_names():
+def test_the_reports_with_their_plain_names():
     titles = {}
     for kind in REPORTS:
         titles[kind.id] = kind.title
@@ -60,17 +56,18 @@ def test_twelve_reports_with_their_plain_names():
 
 
 def test_the_price_levels():
-    assert (WORK_PRICE, MATCHING_PRICE, MAIN_PRICE) == (69900, 59900, 49900)
-    assert (MIDDLE_PRICE, SHORT_PRICE) == (39900, 29900)
-    prices = {}
+    for price in (
+        WORK_PRICE, MATCHING_PRICE, MAIN_PRICE, MIDDLE_PRICE, SHORT_PRICE
+    ):
+        assert price == 19900
     for kind in REPORTS:
-        prices[kind.id] = kind.price
-    assert prices == PRICES
+        assert kind.full_price == 19900
+        assert kind.price == 9900  # in the New Year offer (conftest.py)
 
 
 @each_report
 def test_every_report_says_plainly_what_it_is(kind):
-    assert kind.price in (
+    assert kind.full_price in (
         WORK_PRICE, MATCHING_PRICE, MAIN_PRICE, MIDDLE_PRICE, SHORT_PRICE)
     assert kind.title.endswith(")") or kind.title.endswith("Report")
     # A plain line that says what the report answers, without a full stop,
@@ -78,7 +75,8 @@ def test_every_report_says_plainly_what_it_is(kind):
     assert kind.subtitle and not kind.subtitle.endswith(".")
     # The owner chose the question as the name of the report on life abroad.
     assert ("?" in kind.title) == (kind.id == "places")
-    assert 3 <= len(kind.inside) <= 5
+    # The Year Ahead Report answers for love, work and money in turn.
+    assert 3 <= len(kind.inside) <= (7 if kind.id == "year" else 5)
     assert kind.calculated
     assert find_report(kind.id) is kind
 

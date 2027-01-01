@@ -52,7 +52,7 @@ def is_paid(shop, order: str) -> bool:
 def test_payus_answer_marks_the_order_paid_in_any_browser(shop, fake):
     order, step = start_payment(shop)
     sent = form_for_payu(shop, step)
-    fake.settle(sent["txnid"], "499.00")
+    fake.settle(sent["txnid"], "99.00")
     # A UPI app opened another browser, or the tab is closed right after.
     FlaskClient(shop.app).post("/payu/back", data=sealed(sent))
     assert is_paid(shop, order)
@@ -61,7 +61,7 @@ def test_payus_answer_marks_the_order_paid_in_any_browser(shop, fake):
 def test_a_forged_answer_asks_payu_nothing(shop, fake):
     order, step = start_payment(shop)
     sent = form_for_payu(shop, step)
-    fake.settle(sent["txnid"], "499.00")
+    fake.settle(sent["txnid"], "99.00")
     before = len(fake.requests)
     answer = FlaskClient(shop.app).post(
         "/payu/back", data=sealed(sent, salt="wrong")
@@ -90,7 +90,7 @@ def test_find_my_report_finds_a_payment_nobody_came_back_from(shop, fake):
     order, step = start_payment(shop)
     sent = form_for_payu(shop, step)
     assert find(shop, order).status_code == 400  # nothing is paid yet
-    fake.settle(sent["txnid"], "499.00")
+    fake.settle(sent["txnid"], "99.00")
     before = len(fake.requests)
     assert find(shop, order, day="29").status_code == 400
     assert len(fake.requests) == before  # a wrong date asks nobody
@@ -102,14 +102,14 @@ def test_find_my_report_finds_a_payment_nobody_came_back_from(shop, fake):
 def test_the_watch_finds_it_without_the_buyer(shop, fake):
     order, step = start_payment(shop)
     sent = form_for_payu(shop, step)
-    fake.settle(sent["txnid"], "499.00", "pending", "pending")
+    fake.settle(sent["txnid"], "99.00", "pending", "pending")
     watch = PaymentWatch(shop.app)
     before = len(fake.requests)
     assert watch.look() == 0 and len(fake.requests) == before  # too early
     shop.now += timedelta(minutes=3)
     assert watch.look() == 0 and len(fake.requests) == before + 1
     assert watch.look() == 0 and len(fake.requests) == before + 1
-    fake.settle(sent["txnid"], "499.00")
+    fake.settle(sent["txnid"], "99.00")
     shop.now += timedelta(minutes=3)
     assert watch.look() == 1 and is_paid(shop, order)
     shop.now += timedelta(minutes=30)
@@ -124,7 +124,7 @@ def test_the_watch_stops_after_some_days_and_survives_an_outage(shop, fake):
     shop.now += timedelta(minutes=3)
     fake.queued.append((502, b"Bad gateway"))
     assert watch.look() == 0 and not is_paid(shop, order)
-    fake.settle(sent["txnid"], "499.00")
+    fake.settle(sent["txnid"], "99.00")
     shop.now += timedelta(days=WATCH_DAYS)
     before = len(fake.requests)
     assert watch.look() == 0 and len(fake.requests) == before
@@ -151,7 +151,7 @@ def test_a_txnid_is_not_sent_to_payu_twice(shop, fake):
     # Not seen by PayU yet, such as after a lost connection: once more.
     assert form_for_payu(shop, step) == sent
     for status in ("pending", "failure", "success"):
-        fake.settle(sent["txnid"], "499.00", status)
+        fake.settle(sent["txnid"], "99.00", status)
         again = shop.client.post(step, data={"email": EMAIL, "phone": PHONE})
         assert again.status_code == 303 and again.location == order
 
@@ -192,7 +192,7 @@ def test_a_buyer_inside_an_app_reads_what_to_do(shop, fake):
     # The order page itself is the one to open there.
     sent = form_for_payu(shop, step)
     assert "open this page in Chrome or Safari" in shop.page(order)
-    fake.settle(sent["txnid"], "499.00")
+    fake.settle(sent["txnid"], "99.00")
     assert "You are inside" not in shop.page(order)
 
 
@@ -221,11 +221,11 @@ def test_a_waiting_payment_warns_before_a_second_one(shop, fake):
     page = shop.page(order)
     assert 'data-payment="open"' in page and "Continue payment" in page
     sent = form_for_payu(shop, step)
-    fake.settle(sent["txnid"], "499.00", "pending", "pending")
+    fake.settle(sent["txnid"], "99.00", "pending", "pending")
     page = shop.page(order)
     assert 'data-payment="waiting"' in page
     assert "do not pay again" in page and "I have not paid yet" in page
-    fake.settle(sent["txnid"], "499.00", "failure", "bounced")
+    fake.settle(sent["txnid"], "99.00", "failure", "bounced")
     assert "data-payment" not in shop.page(order)
 
 
@@ -239,8 +239,8 @@ def test_a_payment_brings_the_amount_it_was_started_with(database, fake):
     during = LinkShop(database, trial, "payu")
     trial_order, trial_step = start_payment(during)
     small = form_for_payu(during, trial_step)
-    assert (full["amount"], small["amount"]) == ("499.00", "1.00")
-    fake.settle(full["txnid"], "499.00")
+    assert (full["amount"], small["amount"]) == ("99.00", "1.00")
+    fake.settle(full["txnid"], "99.00")
     fake.settle(small["txnid"], "1.00")
     # The full price counts while the trial is on, and the trial payment
     # still counts after it has ended.
@@ -256,7 +256,7 @@ def test_an_unused_trial_attempt_is_not_used_after_the_trial(database, fake):
     after = LinkShop(database, payu(fake), "payu")
     again = after.client.post(f"{order}/pay").location
     assert again != step
-    assert form_for_payu(after, again)["amount"] == "499.00"
+    assert form_for_payu(after, again)["amount"] == "99.00"
 
 
 # --- In a real browser -------------------------------------------------------

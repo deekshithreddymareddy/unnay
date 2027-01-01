@@ -18,20 +18,21 @@ from test_old_orders import OLD_SCHEMA, read_orders
 from test_web_shop import ANSWERS, CODE, Shop
 
 from vama.reports import REPORTS, find_report
-from vama_web.bundle import BUNDLE, BUNDLE_PRICE
+from vama_web.bundle import BUNDLE
 from vama_web.gifts import (
     GIFT_LENGTH, NO_CHOICE, NOT_ADULT, gift_basket, gift_mail_text, main,
     new_gift_code, read_gift_code,
 )
 from vama_web.gifts_page import TOO_YOUNG
-from vama_web.offers import ANY_THREE_PRICE
 from vama_web.orders import OrderStore
 from vama_web.payments import TestPayments
 
+# What all 13 reports cost in the New Year offer (conftest.py sets the day).
+OFFER_PRICE = 99900
+
 GIFT_CODE = r"GIFT-[2-9A-HJKMNP-TV-Z]{4}-[2-9A-HJKMNP-TV-Z]{4}-[2-9A-HJKMNP-TV-Z]{4}"
-# Three dear reports and three cheap ones (see tests/test_offers.py).
+# Three reports for Any 3 (see tests/test_offers.py).
 DEAR = ["career", "spouse", "wealth"]
-CHEAP = ["muhurta", "karmic", "numerology"]
 # The receiver: another person than the one in BIRTH of tests/test_web_shop.
 RECEIVER = {
     "day": "23", "month": "9", "year": "1991", "hour": "7", "minute": "15",
@@ -145,16 +146,12 @@ def test_a_gift_costs_what_the_same_reports_cost():
         assert error == "" and basket.amount == kind.price
         assert basket.report_ids == [kind.id]
     basket, _ = gift_basket("bundle", [])
-    assert basket.amount == BUNDLE_PRICE == 199900
+    assert basket.amount == OFFER_PRICE
     assert basket.report_ids == [kind.id for kind in BUNDLE.reports]
-    basket, _ = gift_basket("any3", DEAR)
-    assert basket.amount == ANY_THREE_PRICE
-    # Three cheap reports cost only their sum, as for oneself.
-    basket, _ = gift_basket("any3", CHEAP)
-    assert basket.amount == sum(find_report(i).price for i in CHEAP) == 99700
     assert gift_basket("", []) == (None, NO_CHOICE)
     assert gift_basket("nothing", []) == (None, NO_CHOICE)
-    assert gift_basket("any3", DEAR[:2])[0] is None
+    # Any 3 saves nothing today, so it cannot be given either.
+    assert gift_basket("any3", DEAR) == (None, NO_CHOICE)
 
 
 # --- The whole way -----------------------------------------------------------
@@ -164,13 +161,13 @@ def test_giving_a_report_from_start_to_finish(shop):
     assert "Give a report as a gift" in page
     # Nothing is chosen in advance, and the prices come before any detail.
     assert not ticked(page)
-    assert "₹1,999" in page and "₹999" in page and "₹499" in page
+    assert "₹999" in page and "₹99" in page
     assert 'rel="canonical"' in page
 
     order = give(shop, "spouse")
     page = unescape(shop.page(order))
     assert f"Gift: {find_report('spouse').title}" in page
-    assert "Pay ₹499" in page and "Test mode" in page
+    assert "Pay ₹99" in page and "Test mode" in page
     # The gift's order has no birth details and asks for none.
     assert "Check the birth details" not in page
     assert 'name="day"' not in page
@@ -245,7 +242,7 @@ def test_a_gift_code_can_be_typed(shop):
     assert shop.client.get("/gift/nothing").status_code == 404
 
 
-def test_any_three_and_all_twelve_as_gifts(shop):
+def test_any_three_and_all_reports_as_gifts(shop, any_three_on):
     page = shop.page("/gift/any-3")
     assert not ticked(page) and "Continue with these 3" in page
     response = shop.client.post(
@@ -257,17 +254,12 @@ def test_any_three_and_all_twelve_as_gifts(shop):
     assert ticked(response.text) == 2
 
     order, code = paid_gift(shop, "any3", DEAR)
-    assert shop.saved(order).amount == ANY_THREE_PRICE
+    assert shop.saved(order).amount == 24900
     mine = open_gift(shop, code).location
     assert shop.saved(mine).report_ids == DEAR
 
-    cheap = give(shop, "any3", CHEAP)
-    page = unescape(shop.page(cheap))
-    assert "Pay ₹997" in page
-    assert "less than one by one" not in page
-
     order = give(shop, "bundle")
-    assert "Pay ₹1,999" in shop.page(order)
+    assert "Pay ₹999" in shop.page(order)
     assert "less than one by one" in unescape(shop.page(order))
     pay(shop, order)
     mine = open_gift(shop, gift_code_of(shop, order)).location
@@ -493,7 +485,7 @@ def test_an_empty_card_and_a_full_one(shop):
     order, code = paid_gift(shop, "bundle")
     words = PdfReader(BytesIO(card_of(shop, order).data)).pages[0]
     text = " ".join(words.extract_text().split())
-    assert "A gift for you" in text and "12 personal reports" in text
+    assert "A gift for you" in text and "13 personal reports" in text
     assert "For From" in text  # two lines to write on by hand
     full = card_of(shop, order, occasion="karwa-chauth", line="W" * 120,
                    **{"to": "W" * 40, "from": "W" * 40})

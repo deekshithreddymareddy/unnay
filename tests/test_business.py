@@ -118,8 +118,8 @@ def test_a_paid_order_has_a_receipt(shop):
     assert f"{paid}/receipt" in shop.page(paid)
     answer = shop.client.get(f"{paid}/receipt")
     text = unescape(answer.text)
-    assert shop.saved(paid).code in text and "All 12 Reports" in text
-    assert "Kundli Matching Report" in text and "₹1,999" in text
+    assert shop.saved(paid).code in text and "All 13 Reports" in text
+    assert "Kundli Matching Report" in text and "₹999" in text
     assert answer.headers["Cache-Control"] == "private, no-store"
     assert "noindex" in text
 

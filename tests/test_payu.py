@@ -592,7 +592,7 @@ def test_buying_with_payu(payu_shop, fake):
     assert ("PayU needs an email and a phone number for the payment and its "
             "receipt") in page
     assert 'name="email"' in page and 'name="phone"' in page
-    assert "Continue to PayU" in page and "₹499" in page
+    assert "Continue to PayU" in page and "₹99" in page
     # It never leads to the order page, whose address is its key.
     token = order.rsplit("/", 1)[1]
     assert token not in page
@@ -600,7 +600,7 @@ def test_buying_with_payu(payu_shop, fake):
     sent = form_for_payu(payu_shop, step)
     amount = payu_shop.saved(order).amount
     assert sent["txnid"] == txnid and sent["key"] == KEY
-    assert sent["amount"] == rupees_text(amount) == "499.00"
+    assert sent["amount"] == rupees_text(amount) == "99.00"
     assert sent["email"] == EMAIL and sent["phone"] == PHONE_DIGITS
     assert sent["firstname"] == "Guest"
     assert sent["surl"] == sent["furl"] == "http://localhost/payu/back"
@@ -609,7 +609,7 @@ def test_buying_with_payu(payu_shop, fake):
     # Back before paying: still open.
     assert "The payment is not complete yet" in payu_shop.page(order)
 
-    fake.settle(txnid, "499.00")
+    fake.settle(txnid, "99.00")
     assert come_back(payu_shop, sealed(sent)) == order
     assert "Payment received" in payu_shop.page(order)
     assert payu_shop.saved(order).paid
@@ -803,7 +803,7 @@ def test_a_sealed_success_is_not_believed_without_payu(payu_shop, fake):
 def test_a_failed_payment_gets_a_new_txnid(payu_shop, fake):
     order, step = start_payment(payu_shop)
     sent = form_for_payu(payu_shop, step)
-    fake.settle(sent["txnid"], "499.00", "failure", "userCancelled")
+    fake.settle(sent["txnid"], "99.00", "failure", "userCancelled")
     assert come_back(payu_shop, sealed(sent, status="failure")) == order
     assert "The payment did not go through" in payu_shop.page(order)
     again = payu_shop.client.post(f"{order}/pay").location
@@ -831,13 +831,13 @@ def test_an_unfinished_payment_gets_a_new_txnid(
     # again while PayU has not finished it.
     order, step = start_payment(payu_shop)
     sent = form_for_payu(payu_shop, step)
-    fake.settle(sent["txnid"], "499.00", status, unmapped)
+    fake.settle(sent["txnid"], "99.00", status, unmapped)
     assert "The payment is not complete yet" in payu_shop.page(order)
     again = payu_shop.client.post(f"{order}/pay").location
     assert again != step and again.startswith("/payu/pay/")
     assert form_for_payu(payu_shop, again)["txnid"] != sent["txnid"]
     # The first attempt may still finish, and then it pays the order.
-    fake.settle(sent["txnid"], "499.00")
+    fake.settle(sent["txnid"], "99.00")
     assert "Payment received" in payu_shop.page(order)
 
 
@@ -846,12 +846,12 @@ def test_two_finished_attempts_are_logged_for_a_refund(
 ):
     order, step = start_payment(payu_shop)
     first = form_for_payu(payu_shop, step)
-    fake.settle(first["txnid"], "499.00", "pending", "pending")
+    fake.settle(first["txnid"], "99.00", "pending", "pending")
     second = form_for_payu(
         payu_shop, payu_shop.client.post(f"{order}/pay").location
     )
-    fake.settle(first["txnid"], "499.00")
-    fake.settle(second["txnid"], "499.00")
+    fake.settle(first["txnid"], "99.00")
+    fake.settle(second["txnid"], "99.00")
     assert "Payment received" in payu_shop.page(order)
     assert "was paid 2 times. Refund all but one" in caplog.text
 
@@ -875,18 +875,18 @@ def test_a_convenience_fee_or_offer_does_not_hold_up_a_paid_order(
     # amount is only written to the log for the owner.
     order, step = start_payment(payu_shop)
     sent = form_for_payu(payu_shop, step)
-    fake.settle(sent["txnid"], "499.00")
+    fake.settle(sent["txnid"], "99.00")
     fake.payments[sent["txnid"]]["transaction_amount"] = "304.90"
     assert "Payment received" in payu_shop.page(order)
     assert payu_shop.saved(order).paid
-    assert ("amt is 499.00 but transaction_amount is 304.90" in caplog.text)
+    assert ("amt is 99.00 but transaction_amount is 304.90" in caplog.text)
     assert "Turn both off in the PayU Dashboard" in caplog.text
 
 
 def test_a_replayed_answer_cannot_pay_another_order(payu_shop, fake):
     first, first_step = start_payment(payu_shop)
     paid = form_for_payu(payu_shop, first_step)
-    fake.settle(paid["txnid"], "499.00")
+    fake.settle(paid["txnid"], "99.00")
     assert come_back(payu_shop, sealed(paid)) == first
     assert "Payment received" in payu_shop.page(first)
 
@@ -923,7 +923,7 @@ def test_when_payu_does_not_answer_nothing_is_paid(payu_shop, fake):
     assert not payu_shop.saved(order).paid
     # Once PayU answers again, the payment is found.
     payu_shop.payments._send = fake
-    fake.settle(sent["txnid"], "499.00")
+    fake.settle(sent["txnid"], "99.00")
     assert "Payment received" in payu_shop.page(order)
 
 
@@ -933,7 +933,7 @@ def test_the_page_before_payu_for_unknown_or_paid_orders(payu_shop, fake):
     )
     order, step = start_payment(payu_shop)
     sent = form_for_payu(payu_shop, step)
-    fake.settle(sent["txnid"], "499.00")
+    fake.settle(sent["txnid"], "99.00")
     assert "Payment received" in payu_shop.page(order)
     # The buyer's own browser goes to the order page, nobody else does.
     assert payu_shop.client.get(step).location == order
@@ -952,7 +952,7 @@ def test_the_page_before_payu_needs_the_form_token(payu_shop):
 def test_the_webhook_pays_an_order(payu_shop, fake):
     order, step = start_payment(payu_shop)
     sent = form_for_payu(payu_shop, step)
-    fake.settle(sent["txnid"], "499.00")
+    fake.settle(sent["txnid"], "99.00")
     plain = FlaskClient(payu_shop.app)
     forged = plain.post("/payment-notice",
                         data=sealed(sent, salt=OTHER_SALT))
@@ -1114,12 +1114,12 @@ def test_a_trial_amount_is_charged_but_the_real_price_is_shown(database, fake):
                                            trial_paise=100), "payu")
     order, step = start_payment(shop)
     page = shop.client.get(step).get_data(as_text=True)
-    assert "₹499" in page and "₹1" not in page.replace("₹1,", "")
+    assert "₹99" in page and "₹1" not in page
     sent = form_for_payu(shop, step)
     assert sent["amount"] == "1.00"
     assert sent["hash"] == sha512(payment_hash_text(sent, SALT))
     assert not shop.saved(order).paid
-    assert shop.saved(order).amount == 49900
+    assert shop.saved(order).amount == 9900
 
     fake.settle(sent["txnid"], "1.00")
     assert come_back(shop, sealed(sent)) == order

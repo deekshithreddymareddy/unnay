@@ -35,7 +35,7 @@ def pay(shop, fake, **typed) -> str:  # noqa: F811
     order, step = start_payment(shop)
     details = {"email": EMAIL, "phone": PHONE} | typed
     assert shop.client.post(step, data=details).status_code == 200
-    fake.settle(step.rsplit("/", 1)[1], "499.00")
+    fake.settle(step.rsplit("/", 1)[1], "99.00")
     return order
 
 

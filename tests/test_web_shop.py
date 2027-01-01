@@ -42,8 +42,8 @@ FONTS = Path(__file__).resolve().parent.parent / "vama_web/exports/fonts"
 CODE = r"VA-[2-9A-HJKMNP-TV-Z]{4}-[2-9A-HJKMNP-TV-Z]{4}"
 each_report = pytest.mark.parametrize("kind", REPORTS, ids=lambda r: r.id)
 # Their facts come too close to the birth date and place, so they always
-# keep the standard wording.
-NEVER_REWRITTEN = {"places", "numerology"}
+# keep the standard wording. So does the Year Ahead (year.py).
+NEVER_REWRITTEN = {"places", "numerology", "year"}
 
 
 class CountingWriter(SampleWriter):
@@ -158,7 +158,7 @@ def test_buying_every_report_from_start_to_finish(shop, kind):
     page = shop.page(kundli)
     card = page.split(f'id="report-{kind.id}"')[1].split("</form>")[0]
     price = f"₹{kind.price // 100}"
-    assert kind.title in unescape(card) and f"<strong>{price}</strong>" in card
+    assert kind.title in unescape(card) and f"<strong>{price}<small" in card
     fields = dict(re.findall(
         r'<input type="hidden" name="(\w+)" value="([^"]*)">', card
     ))
@@ -192,7 +192,7 @@ def test_buying_every_report_from_start_to_finish(shop, kind):
     assert "From your chart" in page
     assert "Copy link" in page and "Download my report (PDF)" in page
     assert "Sample text" not in page
-    # Two reports are never sent to an AI service (see DECISIONS.md).
+    # Three reports are never sent to an AI service (see DECISIONS.md).
     assert shop.writer.calls == (0 if kind.id in NEVER_REWRITTEN else 1)
 
 
@@ -262,8 +262,7 @@ def test_the_remedy_of_the_kundli_page_agrees_with_its_point_table(shop):
 
 def test_the_line_above_the_report_cards_counts_the_cards(shop):
     """The home page and the kundli page said "12 paid reports" above 13
-    cards: the Year Ahead Report is sold apart from All 12 and has a card
-    too (30 December 2026). The number is now that of the cards."""
+    cards (30 December 2026). The number is now that of the cards."""
     for page, words in (
         (shop.page("/"), "paid reports from your own birth chart."),
         (shop.page(shop.kundli()), "paid reports from this chart."),
@@ -489,7 +488,7 @@ def test_unpaid_order_leads_to_the_payment_and_back_to_the_form(shop):
     page = shop.page(order)
     top = page.split("What&#39;s inside")[0].split("What's inside")[0]
     price = find_report("career").price // 100
-    assert price == 699
+    assert price == 99
     assert f'href="#pay">Go to payment: ₹{price}</a>' in top
     assert 'href="/?report=career#birth">enter the details again' in top
     shop.start(order)  # and the buyer comes back without paying
