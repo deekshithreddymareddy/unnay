@@ -294,7 +294,10 @@ def create_app(config: dict | None = None) -> Flask:
         """Takes a form with errors, or None. Gives the first page.
 
         Someone who clicked a paid report comes here first, with its id in
-        "report". The page then says to make the free kundli first.
+        "report". The page then says to make the free kundli first. The link
+        of our reel "When will you meet your spouse?" has "ask=spouse". Then
+        the page begins with that question, and the kundli with its answer
+        (meeting.py).
         """
         values = {}
         errors = {}
@@ -337,6 +340,7 @@ def create_app(config: dict | None = None) -> Flask:
             wheel=wheel_points(200, 180),
             wanted=find_product(request.values.get("report", "")),
             shelf=shelf_cards(EVERY_REPORT, SHELF),
+            asks_for_spouse=request.values.get("ask") == "spouse",
             new_year=new_year_block(day_in_india(now)),
             love_season=is_love_season(day_in_india(now)),
             wedding_season=wedding_season(
@@ -380,7 +384,8 @@ def create_app(config: dict | None = None) -> Flask:
     def save_kundli():
         """Takes the birth form, saves it and goes to its private page.
 
-        If a paid report was clicked before, the page opens at its card.
+        If a paid report was clicked before, the page opens at its card. After
+        the question of our reel it opens at the answer (_meet_first.html).
         """
         now = app.config["NOW"]()
         form = read_form(request.form, places, now)
@@ -388,7 +393,7 @@ def create_app(config: dict | None = None) -> Flask:
             return form_page(form, 400)
         token = charts.save(form.birth_details(), now)
         wanted = find_product(request.form.get("report", ""))
-        part = None
+        part = "meet" if request.form.get("ask") == "spouse" else None
         if wanted and payments:
             part = f"report-{wanted.id}"
         return redirect(

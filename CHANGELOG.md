@@ -18,6 +18,9 @@ The first public version.
 - The kundli page of an adult up to 45 answers "When may I meet my spouse?" above
   the chart: the best half-year of the coming year, where, and the age for
   marriage. The same answers as in the free check and the two reports.
+- A link with "?ask=spouse" opens the first page with "When will you meet your
+  spouse?" above the birth form, for a reel that asks it. Visits over an ad on
+  Instagram no longer count as visits from Facebook.
 - Every paid report costs ₹199, and all 13 together ₹1,999. The Year Ahead Report is
   part of the set. Any 3 Reports is not offered while it saves nothing. An unpaid
   order at an earlier, higher price offers today's price.

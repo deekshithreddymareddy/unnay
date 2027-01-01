@@ -46,7 +46,13 @@ def test_an_ad_and_the_browser_inside_an_app():
     assert source_of({"User-Agent": INSTAGRAM}, {}) == "instagram"
     assert source_of({"User-Agent": INSTAGRAM}, {"fbclid": "x"}) == \
         "instagram"
-    assert source_of({}, {"fbclid": "x"}) == "facebook"
+    assert source_of({}, {"fbclid": "x"}) == "meta"
+    # The link of an ad on Instagram leads over facebook.com.
+    over_facebook = {"Referer": "https://l.facebook.com/"}
+    assert source_of(over_facebook | {"User-Agent": INSTAGRAM},
+                     {"fbclid": "x"}) == "instagram"
+    assert source_of(over_facebook, {"fbclid": "x"}) == "meta"
+    assert source_of(over_facebook, {}) == "facebook"
 
 
 def new_visitor(shop):  # noqa: F811

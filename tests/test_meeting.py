@@ -86,3 +86,23 @@ def test_only_adults_up_to_an_age_read_it_first(database, year, shown):
     """NOW is in December 2026, after the birthday in June."""
     page = kundli_page(Site(database), year=str(year))
     assert bool(meet_part(page)) == shown
+
+
+def test_the_first_page_begins_with_the_question_of_the_reel(database):
+    """Only for the link of the reel. All others read the usual headline."""
+    site = Site(database)
+    question = "<h1>When will you meet your spouse?</h1>"
+    asked = site.client.get("/?ask=spouse&ref=META-1").text
+    assert question in asked and "Show my answer" in asked
+    assert asked.index(question) < asked.index('name="day"') < asked.index("₹")
+    # A search engine takes it for the first page.
+    assert re.search(r'rel="canonical" href="[^"?]*/"', asked)
+    for path in ("/", "/?ask=other"):
+        usual = site.client.get(path).text
+        assert question not in usual and "Show my kundli" in usual
+    # A form with a mistake comes back with the same question.
+    wrong = site.client.post("/kundli", data=BIRTH | {"ask": "spouse", "day": ""})
+    assert wrong.status_code == 400 and question in wrong.text
+    made = site.client.post("/kundli", data=BIRTH | {"ask": "spouse"})
+    assert made.location.endswith("#meet")
+    assert meet_part(unescape(site.client.get(made.location).text))

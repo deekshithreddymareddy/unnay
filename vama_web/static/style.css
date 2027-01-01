@@ -1034,6 +1034,10 @@ main:has(.pick-south:checked) .cover-chart .south { display: block; width: 94%; 
   .buy-bar strong { font-size: 1.25rem; }
   .buy-bar .button { min-height: 2.75rem; padding-inline: 1rem; font-size: 1rem; }
 }
+/* Very small phones: the section links take two rows. */
+@media (max-width: 22.49rem) {
+  html:has(.sections) { scroll-padding-top: 7rem; }
+}
 /* Phones: each row of a report table becomes a small list with its labels. */
 @media screen and (max-width: 39.99rem) {
   .report table, .report tbody, .report td { display: block; }

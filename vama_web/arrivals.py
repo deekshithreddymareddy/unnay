@@ -39,6 +39,7 @@ SOURCES = {
     "search": "Other search engines",
     "instagram": "Instagram",
     "facebook": "Facebook",
+    "meta": "Instagram or Facebook, not said which",
     "youtube": "YouTube",
     "whatsapp": "WhatsApp, where it says so",
     "telegram": "Telegram",
@@ -114,15 +115,18 @@ def source_of(headers: Mapping[str, str], query: Mapping[str, str]) -> str:
     if "gclid" in query or "gbraid" in query or "wbraid" in query:
         return "google-ads"
     source = source_of_site(headers.get("Referer", ""))
-    if source not in (NOBODY, OTHER):
+    if source not in (NOBODY, OTHER, "facebook"):
         return source
+    # Links of ads on Instagram also lead over facebook.com. So the app that
+    # shows our page is asked first. An ad that ran only on Instagram stood
+    # with 108 of its 314 visits under Facebook.
     browser = headers.get("User-Agent", "").lower()
     for word, name in APP_BROWSERS.items():
         if word in browser:
             return name
     # Instagram and Facebook add this to every link that is tapped there.
     if "fbclid" in query:
-        return "facebook"
+        return "meta"
     return source
 
 

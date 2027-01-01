@@ -16,8 +16,13 @@
 <section class="hero">
   <input type="checkbox" id="still" class="unseen">
   <div class="hero-text">
+    {% if asks_for_spouse %}
+    <h1>When will you meet your spouse?</h1>
+    <p>See your best time in the coming year, and where you may meet, in your own birth chart.</p>
+    {% else %}
     <h1>See your kundli, drawn from the real sky</h1>
     <p>Free birth chart, with clear answers about marriage, work and money.</p>
+    {% endif %}
     <label for="still" class="still"><span class="when-moving">Pause animation</span><span class="when-still">Resume animation</span></label>
   </div>
   {% include "_hero.html" %}
@@ -26,6 +31,7 @@
 <form class="sheet birth" id="birth" action="{{ url_for('save_kundli') }}" method="post" novalidate>
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {% include "_ref_field.html" %}
+  {% if asks_for_spouse %}<input type="hidden" name="ask" value="spouse">{% endif %}
   <h2>Birth details</h2>
   {% if wanted and sales_on %}
   <input type="hidden" name="report" value="{{ wanted.id }}">
@@ -47,7 +53,8 @@
 
   {% include "_birth_fields.html" %}
 
-  <button class="button" type="submit">Show my kundli</button>
+  <button class="button" type="submit">{{ "Show my answer" if asks_for_spouse else "Show my kundli" }}</button>
+  {% if asks_for_spouse %}<p class="hint after">For ages {{ minimum_age }} and over. You also get your complete kundli.</p>{% endif %}
   <p class="hint after">Your kundli gets a private link. We delete it after {{ keep_days }} days, unless you order a report. <a href="{{ url_for('privacy') }}">Privacy</a></p>
 </form>
 
