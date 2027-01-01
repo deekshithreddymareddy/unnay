@@ -1,4 +1,4 @@
-{% from "_price_offer.html" import before, offer_ticket with context %}
+{% from "_price_offer.html" import before with context %}
 {% macro planet(name) %}
 <svg class="planet" viewBox="0 0 64 64" aria-hidden="true"><use href="#p-{{ name }}"/></svg>
 {% endmacro %}
@@ -221,7 +221,6 @@
   </div>
   <a class="to-bundle" href="#all-{{ bundle.count }}"><span class="few-books">{% for item in report_cards[::4] %}{{ cover(item.report.id) }}{% endfor %}</span><span><strong>All {{ bundle.count }} for {{ bundle.price|rupees }}</strong> <small>{% if price_offer %}Before {{ bundle.price_before|rupees }}. {% endif %}{{ bundle.saving|rupees }} less than one by one</small></span></a>
 </div>
-{{ offer_ticket() }}
 <ul class="books">
   {% for item in report_cards %}
   {# The year is the fifth and has the row below the first four to itself. #}

@@ -752,10 +752,7 @@ html:has(.buy-bar) { scroll-padding-bottom: 5rem; }
 /* Buying a report */
 .stack { display: grid; gap: .9rem; }
 .stack > h2 { margin: 0; }
-/* Today's price offer, drawn like a coupon that is already applied, and what a
-   price was before it (_price_offer.html). */
-.offer-ticket { max-width: 40rem; margin: .1rem 0 .7rem; padding: .6rem .9rem; border: 2px dashed var(--marigold); border-radius: var(--round); background: var(--marigold-pale); color: var(--ink); font-size: var(--size-small); line-height: 1.4; }
-.offer-ticket strong { display: block; text-wrap: balance; color: var(--gold-ink); font: 600 1.1875rem/1.25 var(--display); }
+/* What a price was before today's offer (_price_offer.html). */
 .before { color: var(--muted); font: 400 var(--size-small)/1.3 var(--body); white-space: nowrap; }
 .price { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; border-block: 1px solid var(--line); padding: .6rem 0; }
 .price strong { font: 600 1.75rem/1.1 var(--display); }

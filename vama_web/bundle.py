@@ -7,9 +7,7 @@ wrong number.
 
 from dataclasses import dataclass
 
-from vama.price_offers import (
-    ALL_REPORTS, PriceOffer, percent_off, price_before_today, price_today,
-)
+from vama.price_offers import ALL_REPORTS, price_before_today, price_today
 from vama.reports import REPORTS, find_report
 from vama.reports.base import ReportType
 
@@ -179,12 +177,3 @@ def single_prices_text(reports: tuple[ReportType, ...]) -> str:
     if len(texts) == 1:
         return texts[0]
     return f"{', '.join(texts[:-1])} or {texts[-1]}"
-
-
-def least_percent_off(offer: PriceOffer) -> int:
-    """Takes an offer. Gives the percent that every product of the shop is at
-    least cheaper in it, for "at least 50% off"."""
-    found = [percent_off(BUNDLE_ID, BUNDLE.full_price, offer)]
-    for kind in BUNDLE.reports:
-        found.append(percent_off(kind.id, kind.full_price, offer))
-    return min(found)

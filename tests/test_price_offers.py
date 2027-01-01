@@ -23,7 +23,7 @@ from vama.price_offers import (
     price_on,
 )
 from vama.reports import REPORTS, find_report
-from vama_web.bundle import BUNDLE, BUNDLE_ID, least_percent_off
+from vama_web.bundle import BUNDLE, BUNDLE_ID
 from vama_web.offers import before_offer, upgrade_offer
 from vama_web.offers_page import upgrade_mail_text
 from vama_web.structured_data import product_data
@@ -76,6 +76,17 @@ def test_the_new_year_offer():
     assert offer_on(date(2026, 12, 31)) is None
     assert offer_on(NEW_YEAR.first_day) is offer_on(LAST_DAY) is NEW_YEAR
     assert offer_on(AFTER) is None
+
+
+def least_percent_off(offer):
+    """Gives the percent that every product is at least cheaper in an offer:
+    against its price before the offer and against the one after it."""
+    found = []
+    for product in (*REPORTS, BUNDLE):
+        normal = product.full_price
+        compared = min(price_before(product.id, normal, offer), normal)
+        found.append((compared - offer.price_of(product.id)) * 100 // compared)
+    return min(found)
 
 
 def test_every_offer_is_a_real_one():
@@ -231,13 +242,16 @@ def test_the_upgrade_says_how_long_its_price_holds(shop, on):
 # --- The words on the pages --------------------------------------------------
 
 def test_the_offer_shows_the_price_before_and_after_it(shop, on):
+    """In small print beside the prices. No page has a box for the offer."""
     on(LAST_DAY)
     kundli = shop.kundli()
     for path in ("/", kundli, "/gift"):
         page = words(shop.page(path))
-        assert "New Year offer: at least 50% off" in page
-        assert ("Until 15 January, no code needed. After that ₹199 a report "
-                "and ₹1,999 for all 13.") in page
+        assert "% off" not in page and "no code needed" not in page
+        assert "offer-ticket" not in shop.page(path)
+    for path in ("/", kundli):
+        page = words(shop.page(path))
+        assert "Before ₹1,999. New Year offer until 15 January." in page
     for path in ("/", kundli):
         page = shop.page(path)
         for kind in REPORTS:

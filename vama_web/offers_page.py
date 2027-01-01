@@ -13,7 +13,7 @@ from flask import Flask, abort, redirect, render_template, request, url_for
 from vama.price_offers import offer_today, price_today
 from vama.reports.base import MINIMUM_AGE, REPORT_PRICE, is_old_enough
 
-from .bundle import BUNDLE, BUNDLE_PRICE, least_percent_off, rupees_text
+from .bundle import BUNDLE, BUNDLE_PRICE, rupees_text
 from .catalogue import report_groups
 from .counts import ORDER, count
 from .offers import (
@@ -113,13 +113,11 @@ def add_offers(
     @app.context_processor
     def offer_facts() -> dict:
         """Gives the pages Any 3 Reports, the price of a second report, and
-        today's price offer with what it saves at least, or None."""
-        offer = offer_today()
+        today's price offer, or None."""
         return {
             "any_three": ANY_THREE,
             "second_price": price_today(SECOND_ID, REPORT_PRICE),
-            "price_offer": offer,
-            "offer_percent": least_percent_off(offer) if offer else 0,
+            "price_offer": offer_today(),
             "normal_report_price": REPORT_PRICE,
             "normal_bundle_price": BUNDLE_PRICE,
             "prices_before": range_text(

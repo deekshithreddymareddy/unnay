@@ -140,11 +140,3 @@ def price_before(
 def price_before_today(product_id: str, normal: int) -> int:
     """As price_before, for the offer that runs today. 0 if there is none."""
     return price_before(product_id, normal, offer_today())
-
-
-def percent_off(product_id: str, normal: int, offer: PriceOffer) -> int:
-    """Takes a product, its normal price and an offer. Gives how many percent
-    it saves, rounded down: against the price before it and against the one
-    after it, whichever is less."""
-    compared = min(price_before(product_id, normal, offer), normal)
-    return (compared - offer.price_of(product_id)) * 100 // compared

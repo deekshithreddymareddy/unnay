@@ -25,9 +25,9 @@ The first public version.
   part of the set. Any 3 Reports is not offered while it saves nothing. An unpaid
   order at an earlier, higher price offers today's price.
 - A New Year offer without a code: ₹99 a report and ₹999 for all 13, until 15
-  January 2027. Pages and orders show the price before it, its last day and the
-  price after it, and the prices go up by themselves. The next offer is one entry
-  in vama/price_offers.py.
+  January 2027. Pages and orders show the price before it in small print, and the
+  prices go up by themselves. No page has a box for the offer. The next offer is
+  one entry in vama/price_offers.py.
 - Four paid reports stand with cover, price and button right after the birth form
   of the first page and right after the first free answer of a kundli page.
 - The facts for search engines name the delivery and the returns of a report.

@@ -7,13 +7,6 @@
 {%- if price_offer and kind.price_before > kind.price %}<small class="before">Before {{ kind.price_before|rupees }}</small>{% endif -%}
 {% endmacro %}
 
-{# The offer in two lines, drawn like a coupon that is already applied. #}
-{% macro offer_ticket() %}
-{% if price_offer and sales_on %}
-<p class="offer-ticket"><strong>{{ price_offer.name }}: at least {{ offer_percent }}% off</strong> <span>Until {{ price_offer.until }}, no code needed. After that {{ normal_report_price|rupees }} a report and {{ normal_bundle_price|rupees }} for all {{ bundle.count }}.</span></p>
-{% endif %}
-{% endmacro %}
-
 {# The lines above the price of an unpaid order. cost is what it cost before the
    offer (before_offer in offers.py), or 0. #}
 {% macro order_offer(cost, amount) %}

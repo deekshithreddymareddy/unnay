@@ -12,10 +12,9 @@ from book_checks import EXACT_SENTENCES
 from test_web_shop import Shop
 
 from vama.brand import SITE_NAME
-from vama.price_offers import OFFERS
 from vama.reports import EVERY_REPORT
 from vama.writer import SampleWriter
-from vama_web.bundle import BUNDLE_ID, least_percent_off
+from vama_web.bundle import BUNDLE_ID
 from vama_web.payments import TestPayments
 from vama_web.rate_limit import WINDOW
 from vama_web.settings import SOURCE_PLACEHOLDER
@@ -445,9 +444,6 @@ PRESSURE = re.compile(
     r"|% off\b|\bwas ₹|instead of ₹|\bworth ₹",
     re.I,
 )
-# The one discount that is named: that of today's price offer. It is worked out
-# from real prices, and tests/test_price_offers.py checks that it is true.
-TODAYS_OFFER = f"New Year offer: at least {least_percent_off(OFFERS[0])}% off"
 # Which parts a buyer's own PDF for the family has. It is no agreement.
 TICKED_ON_PURPOSE = {"show"}
 # The receiver of a gift has nothing to pay any more.
@@ -459,8 +455,7 @@ def test_no_page_has_a_dark_pattern(pages):
     samples = 0
     for address, page in pages.items():
         for sentence in sentences_of(page):
-            said = unescape(sentence).replace(TODAYS_OFFER, "")
-            assert not PRESSURE.search(said), (address, sentence)
+            assert not PRESSURE.search(unescape(sentence)), (address, sentence)
         for box in re.findall(r"<input[^>]*type=\"checkbox\"[^>]*>", page):
             if re.search(r"\schecked\b", box):
                 name = re.search(r'name="([^"]*)"', box)[1]

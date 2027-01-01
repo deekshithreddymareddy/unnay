@@ -2,10 +2,9 @@
    all reports further down. Expects shelf (shelf_cards in catalogue.py), lead,
    and on a kundli page token. Import cover and get_button from _macros.html and
    include _covers.svg first. #}
-{% from "_price_offer.html" import before, offer_ticket with context %}
+{% from "_price_offer.html" import before with context %}
 <section class="offers" id="paid" aria-labelledby="paid-title">
   <h2 id="paid-title">Paid reports, {{ single_prices }} each</h2>
-  {{ offer_ticket() }}
   <p class="lead">{{ lead }}</p>
   <ul class="short-list">
     {% for item in shelf %}
